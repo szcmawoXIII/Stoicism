@@ -3,16 +3,17 @@ import './style.css';
 const TW=52,TH=26,W=60,H=48;
 class Desert extends Phaser.Scene{
  preload(){
-  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
-  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
-  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
-  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
-  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
-  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+  this.load.setBaseURL(import.meta.env.BASE_URL);
+  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
   const loadGroup=(prefix,count,folder)=>{
    for(let i=1;i<=count;i++){
     const id=String(i).padStart(2,'0');
-    this.load.image(prefix+'_'+id,`/assets/desert_pack/${folder}/${prefix}_${id}.png`);
+    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
    }
   };
   loadGroup('tree',7,'desert_trees');
@@ -21,7 +22,7 @@ class Desert extends Phaser.Scene{
   loadGroup('cactus',11,'desert_cacti');
   loadGroup('bush',11,'desert_bushes');
   for(const d of ['down','up','left','right'])
-   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+   this.load.image('hero_'+d,`assets/player/${d}.png`);
  }
  create(){
   this.cameras.main.setBackgroundColor('#b98b55');
