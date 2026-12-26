@@ -827,8 +827,10 @@ class Desert extends Phaser.Scene{
   let activeLabel = '';
   let activeProgress = 0;
   let canCancel = false;
+  let progressTarget = null;
+  let progressBounds = null;
 
-  // Обработка сбора ресурсов.
+  // Сбор ресурсов.
   if (this.collection) {
     const gathering = this.collection;
 
@@ -844,52 +846,78 @@ class Desert extends Phaser.Scene{
         gathering.elapsed += delta;
         activeLabel = 'Сбор ресурсов';
         activeProgress = Math.min(1, gathering.elapsed / gathering.duration);
+        progressTarget = gathering.target;
+        progressBounds = gathering.target.gameObject.getBounds();
       }
     }
   }
 
-  // Обработка крафта и применения бинта.
+  // Крафт и применение бинта.
   if (this.worldTask) {
     const action = this.worldTask;
     action.elapsed += delta;
     activeLabel = action.label;
     activeProgress = Math.min(1, action.elapsed / action.duration);
     canCancel = true;
+    progressTarget = null;
+    progressBounds = null;
 
     if (activeProgress >= 1) {
       this.worldTask = null;
-      this.taskLabel.setText('');
-      this.taskCancelLabel.setVisible(false);
       action.onComplete?.();
       activeLabel = '';
     }
   }
 
-  // Компактная полоска прогресса непосредственно над героем.
   this.taskHud.hidden = true;
   this.taskCancelButton.hidden = true;
 
   if (activeLabel) {
-    const barWidth = 38;
-    const barHeight = 4;
-    const barX = this.hero.x - barWidth / 2;
-    const barY = this.hero.y - this.hero.displayHeight * 0.8 - 13;
+    const barWidth = 42;
+    const barHeight = 5;
+    const radius = 2.5;
 
-    this.taskGraphics.fillStyle(0x171412, 0.75);
-    this.taskGraphics.fillRect(barX, barY, barWidth, barHeight);
+    let barX;
+    let barY;
 
-    this.taskGraphics.fillStyle(
-      activeLabel === 'Сбор ресурсов' ? 0xc3a16b : 0x79c66b,
-      1
-    );
-    this.taskGraphics.fillRect(
-      barX, barY, barWidth * activeProgress, barHeight
-    );
+    if (progressTarget && progressBounds) {
+      barX = progressTarget.x - barWidth / 2;
+      barY = progressBounds.top - 14;
+    } else {
+      barX = this.hero.x - barWidth / 2;
+      barY = this.hero.y - this.hero.displayHeight * 0.8 - 15;
+    }
+
+    const graphics = this.taskGraphics;
+
+    graphics.fillStyle(0x171412, 0.9);
+    graphics.fillRoundedRect(barX, barY, barWidth, barHeight, radius);
+
+    if (activeProgress > 0) {
+      graphics.fillStyle(
+        activeLabel === 'Сбор ресурсов' ? 0xc3a16b : 0x79c66b,
+        1
+      );
+      graphics.fillRoundedRect(
+        barX, barY,
+        Math.max(barHeight, barWidth * activeProgress),
+        barHeight, radius
+      );
+    }
+
+    graphics.lineStyle(1, 0x8b7861, 0.95);
+    graphics.strokeRoundedRect(barX, barY, barWidth, barHeight, radius);
+
+    this.taskLabel
+      .setText(activeLabel)
+      .setPosition(barX + barWidth / 2, barY - 3)
+      .setVisible(true);
 
     this.taskCancelLabel
-      .setPosition(barX + barWidth + 9, barY + barHeight / 2)
+      .setPosition(barX + barWidth + 10, barY + barHeight / 2)
       .setVisible(canCancel);
   } else {
+    this.taskLabel.setText('').setVisible(false);
     this.taskCancelLabel.setVisible(false);
   }
 
