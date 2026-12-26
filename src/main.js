@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import './style.css';
+import {inventory, equipment, playerCondition} from './inventory.js';
 const TW=52,TH=26,W=60,H=48;
 class Desert extends Phaser.Scene{
  preload(){
@@ -25,34 +26,81 @@ class Desert extends Phaser.Scene{
    this.load.image('hero_'+d,`assets/player/${d}.png`);
  }
  create(){
-  this.cameras.main.setBackgroundColor('#b98b55');
+  this.cameras.main.setBackgroundColor('#263a38');
   this.map=[]; this.objects=[];
   const riverX=y=>24+3.5*Math.sin(y*.18);
+  const isOutsideIsland=(x,y)=>
+   Math.abs((x-y)-6)/48 + Math.abs((x+y)-54)/48 > 1;
   // Карта сохраняет прежние координаты и логику проходимости.
   this.map=[];
   for(let y=0;y<H;y++){
    this.map[y]=[];
    for(let x=0;x<W;x++){
-    const outside=((x-30)/28.5)**2+((y-24)/22.5)**2>1;
+    const outside=isOutsideIsland(x,y);
     const water=outside||Math.abs(x-riverX(y))<=1;
     this.map[y][x]=water?'water0':'sand0';
    }
   }
-  // Единая поверхность вместо отдельных ромбовых тайлов.
-  this.add.image(312,27,'desert_ground')
+  // Песчаный остров с чёткой ромбовидной береговой линией.
+  const ground = this.add.image(-312,118,'desert_ground')
    .setOrigin(0,0)
+   .setDisplaySize(2496,1248)
    .setDepth(-1000);
 
-  // Естественное русло: прозрачные водные фрагменты с каменистыми берегами.
-  // Рисуются над землёй, но под мостом и всеми объектами.
-  for(const wy of [5,14,24,34,43]){
-   const wp=this.iso(Math.round(riverX(wy)),wy);
-   this.add.image(wp.x,wp.y+10,'water_05')
-    .setOrigin(0.5,1)
-    .setFlipX(true)
-    .setScale(.78)
-    .setAngle(18)
-    .setDepth(-900+wy);
+  const islandMaskGraphics = this.make.graphics({x:0,y:0,add:false});
+  const islandCorners = [
+    this.iso(6,0),
+    this.iso(54,0),
+    this.iso(54,48),
+    this.iso(6,48)
+  ];
+  islandMaskGraphics.fillStyle(0xffffff,1);
+  islandMaskGraphics.fillPoints(
+    islandCorners.map(p => new Phaser.Math.Vector2(p.x,p.y)), true
+  );
+  // Сплошная песчаная основа закрывает воду внутри острова.
+  const islandBase = this.add.graphics().setDepth(-1001);
+  islandBase.fillStyle(0x9a835d, 1);
+  islandBase.fillPoints(
+    islandCorners.map(p => new Phaser.Math.Vector2(p.x, p.y)), true
+  );
+
+  const islandMask = islandMaskGraphics.createGeometryMask();
+  ground.setMask(islandMask);
+
+  // Непрерывное русло. Геометрия совпадает с водными клетками карты.
+  const riverGraphics = this.add.graphics().setDepth(-950);
+
+  const riverPolygon = (halfWidth) => {
+    const points = [];
+
+    for (let y = 0; y <= H; y += 0.5) {
+      const p = this.iso(riverX(y) - halfWidth, y);
+      points.push(new Phaser.Math.Vector2(p.x, p.y));
+    }
+
+    for (let y = H; y >= 0; y -= 0.5) {
+      const p = this.iso(riverX(y) + halfWidth, y);
+      points.push(new Phaser.Math.Vector2(p.x, p.y));
+    }
+
+    return points;
+  };
+
+  riverGraphics.fillStyle(0x263a38, 0.98);
+  riverGraphics.fillPoints(riverPolygon(1.65), true);
+
+  // Приглушённая неоднородность поверхности.
+  riverGraphics.fillStyle(0x40524a, 0.28);
+  riverGraphics.fillPoints(riverPolygon(1.15), true);
+
+  // Небольшие блики вдоль течения.
+  riverGraphics.lineStyle(1.2, 0x91a397, 0.24);
+  for (let y = 3; y < H - 2; y += 3.7) {
+    const x = riverX(y);
+    const a = this.iso(x - 0.38, y);
+    const b = this.iso(x + 0.38, y);
+    riverGraphics.lineBetween(a.x, a.y, b.x, b.y);
   }
 
   const bridgeY=24;
@@ -106,11 +154,11 @@ class Desert extends Phaser.Scene{
 
     // Медленно меняющаяся плотность создаёт естественные скопления.
     const cluster=(Math.sin(x*.31+y*.17)+Math.cos(y*.27-x*.13)+2)/4;
-    const density=.012+cluster*.075;
+    const density=.015+cluster*.09;
     if(r>density)continue;
 
     const typeRoll=(hash(x,y,41)%100);
-    let type=typeRoll<33?'rock':typeRoll<65?'plant':typeRoll<94?'bush':'tree';
+    let type=typeRoll<40?'rock':typeRoll<60?'plant':typeRoll<98?'bush':'tree';
     const name=pick(variants[type],hash(x,y,83));
     // Не размещаем объект, если хотя бы часть его основания попадает в воду.
     const footprint=type==='tree'?2:1;
@@ -141,24 +189,394 @@ class Desert extends Phaser.Scene{
     if(type==='plant')scale*=.72;
     if(type==='bush')scale*=.816;
     if(name==='cactus_round')scale*=.62;
+    const renderScale = scale * (type==='tree' ? 0.72 : type==='plant' ? 0.80 : type==='rock' ? 0.85 : 0.90);
+    const angle = ((hash(x,y,151)%9)-4)*2;
     const obj=this.add.image(p.x,p.y+5,name)
      .setOrigin(.5,.9)
-     .setScale(scale * (type==='tree' ? 0.72 : type==='plant' ? 0.80 : type==='rock' ? 0.85 : 0.90))
+     .setScale(renderScale)
      .setDepth((p.y+5)*10+x*.01);
 
-    // Небольшой случайный поворот для природной нерегулярности.
-    obj.setAngle(((hash(x,y,151)%9)-4)*2);
+    // Сохраняем параметры внешнего вида для респавна.
+    obj.setAngle(angle);
+
+    // Определяем категорию ресурса.
+    const resourceType = type === 'rock'
+     ? (Math.max(obj.displayWidth, obj.displayHeight) <= 42
+       ? 'small_rock' : 'boulder')
+     : type;
+
+    // Реестр природных объектов для взаимодействия.
+    this.objects.push({
+     id: this.objects.length,
+     type: resourceType,
+     category: type,
+     sprite: name,
+     cellX: x,
+     cellY: y,
+     x: p.x,
+     y: p.y + 5,
+     renderScale,
+     angle,
+     active: true,
+     respawnTimer: null,
+     gameObject: obj
+    });
    }
   }
   let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
   this.cameras.main.startFollow(this.hero,true,.08,.08);this.cameras.main.setZoom(1.0);
-  this.path=[];this.input.on('pointerdown',p=>{const world=this.cameras.main.getWorldPoint(p.x,p.y);const cell=this.worldToCell(world.x,world.y);if(this.blocked(cell.x,cell.y))return;const from=this.worldToCell(this.hero.x,this.hero.y+13);this.path=this.findPath(from,cell);});
+  this.path=[];
+
+
+
+  // Состояние сбора и общая система длительных действий.
+  this.collection = null;
+  this.collectionGraphics = this.add.graphics().setDepth(100000);
+  this.taskGraphics = this.add.graphics().setDepth(100001);
+  this.taskLabel = this.add.text(0, 0, '', {
+    fontFamily: 'Arial',
+    fontSize: '11px',
+    color: '#f0dfbd',
+    stroke: '#171412',
+    strokeThickness: 3
+  }).setOrigin(0.5, 1).setDepth(100002);
+
+  this.taskCancelLabel = this.add.text(0, 0, '×', {
+    fontFamily: 'Arial',
+    fontSize: '19px',
+    color: '#edaaa0',
+    stroke: '#171412',
+    strokeThickness: 3
+  }).setOrigin(0.5).setDepth(100003);
+
+  this.taskCancelLabel.setInteractive({ useHandCursor: true });
+  this.taskCancelLabel.on('pointerdown', () => {
+    window.StoicismTasks?.cancel();
+  });
+
+  this.worldTask = null;
+
+  window.StoicismTasks = {
+    start: (label, duration, onComplete, onCancel) => {
+      if (this.worldTask || this.collection) return false;
+
+      window.StoicismMenuUI?.close?.();
+      window.StoicismHealth?.closePanel?.();
+
+      this.worldTask = {
+        label,
+        duration,
+        elapsed: 0,
+        onComplete,
+        onCancel
+      };
+
+      return true;
+    },
+
+    cancel: () => {
+      const task = this.worldTask;
+      if (!task) return;
+
+      this.worldTask = null;
+      this.taskGraphics.clear();
+      this.taskLabel.setText('');
+      this.taskCancelLabel.setVisible(false);
+      task.onCancel?.();
+    },
+
+    isActive: () => Boolean(this.worldTask)
+  };
+
+  this.taskCancelLabel.setVisible(false);
+
+  // Экранный HUD длительных действий.
+  document.getElementById('task-hud')?.remove();
+
+  this.taskHud = document.createElement('div');
+  this.taskHud.id = 'task-hud';
+  this.taskHud.hidden = true;
+
+  this.taskHudLabel = document.createElement('div');
+  this.taskHudLabel.className = 'task-hud-label';
+
+  this.taskHudTrack = document.createElement('div');
+  this.taskHudTrack.className = 'task-hud-track';
+
+  this.taskHudFill = document.createElement('div');
+  this.taskHudFill.className = 'task-hud-fill';
+  this.taskHudTrack.append(this.taskHudFill);
+
+  this.taskCancelButton = document.createElement('button');
+  this.taskCancelButton.type = 'button';
+  this.taskCancelButton.className = 'task-hud-cancel';
+  this.taskCancelButton.textContent = '×';
+  this.taskCancelButton.setAttribute('aria-label', 'Отменить действие');
+  this.taskCancelButton.addEventListener('click', () => {
+    window.StoicismTasks?.cancel();
+  });
+
+  this.taskHud.append(
+    this.taskHudLabel,
+    this.taskHudTrack,
+    this.taskCancelButton
+  );
+  document.body.append(this.taskHud);
+
+  this.cactusDamageCooldown = 0;
+
+  // Уведомление о ресурсах над персонажем.
+  this.resourceToast = this.add.text(0, 0, '', {
+    fontFamily: 'Arial',
+    fontSize: '14px',
+    fontStyle: 'bold',
+    color: '#8fe18b',
+    stroke: '#171412',
+    strokeThickness: 4,
+    align: 'center'
+  }).setOrigin(0.5, 1).setDepth(100004).setAlpha(0);
+
+  this.toastRemaining = 0;
+
+  this.showResourceToast = (items, success = true) => {
+    const names = {
+      stone: 'Камень',
+      branch: 'Палка',
+      straw: 'Сено',
+      wood: 'Древесина'
+    };
+
+    const lines = Object.entries(items)
+      .filter(([, amount]) => amount)
+      .map(([item, amount]) =>
+        `${success ? '+' : ''}${amount} ${names[item] || item}`
+      );
+
+    this.resourceToast
+      .setText(success ? lines.join('  ') : 'Недостаточно места')
+      .setColor(success ? '#8fe18b' : '#ed7770')
+      .setAlpha(1);
+
+    this.toastRemaining = 2300;
+  };
+
+  // Кнопка взаимодействия.
+  document.getElementById('interaction-button')?.remove();
+  document.getElementById('object-context')?.remove();
+
+  const interactionButton = document.createElement('button');
+  interactionButton.id = 'interaction-button';
+  interactionButton.type = 'button';
+  interactionButton.textContent = '◎';
+  interactionButton.setAttribute('aria-label', 'Взаимодействие');
+  interactionButton.setAttribute('aria-pressed', 'false');
+  document.body.append(interactionButton);
+
+  const context = document.createElement('div');
+  context.id = 'object-context';
+  context.hidden = true;
+  context.innerHTML = `
+    <div class="object-context-head">
+      <span id="object-context-title">Объект</span>
+      <button id="object-context-close" type="button">×</button>
+    </div>
+    <div id="object-context-description"></div>
+    <div id="object-context-actions"></div>
+  `;
+  document.body.append(context);
+
+  this.interactionMode = false;
+
+  interactionButton.addEventListener('click', () => {
+    if (this.collection) return;
+    this.interactionMode = !this.interactionMode;
+    interactionButton.classList.toggle('active', this.interactionMode);
+    interactionButton.setAttribute('aria-pressed', String(this.interactionMode));
+    context.hidden = true;
+  });
+
+  document.getElementById('object-context-close').addEventListener('click', () => {
+    context.hidden = true;
+  });
+
+  const objectNames = {
+    small_rock: 'Мелкий камень',
+    boulder: 'Большой валун',
+    bush: 'Куст',
+    tree: 'Дерево',
+    plant: 'Кактус'
+  };
+
+  const actions = document.getElementById('object-context-actions');
+
+
+  const showAction = (label, available, reason, callback) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'resource-action' + (available ? '' : ' unavailable');
+    button.textContent = available ? label : `${label} — ${reason}`;
+    button.disabled = !available;
+    if (available) button.addEventListener('click', () => {
+      callback();
+    });
+    actions.append(button);
+  };
+
+  // Поиск свободной клетки рядом с объектом.
+  const findApproachPath = target => {
+    const from = this.worldToCell(this.hero.x, this.hero.y + 13);
+    const candidates = [];
+
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+
+        const x = target.cellX + dx;
+        const y = target.cellY + dy;
+
+        if (this.blocked(x, y)) continue;
+
+        const path = this.findPath(from, {x, y});
+        if (path.length) candidates.push(path);
+      }
+    }
+
+    candidates.sort((a, b) => a.length - b.length);
+    return candidates[0] || [];
+  };
+
+  const beginGathering = target => {
+    if (!target.active || this.collection) return;
+
+    const path = findApproachPath(target);
+
+    if (!path.length) {
+      this.showResourceToast({}, false);
+      return;
+    }
+
+    target.gathering = true;
+
+    this.collection = {
+      target,
+      stage: 'walking',
+      elapsed: 0,
+      duration: 2000
+    };
+
+    this.path = path;
+    context.hidden = true;
+  };
+
+  this.input.on('pointerdown', p => {
+    const world = this.cameras.main.getWorldPoint(p.x, p.y);
+
+    window.dispatchEvent(new Event('stoicism-map-click'));
+
+    if (this.collection || this.worldTask) return;
+
+    if (this.interactionMode) {
+      const target = this.objects
+        .filter(o => o.active && o.gameObject?.active &&
+          o.gameObject.getBounds().contains(world.x, world.y))
+        .sort((a, b) => b.gameObject.depth - a.gameObject.depth)[0];
+
+      if (target) {
+        this.interactionMode = false;
+        interactionButton.classList.remove('active');
+        interactionButton.setAttribute('aria-pressed', 'false');
+
+        document.getElementById('object-context-title').textContent =
+          `${objectNames[target.type] || 'Объект'} (${target.sprite})`;
+
+        document.getElementById('object-context-description').textContent = '';
+        actions.replaceChildren();
+
+        if (target.type === 'small_rock') {
+          showAction(
+            'Собрать',
+            equipment.hands >= 2,
+            'нужны обе руки',
+            () => beginGathering(target)
+          );
+
+        } else if (target.type === 'bush') {
+          showAction(
+            'Собрать',
+            equipment.hands >= 2,
+            'нужны обе руки',
+            () => beginGathering(target)
+          );
+
+        } else if (target.type === 'boulder') {
+          showAction('Добыть', equipment.pickaxe, 'нужна кирка', () => beginGathering(target));
+
+        } else if (target.type === 'tree') {
+          showAction('Добыть', equipment.axe, 'нужен топор', () => beginGathering(target));
+
+        } else if (target.category === 'plant' || target.type === 'plant') {
+          document.getElementById('object-context-description').textContent =
+            'Я скучаю по тебе. Обними меня.';
+
+        } else {
+          const info = document.createElement('div');
+          info.className = 'resource-no-action';
+          info.textContent = 'Пока нельзя взаимодействовать с этим объектом.';
+          actions.append(info);
+        }
+
+        context.hidden = false;
+
+        // Меню располагается непосредственно на месте нажатия.
+        context.style.left = '0px';
+        context.style.top = '0px';
+        context.style.right = 'auto';
+        context.style.bottom = 'auto';
+
+        // Берём визуальные размеры с учётом CSS-масштабирования.
+        const menuBounds = context.getBoundingClientRect();
+
+        const sourceEvent = p.event;
+        const clickX = Number.isFinite(sourceEvent?.clientX)
+          ? sourceEvent.clientX
+          : (sourceEvent?.changedTouches?.[0]?.clientX ?? p.x);
+        const clickY = Number.isFinite(sourceEvent?.clientY)
+          ? sourceEvent.clientY
+          : (sourceEvent?.changedTouches?.[0]?.clientY ?? p.y);
+
+        let left = clickX - menuBounds.width / 2;
+        let top = clickY - menuBounds.height / 2;
+
+        left = Math.max(8, Math.min(left, window.innerWidth - menuBounds.width - 8));
+        top = Math.max(8, Math.min(top, window.innerHeight - menuBounds.height - 8));
+
+        context.style.left = `${left}px`;
+        context.style.top = `${top}px`;
+        return;
+      }
+
+      // Нажатие мимо объекта отменяет режим взаимодействия.
+      this.interactionMode = false;
+      interactionButton.classList.remove('active');
+      interactionButton.setAttribute('aria-pressed', 'false');
+    }
+
+    // Любое нажатие на землю закрывает контекстное меню.
+    context.hidden = true;
+
+    const cell = this.worldToCell(world.x, world.y);
+    if (this.blocked(cell.x, cell.y)) return;
+    const from = this.worldToCell(this.hero.x, this.hero.y + 13);
+    this.path = this.findPath(from, cell);
+  });
+
  }
  iso(x,y){return {x:(x-y)*TW/2+W*TW/2,y:(x+y)*TH/2+40};}
  worldToCell(wx,wy){const a=wx-W*TW/2,b=wy-40;return {x:Math.round(a/TW+b/TH),y:Math.round(b/TH-a/TW)};}
  blocked(x,y){
   if(x<0||x>=W||y<0||y>=H)return true;
-  const outside=((x-30)/28.5)**2+((y-24)/22.5)**2>1;
+  const outside=
+   Math.abs((x-y)-6)/48 + Math.abs((x+y)-54)/48 > 1;
   const rx=24+3.5*Math.sin(y*.18);
   return outside || (Math.abs(x-rx)<=1 && y!==24);
  }
@@ -246,6 +664,292 @@ class Desert extends Phaser.Scene{
   }
   return smooth;
  }
- update(_,delta){if(!this.path.length)return;let dt=Math.min(delta,40)/1000;const next=this.path[0],p=this.iso(next.x,next.y);const tx=p.x,ty=p.y-13;const dx=tx-this.hero.x,dy=ty-this.hero.y,dist=Math.hypot(dx,dy);if(dist<3){this.hero.setPosition(tx,ty);this.path.shift();return;}const step=Math.min(dist,this.speed*dt);this.hero.x+=dx/dist*step;this.hero.y+=dy/dist*step;this.hero.setDepth((this.hero.y+12)*10+100);if(Math.abs(dx)>Math.abs(dy))this.hero.setTexture(dx<0?'hero_left':'hero_right');else this.hero.setTexture(dy<0?'hero_up':'hero_down');}
+
+ update(_, delta) {
+  const task = this.collection;
+
+  // Запоминаем, двигался ли персонаж в этом кадре.
+  const wasMoving = this.path.length > 0;
+
+  // Движение к объекту.
+  if (this.path.length) {
+    const dt = Math.min(delta, 40) / 1000;
+    const next = this.path[0];
+    const p = this.iso(next.x, next.y);
+    const tx = p.x;
+    const ty = p.y - 13;
+    const dx = tx - this.hero.x;
+    const dy = ty - this.hero.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < 3) {
+      this.hero.setPosition(tx, ty);
+      this.path.shift();
+    } else {
+      const step = Math.min(dist, this.speed * dt);
+      this.hero.x += dx / dist * step;
+      this.hero.y += dy / dist * step;
+      this.hero.setDepth((this.hero.y + 12) * 10 + 100);
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        this.hero.setTexture(dx < 0 ? 'hero_left' : 'hero_right');
+      } else {
+        this.hero.setTexture(dy < 0 ? 'hero_up' : 'hero_down');
+      }
+    }
+  }
+
+  // Кактусы наносят урон при соприкосновении с телом персонажа.
+  this.cactusDamageCooldown = Math.max(0, this.cactusDamageCooldown - delta);
+
+  if (wasMoving && this.cactusDamageCooldown <= 0) {
+    const heroBounds = this.hero.getBounds();
+
+    const heroContactBounds = new Phaser.Geom.Rectangle(
+      heroBounds.left + heroBounds.width * 0.18,
+      heroBounds.top + heroBounds.height * 0.12,
+      heroBounds.width * 0.64,
+      heroBounds.height * 0.82
+    );
+
+    const touchingCactus = this.objects.some(obj => {
+      if (!obj.active || obj.category !== 'plant' || !obj.gameObject?.active) {
+        return false;
+      }
+
+      const bounds = obj.gameObject.getBounds();
+
+      const cactusBody = new Phaser.Geom.Rectangle(
+        bounds.left + bounds.width * 0.20,
+        bounds.top + bounds.height * 0.35,
+        bounds.width * 0.60,
+        bounds.height * 0.65
+      );
+
+      return Phaser.Geom.Intersects.RectangleToRectangle(
+        heroContactBounds,
+        cactusBody
+      );
+    });
+
+    if (touchingCactus) {
+      const hits = 1 + Math.floor(Math.random() * 3);
+      const bodyParts = ['torso', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
+
+      for (let i = 0; i < hits; i++) {
+        const part = bodyParts[Math.floor(Math.random() * bodyParts.length)];
+        const damage = 1 + Math.floor(Math.random() * 2);
+        window.StoicismHealth?.damagePart(part, damage);
+      }
+
+      this.cactusDamageCooldown = 1000;
+    }
+  }
+
+  // Возвращаем собранные ресурсы через 30 секунд в новом свободном месте.
+  for (const obj of this.objects) {
+    if (obj.active || obj.respawnTimer === null) continue;
+
+    obj.respawnTimer -= delta;
+    if (obj.respawnTimer > 0) continue;
+
+    let location = null;
+
+    for (let attempt = 0; attempt < 250; attempt++) {
+      const x = 2 + Math.floor(Math.random() * (W - 4));
+      const y = 2 + Math.floor(Math.random() * (H - 4));
+
+      if (this.blocked(x, y)) continue;
+      if (Math.abs(x - (24 + 3.5 * Math.sin(y * .18))) < 3) continue;
+      if (Math.hypot(x - 10, y - 20) < 5) continue;
+
+      const footprint = obj.category === 'tree' ? 2 : 1;
+      let touchesWater = false;
+
+      for (let oy = -footprint; oy <= footprint && !touchesWater; oy++) {
+        for (let ox = -footprint; ox <= footprint; ox++) {
+          const yy = y + oy;
+          const xx = x + ox;
+
+          if (
+            yy < 0 || yy >= H || xx < 0 || xx >= W ||
+            this.map[yy][xx] === 'water0'
+          ) {
+            touchesWater = true;
+            break;
+          }
+        }
+      }
+
+      if (touchesWater) continue;
+
+      const point = this.iso(x, y);
+
+      // Не ставим ресурс рядом с другими объектами или игроком.
+      const tooCloseToObject = this.objects.some(other =>
+        other !== obj &&
+        other.active &&
+        Math.hypot(point.x - other.x, point.y + 5 - other.y) < 75
+      );
+
+      if (tooCloseToObject) continue;
+
+      if (Math.hypot(point.x - this.hero.x, point.y - 8 - this.hero.y) < 150) {
+        continue;
+      }
+
+      location = { x, y, point };
+      break;
+    }
+
+    if (!location) continue;
+
+    const { x, y, point } = location;
+    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+      .setOrigin(.5, .9)
+      .setScale(obj.renderScale)
+      .setAngle(obj.angle)
+      .setDepth((point.y + 5) * 10 + x * .01);
+
+    obj.cellX = x;
+    obj.cellY = y;
+    obj.x = point.x;
+    obj.y = point.y + 5;
+    obj.gameObject = image;
+    obj.active = true;
+    obj.gathering = false;
+    obj.respawnTimer = null;
+  }
+
+  this.collectionGraphics.clear();
+  this.taskGraphics.clear();
+
+  let activeLabel = '';
+  let activeProgress = 0;
+  let canCancel = false;
+
+  // Обработка сбора ресурсов.
+  if (this.collection) {
+    const gathering = this.collection;
+
+    if (!gathering.target.active || !gathering.target.gameObject?.active) {
+      this.collection = null;
+    } else {
+      if (gathering.stage === 'walking' && this.path.length === 0) {
+        gathering.stage = 'collecting';
+        gathering.elapsed = 0;
+      }
+
+      if (gathering.stage === 'collecting') {
+        gathering.elapsed += delta;
+        activeLabel = 'Сбор ресурсов';
+        activeProgress = Math.min(1, gathering.elapsed / gathering.duration);
+      }
+    }
+  }
+
+  // Обработка крафта и применения бинта.
+  if (this.worldTask) {
+    const action = this.worldTask;
+    action.elapsed += delta;
+    activeLabel = action.label;
+    activeProgress = Math.min(1, action.elapsed / action.duration);
+    canCancel = true;
+
+    if (activeProgress >= 1) {
+      this.worldTask = null;
+      this.taskLabel.setText('');
+      this.taskCancelLabel.setVisible(false);
+      action.onComplete?.();
+      activeLabel = '';
+    }
+  }
+
+  // Компактная полоска прогресса непосредственно над героем.
+  this.taskHud.hidden = true;
+  this.taskCancelButton.hidden = true;
+
+  if (activeLabel) {
+    const barWidth = 38;
+    const barHeight = 4;
+    const barX = this.hero.x - barWidth / 2;
+    const barY = this.hero.y - this.hero.displayHeight * 0.8 - 13;
+
+    this.taskGraphics.fillStyle(0x171412, 0.75);
+    this.taskGraphics.fillRect(barX, barY, barWidth, barHeight);
+
+    this.taskGraphics.fillStyle(
+      activeLabel === 'Сбор ресурсов' ? 0xc3a16b : 0x79c66b,
+      1
+    );
+    this.taskGraphics.fillRect(
+      barX, barY, barWidth * activeProgress, barHeight
+    );
+
+    this.taskCancelLabel
+      .setPosition(barX + barWidth + 9, barY + barHeight / 2)
+      .setVisible(canCancel);
+  } else {
+    this.taskCancelLabel.setVisible(false);
+  }
+
+  // Плавное исчезновение уведомления о ресурсах.
+  if (this.toastRemaining > 0) {
+    this.toastRemaining = Math.max(0, this.toastRemaining - delta);
+    this.resourceToast
+      .setPosition(this.hero.x, this.hero.y - this.hero.displayHeight * 0.8 - 25)
+      .setAlpha(Math.min(1, this.toastRemaining / 350));
+  }
+
+  if (!this.collection || this.collection.stage !== 'collecting') return;
+  if (activeProgress < 1) return;
+
+  const target = this.collection.target;
+  let rewards = {};
+
+  if (target.type === 'small_rock') {
+    rewards.stone = 1;
+  } else if (target.type === 'boulder') {
+    rewards.stone = 3;
+    const branches = Math.floor(Math.random() * 3);
+    const straw = Math.floor(Math.random() * 3);
+    if (branches) rewards.branch = branches;
+    if (straw) rewards.straw = straw;
+  } else if (target.type === 'tree') {
+    rewards.wood = 1;
+    const branches = Math.floor(Math.random() * 3);
+    const straw = Math.floor(Math.random() * 3);
+    if (branches) rewards.branch = branches;
+    if (straw) rewards.straw = straw;
+  } else if (target.type === 'bush') {
+    const branches = Math.floor(Math.random() * 2);
+    const straw = Math.floor(Math.random() * 2);
+
+    if (branches) rewards.branch = branches;
+    if (straw) rewards.straw = straw;
+
+    if (!branches && !straw) {
+      if (Math.random() < 0.5) rewards.branch = 1;
+      else rewards.straw = 1;
+    }
+  }
+
+  if (!inventory.addMany(rewards)) {
+    target.gathering = false;
+    this.showResourceToast({}, false);
+    this.collection = null;
+    return;
+  }
+
+  target.active = false;
+  target.gathering = false;
+  target.gameObject.destroy();
+  target.gameObject = null;
+  target.respawnTimer = 30000;
+
+  this.showResourceToast(rewards, true);
+  this.collection = null;
+ }
+
 }
 new Phaser.Game({type:Phaser.AUTO,parent:'game',width:window.innerWidth,height:window.innerHeight,pixelArt:true,backgroundColor:'#17191a',scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[Desert]});
