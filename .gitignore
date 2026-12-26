@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.before_*
+*.backup*
+*.log
+.DS_Store
+
+# Backups
+assets/**/objects_backup/
+assets/**/objects_before_*/
+src/*.broken*
+src/*backup*

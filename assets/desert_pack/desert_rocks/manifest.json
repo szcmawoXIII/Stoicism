@@ -1,0 +1,122 @@
+[
+  {
+    "file": "rock_01.png",
+    "width": 102,
+    "height": 121,
+    "origin": "bottom-center",
+    "origin_x": 51,
+    "origin_y": 121
+  },
+  {
+    "file": "rock_02.png",
+    "width": 160,
+    "height": 124,
+    "origin": "bottom-center",
+    "origin_x": 80,
+    "origin_y": 124
+  },
+  {
+    "file": "rock_03.png",
+    "width": 138,
+    "height": 96,
+    "origin": "bottom-center",
+    "origin_x": 69,
+    "origin_y": 96
+  },
+  {
+    "file": "rock_04.png",
+    "width": 125,
+    "height": 85,
+    "origin": "bottom-center",
+    "origin_x": 62,
+    "origin_y": 85
+  },
+  {
+    "file": "rock_05.png",
+    "width": 142,
+    "height": 71,
+    "origin": "bottom-center",
+    "origin_x": 71,
+    "origin_y": 71
+  },
+  {
+    "file": "rock_06.png",
+    "width": 88,
+    "height": 63,
+    "origin": "bottom-center",
+    "origin_x": 44,
+    "origin_y": 63
+  },
+  {
+    "file": "rock_07.png",
+    "width": 151,
+    "height": 98,
+    "origin": "bottom-center",
+    "origin_x": 75,
+    "origin_y": 98
+  },
+  {
+    "file": "rock_08.png",
+    "width": 98,
+    "height": 67,
+    "origin": "bottom-center",
+    "origin_x": 49,
+    "origin_y": 67
+  },
+  {
+    "file": "rock_09.png",
+    "width": 100,
+    "height": 54,
+    "origin": "bottom-center",
+    "origin_x": 50,
+    "origin_y": 54
+  },
+  {
+    "file": "rock_10.png",
+    "width": 97,
+    "height": 68,
+    "origin": "bottom-center",
+    "origin_x": 48,
+    "origin_y": 68
+  },
+  {
+    "file": "rock_11.png",
+    "width": 147,
+    "height": 125,
+    "origin": "bottom-center",
+    "origin_x": 73,
+    "origin_y": 125
+  },
+  {
+    "file": "rock_12.png",
+    "width": 61,
+    "height": 40,
+    "origin": "bottom-center",
+    "origin_x": 30,
+    "origin_y": 40
+  },
+  {
+    "file": "rock_13.png",
+    "width": 75,
+    "height": 48,
+    "origin": "bottom-center",
+    "origin_x": 37,
+    "origin_y": 48
+  },
+  {
+    "file": "rock_14.png",
+    "width": 97,
+    "height": 54,
+    "origin": "bottom-center",
+    "origin_x": 48,
+    "origin_y": 54
+  },
+  {
+    "file": "rock_15.png",
+    "width": 78,
+    "height": 38,
+    "origin": "bottom-center",
+    "origin_x": 39,
+    "origin_y": 38
+  }
+]

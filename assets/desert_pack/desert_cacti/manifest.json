@@ -1,0 +1,90 @@
+[
+  {
+    "file": "cactus_01.png",
+    "width": 97,
+    "height": 146,
+    "origin": "bottom-center",
+    "origin_x": 48,
+    "origin_y": 146
+  },
+  {
+    "file": "cactus_02.png",
+    "width": 95,
+    "height": 140,
+    "origin": "bottom-center",
+    "origin_x": 47,
+    "origin_y": 140
+  },
+  {
+    "file": "cactus_03.png",
+    "width": 77,
+    "height": 127,
+    "origin": "bottom-center",
+    "origin_x": 38,
+    "origin_y": 127
+  },
+  {
+    "file": "cactus_04.png",
+    "width": 92,
+    "height": 102,
+    "origin": "bottom-center",
+    "origin_x": 46,
+    "origin_y": 102
+  },
+  {
+    "file": "cactus_05.png",
+    "width": 93,
+    "height": 119,
+    "origin": "bottom-center",
+    "origin_x": 46,
+    "origin_y": 119
+  },
+  {
+    "file": "cactus_06.png",
+    "width": 81,
+    "height": 89,
+    "origin": "bottom-center",
+    "origin_x": 40,
+    "origin_y": 89
+  },
+  {
+    "file": "cactus_07.png",
+    "width": 97,
+    "height": 84,
+    "origin": "bottom-center",
+    "origin_x": 48,
+    "origin_y": 84
+  },
+  {
+    "file": "cactus_08.png",
+    "width": 82,
+    "height": 76,
+    "origin": "bottom-center",
+    "origin_x": 41,
+    "origin_y": 76
+  },
+  {
+    "file": "cactus_09.png",
+    "width": 89,
+    "height": 97,
+    "origin": "bottom-center",
+    "origin_x": 44,
+    "origin_y": 97
+  },
+  {
+    "file": "cactus_10.png",
+    "width": 87,
+    "height": 88,
+    "origin": "bottom-center",
+    "origin_x": 43,
+    "origin_y": 88
+  },
+  {
+    "file": "cactus_11.png",
+    "width": 102,
+    "height": 91,
+    "origin": "bottom-center",
+    "origin_x": 51,
+    "origin_y": 91
+  }
+]

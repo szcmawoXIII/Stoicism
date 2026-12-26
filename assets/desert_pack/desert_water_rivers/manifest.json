@@ -1,0 +1,50 @@
+[
+  {
+    "file": "water_01.png",
+    "width": 297,
+    "height": 162,
+    "origin": "bottom-center",
+    "origin_x": 148,
+    "origin_y": 162
+  },
+  {
+    "file": "water_02.png",
+    "width": 228,
+    "height": 142,
+    "origin": "bottom-center",
+    "origin_x": 114,
+    "origin_y": 142
+  },
+  {
+    "file": "water_03.png",
+    "width": 69,
+    "height": 29,
+    "origin": "bottom-center",
+    "origin_x": 34,
+    "origin_y": 29
+  },
+  {
+    "file": "water_04.png",
+    "width": 224,
+    "height": 133,
+    "origin": "bottom-center",
+    "origin_x": 112,
+    "origin_y": 133
+  },
+  {
+    "file": "water_05.png",
+    "width": 336,
+    "height": 305,
+    "origin": "bottom-center",
+    "origin_x": 168,
+    "origin_y": 305
+  },
+  {
+    "file": "water_06.png",
+    "width": 248,
+    "height": 300,
+    "origin": "bottom-center",
+    "origin_x": 124,
+    "origin_y": 300
+  }
+]

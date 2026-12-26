@@ -1,0 +1,145 @@
+#health-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  font-family: Arial, sans-serif;
+  color: #ddd;
+}
+
+.health-icon {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  width: 47px;
+  height: 84px;
+  padding: 5px 3px;
+  border: 1px solid #777;
+  border-radius: 7px;
+  background: rgba(18, 18, 18, .82);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.human {
+  width: 33px;
+  height: 64px;
+  overflow: visible;
+}
+
+.body-part {
+  fill: #398b50;
+}
+
+.health-caption {
+  font-size: 7px;
+  letter-spacing: .5px;
+  color: #bbb;
+}
+
+.health-panel {
+  position: absolute;
+  top: 12px;
+  left: 82px;
+  width: min(270px, calc(100vw - 94px));
+  padding: 12px;
+  border: 1px solid #777;
+  border-radius: 8px;
+  background: rgba(20, 19, 18, .97);
+  box-shadow: 0 5px 20px #000b;
+  pointer-events: auto;
+}
+
+.health-panel[hidden] {
+  display: none;
+}
+
+.health-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #555;
+  font-size: 10px;
+  letter-spacing: .7px;
+}
+
+.health-panel-head button {
+  color: #ddd;
+  background: none;
+  border: 0;
+  font-size: 24px;
+  line-height: 20px;
+  padding: 0 4px;
+}
+
+.health-row {
+  padding: 9px 0 7px;
+  border-bottom: 1px solid #393634;
+}
+
+.health-row-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.health-row-top strong {
+  font-size: 11px;
+}
+
+.status-green { color: #65b979; }
+.status-yellow { color: #d6b64f; }
+.status-red { color: #d45b54; }
+
+.health-bar {
+  height: 4px;
+  margin-top: 6px;
+  background: #393939;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.health-fill {
+  height: 100%;
+}
+
+.fill-green { background: #398b50; }
+.fill-yellow { background: #c4a33e; }
+.fill-red { background: #b7443e; }
+
+.health-detail {
+  margin-top: 5px;
+  color: #999;
+  font-size: 9px;
+}
+
+.health-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  color: #aaa;
+  font-size: 8px;
+}
+
+.health-legend span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.health-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.legend-green { background: #398b50; }
+.legend-yellow { background: #c4a33e; }
+.legend-red { background: #b7443e; }
