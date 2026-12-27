@@ -1,0 +1,22 @@
+begin;
+drop policy if exists "Authenticated users can view player names" on public.profiles;
+drop policy if exists "Players can create their own profile" on public.profiles;
+drop policy if exists "Players can update their own profile" on public.profiles;
+drop policy if exists "Players can create their own save" on public.game_saves;
+drop policy if exists "Players can delete their own save" on public.game_saves;
+drop policy if exists "Players can read their own save" on public.game_saves;
+drop policy if exists "Players can update their own save" on public.game_saves;
+alter table public.profiles drop constraint if exists profiles_user_id_fkey;
+alter table public.game_saves drop constraint if exists game_saves_user_id_fkey;
+alter table public.profiles rename column user_id to telegram_id;
+alter table public.game_saves rename column user_id to telegram_id;
+alter table public.profiles alter column telegram_id type bigint using null::bigint;
+alter table public.game_saves alter column telegram_id type bigint using null::bigint;
+alter table public.profiles add constraint profiles_telegram_id_positive check (telegram_id > 0);
+alter table public.game_saves add constraint game_saves_telegram_id_positive check (telegram_id > 0);
+alter table public.game_saves drop constraint if exists game_saves_direction_check;
+alter table public.game_saves add constraint game_saves_direction_check
+  check (direction = any (array['up','up_right','right','down_right','down','down_left','left','up_left']));
+alter table public.profiles enable row level security;
+alter table public.game_saves enable row level security;
+commit;
