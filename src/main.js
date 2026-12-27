@@ -606,36 +606,85 @@ class Desert extends Phaser.Scene{
 
   this.cactusDamageCooldown = 0;
 
-  // Уведомление о ресурсах над персонажем.
-  this.resourceToast = this.add.text(0, 0, '', {
-    fontFamily: 'Arial',
-    fontSize: '14px',
-    fontStyle: 'bold',
-    color: '#8fe18b',
-    stroke: '#171412',
-    strokeThickness: 4,
-    align: 'center'
-  }).setOrigin(0.5, 1).setDepth(100004).setAlpha(0);
-
-  this.toastRemaining = 0;
-  this.damageToast = this.add.text(0,0,'',{fontFamily:'Arial',fontSize:'20px',fontStyle:'bold',color:'#ff6b62',stroke:'#171412',strokeThickness:5,align:'center'})
-    .setOrigin(.5,1).setDepth(100006).setAlpha(0);
-  this.damageToastRemaining = 0;
-  const damageGlow = document.createElement('div');
-  damageGlow.setAttribute('aria-hidden', 'true');
-  Object.assign(damageGlow.style, {
-    position: 'fixed', inset: '0', zIndex: '10050', pointerEvents: 'none',
-    opacity: '0', transition: 'opacity 90ms ease',
-    boxShadow: 'inset 0 0 20px 3px rgba(190, 28, 28, .34)'
+  // Единый DOM-индикатор уведомлений: он не зависит от камеры и координат героя.
+  const topNotice = document.createElement('div');
+  topNotice.id = 'stoicism-top-notice';
+  Object.assign(topNotice.style, {
+    position:'fixed', top:'max(10px, env(safe-area-inset-top))',
+    left:'50%', transform:'translateX(-50%) translateY(-8px)',
+    zIndex:'10080', maxWidth:'calc(100vw - 28px)', boxSizing:'border-box',
+    padding:'6px 12px', border:'1px solid rgba(139,119,91,.72)',
+    borderRadius:'5px', background:'rgba(22,19,16,.92)',
+    boxShadow:'0 3px 12px rgba(0,0,0,.34)',
+    color:'#a9d99c', font:'500 12px/1.35 Arial,sans-serif',
+    letterSpacing:'.15px', textAlign:'center', whiteSpace:'normal',
+    pointerEvents:'none', opacity:'0',
+    transition:'opacity 120ms ease, transform 120ms ease'
+  });
+  document.body.append(topNotice);
+  let noticeTimer=null, noticeHideTimer=null;
+  this.showTopNotification = (message, kind='loot', duration=2100) => {
+    topNotice.textContent=String(message||'');
+    topNotice.style.color=kind==='damage'?'#f08a80':kind==='combat'?'#e7c18a':'#a9d99c';
+    topNotice.style.borderColor=kind==='damage'?'rgba(190,65,58,.72)':kind==='combat'?'rgba(174,133,77,.72)':'rgba(139,119,91,.72)';
+    topNotice.style.opacity='1';
+    topNotice.style.transform='translateX(-50%) translateY(0)';
+    clearTimeout(noticeTimer); clearTimeout(noticeHideTimer);
+    noticeTimer=window.setTimeout(()=>{
+      topNotice.style.opacity='0';
+      topNotice.style.transform='translateX(-50%) translateY(-8px)';
+    },duration);
+  };
+  this.toastRemaining=0;
+  const damageGlow=document.createElement('div');
+  damageGlow.setAttribute('aria-hidden','true');
+  Object.assign(damageGlow.style,{
+    position:'fixed',inset:'0',zIndex:'10070',pointerEvents:'none',
+    opacity:'0',transition:'opacity 100ms ease',
+    border:'2px solid rgba(190,45,40,.26)',boxSizing:'border-box',
+    boxShadow:'inset 0 0 34px 8px rgba(190,28,28,.25)'
   });
   document.body.append(damageGlow);
-  let damageGlowTimer = null;
-  this.flashDamageFeedback = () => {
-    damageGlow.style.opacity = '1';
+  let damageGlowTimer=null;
+  this.flashDamageFeedback=()=>{
+    damageGlow.style.opacity='1';
     clearTimeout(damageGlowTimer);
-    damageGlowTimer = window.setTimeout(() => { damageGlow.style.opacity = '0'; }, 180);
+    damageGlowTimer=window.setTimeout(()=>{damageGlow.style.opacity='0';},240);
   };
-  this.events.once('shutdown', () => { clearTimeout(damageGlowTimer); damageGlow.remove(); });
+  this.events.once('shutdown',()=>{
+    clearTimeout(damageGlowTimer);clearTimeout(noticeTimer);
+    topNotice.remove();damageGlow.remove();
+  });
+
+  // Canvas renderer не поддерживает Phaser tint. Готовим красные версии кадров
+  // и показываем отдельный спрайт поверх героя только на время получения урона.
+  this.damageTextureKeys=new Set();
+  this.prepareDamageTextures=()=>{
+    for(const key of ['down','up','left','right']){
+      for(let frame=0;frame<5;frame++){
+        const sourceKey=`hero_${key}_${frame}`;
+        const tintedKey=`__damage_${sourceKey}`;
+        if(this.textures.exists(tintedKey)||!this.textures.exists(sourceKey))continue;
+        const sourceTexture=this.textures.get(sourceKey);
+        const sourceFrame=sourceTexture.get();
+        const sourceImage=sourceTexture.getSourceImage();
+        const width=sourceFrame.cutWidth||sourceFrame.width;
+        const height=sourceFrame.cutHeight||sourceFrame.height;
+        const canvasTexture=this.textures.createCanvas(tintedKey,width,height);
+        const ctx=canvasTexture.getContext();
+        ctx.drawImage(sourceImage,sourceFrame.cutX||0,sourceFrame.cutY||0,width,height,0,0,width,height);
+        ctx.globalCompositeOperation='source-atop';
+        ctx.fillStyle='rgba(255,35,35,.78)';
+        ctx.fillRect(0,0,width,height);
+        canvasTexture.refresh();
+        this.damageTextureKeys.add(sourceKey);
+      }
+    }
+  };
+  this.damageHeroOverlay=this.add.image(this.hero.x,this.hero.y,'hero_down_0')
+    .setOrigin(.5,1).setScale(this.hero.scaleX,this.hero.scaleY)
+    .setDepth(this.hero.depth+.5).setAlpha(0).setVisible(false);
+  this.damageHeroRemaining=0;
   this.cactusMessage = this.add.text(0,0,'',{
     fontFamily:'Arial',fontSize:'13px',fontStyle:'bold',
     color:'#f1d8ad',stroke:'#171412',strokeThickness:4,
@@ -653,35 +702,34 @@ class Desert extends Phaser.Scene{
     'Давай обнимемся',
     'Останься на секундочку'
   ];
-  this.showDamageTaken = amount => {
-    const damage = Math.max(1,Math.round(Number(amount)||0));
-    this.damageToast.setText(`−${damage}%`).setAlpha(1);
-    this.damageToastRemaining = 1700;
+  const ownUsername=window.StoicismSession?.profile?.username||'Вы';
+  this.showDamageTaken=(amount,source='Игрок')=>{
+    const damage=Math.max(1,Math.round(Number(amount)||0));
+    this.showTopNotification(`${source} 🗡️ ${ownUsername} −${damage}%`,'damage',1900);
     this.flashDamageFeedback?.();
-    this.hero.setTint(0xff7777);
-    this.time.delayedCall(320,()=>{if(this.hero?.active)this.hero.clearTint();});
+    this.prepareDamageTextures();
+    const currentKey=this.hero.texture.key;
+    const tintedKey=`__damage_${currentKey}`;
+    if(this.textures.exists(tintedKey)){
+      this.damageHeroOverlay.setTexture(tintedKey)
+        .setPosition(this.hero.x,this.hero.y)
+        .setOrigin(this.hero.originX,this.hero.originY)
+        .setScale(this.hero.scaleX,this.hero.scaleY)
+        .setFlip(this.hero.flipX,this.hero.flipY)
+        .setDepth(this.hero.depth+.5)
+        .setAlpha(.82).setVisible(true);
+      this.damageHeroRemaining=420;
+    }
   };
-
-  this.showResourceToast = (items, success = true) => {
-    const names = {
-      stone: 'Камень',
-      branch: 'Палка',
-      straw: 'Сено',
-      wood: 'Древесина'
-    };
-
-    const lines = Object.entries(items)
-      .filter(([, amount]) => amount)
-      .map(([item, amount]) =>
-        `${success ? '+' : ''}${amount} ${names[item] || item}`
-      );
-
-    this.resourceToast
-      .setText(success ? lines.join('  ') : 'Недостаточно места')
-      .setColor(success ? '#8fe18b' : '#ed7770')
-      .setAlpha(1);
-
-    this.toastRemaining = 2300;
+  this.showDamageDealt=(target,amount)=>{
+    const damage=Math.max(1,Math.round(Number(amount)||0));
+    this.showTopNotification(`${ownUsername} 🗡️ ${target||'Игрок'} −${damage}%`,'combat',1900);
+  };
+  this.showResourceToast=(items,success=true)=>{
+    const names={stone:'Камень',branch:'Палка',straw:'Сено',wood:'Древесина'};
+    const lines=Object.entries(items).filter(([,amount])=>amount)
+      .map(([item,amount])=>`${success?'+':''}${amount} ${names[item]||item}`);
+    this.showTopNotification(success?lines.join('  '):'Недостаточно места',success?'loot':'damage',2100);
   };
 
   // Контекстное окно оставляем только для осмотра другого игрока.
@@ -914,7 +962,7 @@ class Desert extends Phaser.Scene{
         window.StoicismHealth?.loadPersistedState(latest);
         session.characterUpdatedAt=latest.updated_at;
       }finally{session.isApplyingRemoteCharacter=false;}
-      if(damage>0)this.showDamageTaken(damage);
+      if(damage>0)this.showDamageTaken(damage,'Игрок');
     }catch(error){console.warn('Не удалось обновить состояние персонажа:',error);}
     finally{session.characterRefreshBusy=false;characterPollBusy=false;}
   };
@@ -1275,7 +1323,7 @@ class Desert extends Phaser.Scene{
       const parts=['torso','leftArm','rightArm','leftLeg','rightLeg'];
       const part=parts[Math.floor(Math.random()*parts.length)];
       window.StoicismSession.api('attack_player',{username:this.combatTarget,part})
-        .then(result=>{this.showResourceToast({['Удар: '+({torso:'тело',leftArm:'левая рука',rightArm:'правая рука',leftLeg:'левая нога',rightLeg:'правая нога'}[result.part])]:result.damage},true);})
+        .then(result=>{this.showDamageDealt(result.username||this.combatTarget,result.damage);})
         .catch(error=>{if(/PLAYER_NOT_NEARBY/.test(error.message||''))console.warn('Цель атаки вне досягаемости');});
     }
     }
@@ -1317,15 +1365,14 @@ class Desert extends Phaser.Scene{
       const hits = 1 + Math.floor(Math.random() * 3);
       const bodyParts = ['torso', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
 
+      let totalDamage=0;
       for (let i = 0; i < hits; i++) {
         const part = bodyParts[Math.floor(Math.random() * bodyParts.length)];
         const damage = 1 + Math.floor(Math.random() * 2);
+        totalDamage+=damage;
         window.StoicismHealth?.damagePart(part, damage);
       }
-
-      this.flashDamageFeedback?.();
-      this.hero.setTint(0xff7777);
-      this.time.delayedCall(320, () => { if (this.hero?.active) this.hero.clearTint(); });
+      this.showDamageTaken(totalDamage,'Кактус');
       const phrases = this.cactusMessages;
       const phrase = phrases[Math.floor(Math.random() * phrases.length)];
       this.cactusMessageTarget = touchingCactus;
@@ -1568,17 +1615,18 @@ class Desert extends Phaser.Scene{
     this.taskCancelLabel.setVisible(false);
   }
 
-  // Плавное исчезновение уведомления о ресурсах.
-  if (this.toastRemaining > 0) {
-    this.toastRemaining = Math.max(0, this.toastRemaining - delta);
-    this.resourceToast
-      .setPosition(this.hero.x, this.hero.y - this.hero.displayHeight * 0.8 - 25)
-      .setAlpha(Math.min(1, this.toastRemaining / 350));
-  }
-  if(this.damageToastRemaining>0){
-    this.damageToastRemaining=Math.max(0,this.damageToastRemaining-delta);
-    this.damageToast.setPosition(this.hero.x,this.hero.y-this.hero.displayHeight-18)
-      .setAlpha(Math.min(1,this.damageToastRemaining/450));
+  // Красный силуэт повторяет текущий кадр и положение героя на Canvas renderer.
+  if(this.damageHeroRemaining>0&&this.damageHeroOverlay?.active&&this.hero?.active){
+    this.damageHeroRemaining=Math.max(0,this.damageHeroRemaining-delta);
+    const tintedKey=`__damage_${this.hero.texture.key}`;
+    if(this.textures.exists(tintedKey))this.damageHeroOverlay.setTexture(tintedKey);
+    this.damageHeroOverlay.setPosition(this.hero.x,this.hero.y)
+      .setOrigin(this.hero.originX,this.hero.originY)
+      .setScale(this.hero.scaleX,this.hero.scaleY)
+      .setFlip(this.hero.flipX,this.hero.flipY)
+      .setDepth(this.hero.depth+.5)
+      .setAlpha(Math.min(.82,this.damageHeroRemaining/100));
+    if(this.damageHeroRemaining<=0)this.damageHeroOverlay.setVisible(false);
   }
   if(this.cactusMessageRemaining>0){
     this.cactusMessageRemaining=Math.max(0,this.cactusMessageRemaining-delta);
