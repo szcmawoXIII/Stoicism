@@ -250,3 +250,14 @@
   font-size: 22px;
   line-height: 24px;
 }
+
+
+/* Multiplayer character interaction */
+#trade-inbox{position:fixed;z-index:10060;top:max(12px,env(safe-area-inset-top));left:12px;width:min(300px,calc(100vw - 24px));max-height:42vh;overflow:auto;color:#ead8bd;font:12px Arial,sans-serif}
+#trade-inbox[hidden]{display:none}
+.trade-offer{padding:10px;margin-bottom:7px;border:1px solid #80694d;border-radius:7px;background:rgba(25,22,19,.97);box-shadow:0 3px 12px #0009}
+.trade-offer b,.trade-offer small{display:block;margin-bottom:5px}
+.trade-offer button{margin:7px 6px 0 0;padding:7px 10px;border:1px solid #8b704e;border-radius:5px;background:#443a2d;color:#f0d9b6}
+.remote-info-row,.remote-health-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #514538}
+.trade-item-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
+.trade-item-row input{width:62px;min-width:62px;padding:6px;border:1px solid #80694d;border-radius:4px;background:#211d19;color:#fff}
