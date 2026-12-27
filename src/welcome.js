@@ -33,7 +33,8 @@ async function startGame(profile, save) {
   const telegram = window.Telegram?.WebApp;
   telegram?.ready();
   telegram?.expand();
-  window.StoicismSession = { apiUrl: API_URL, session: authSession, profile, save, api };
+  const characterResult = await api('character_load');
+  window.StoicismSession = { apiUrl: API_URL, session: authSession, profile, save, character: characterResult.character, characterUpdatedAt: characterResult.character?.updated_at || null, api };
   enterButton.disabled = true;
   nicknameSubmit.disabled = true;
   screen.hidden = true;
@@ -41,6 +42,8 @@ async function startGame(profile, save) {
   try {
     await import('./main.js');
     await import('./health-hud.js');
+    window.StoicismHealth?.loadPersistedState(window.StoicismSession.character);
+    window.StoicismCharacterSave?.();
     await import('./menu.js');
   } catch (error) {
     console.error('Не удалось запустить Stoicism:', error);

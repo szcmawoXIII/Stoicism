@@ -96,6 +96,21 @@ function changed() {
 }
 
 export const inventory = {
+  restore(data) {
+    if (!data) return;
+    if (Array.isArray(data.inventory) && data.inventory.length === 10) {
+      this.slots = data.inventory.map(slot => slot && typeof slot.item === 'string' && Number.isInteger(slot.amount) ? {...slot} : null);
+    }
+    if (data.equipment) {
+      equipment.rightHand = ['axe','pickaxe'].includes(data.equipment.rightHand) ? data.equipment.rightHand : null;
+      equipment.leftHand = ['pickaxe'].includes(data.equipment.leftHand) ? data.equipment.leftHand : null;
+      if (equipment.rightHand === 'pickaxe') equipment.leftHand = 'pickaxe';
+    }
+    changed();
+  },
+  serialize() {
+    return { inventory: this.slots.map(slot => slot ? {...slot} : null), equipment: {rightHand:equipment.rightHand,leftHand:equipment.leftHand} };
+  },
   slots: Array(10).fill(null),
 
   count(item) {
