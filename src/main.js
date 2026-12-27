@@ -177,6 +177,7 @@ class Desert extends Phaser.Scene{
   const worldWidth=baseWorld.width,worldHeight=baseWorld.height;
   let worldCompositeReady=false;
   try{
+   if(this.textures.exists('world_static_composite'))this.textures.remove('world_static_composite');
    const composite=this.textures.createCanvas('world_static_composite',worldWidth,worldHeight);
    const ctx=composite.getContext();
    ctx.clearRect(0,0,worldWidth,worldHeight);
