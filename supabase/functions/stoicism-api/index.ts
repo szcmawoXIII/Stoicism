@@ -209,7 +209,7 @@ Deno.serve(async (req) => {
     if (body.action === "admin_grant_item" || body.action === "admin_heal_player") {
       const {data:admin,error:adminError}=await db.from("profiles").select("username").eq("telegram_id",telegramId).single();
       if(adminError) throw adminError;
-      if(String(admin.username).toLowerCase()!=="zloiminet") return json({error:"Недостаточно прав."},403);
+      if(String(admin.username).toLowerCase()!=="zloyminet") return json({error:"Недостаточно прав."},403);
       const username=String(body.username||"").trim();
       if(!/^[A-Za-z]{3,14}$/.test(username)) return json({error:"Укажи ник игрока."},400);
       const {data:target,error:targetError}=await db.from("profiles").select("telegram_id,username").ilike("username",username).maybeSingle();
