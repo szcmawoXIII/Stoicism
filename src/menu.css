@@ -754,7 +754,7 @@
   background:rgba(20,18,16,.88); pointer-events:none;
 }
 #game-menu #vitals .vital { flex:1 1 0; min-width:0; width:auto; height:100%; gap:4px; }
-#game-menu #vitals .vital-icon { flex:0 0 12px; font-size:11px; }
-#game-menu #vitals .vital-track { flex:1 1 0; min-width:0; width:auto; height:7px; }
-#game-menu #vitals .vital-fill { height:100%; width:100%; }
+#game-menu #vitals .vital-icon { flex:0 0 12px; height:auto; font-size:11px; line-height:1; }
+#game-menu #vitals .vital-track { flex:1 1 0; min-width:0; width:auto; height:7px; display:block; }
+#game-menu #vitals .vital-fill { display:block; height:100%; width:100%; }
 .admin-tools select:disabled { opacity:.65; }

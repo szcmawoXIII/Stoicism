@@ -174,11 +174,10 @@ function render() {
     element.style.fill = colorFor(state[element.dataset.part]);
   });
 
-  document.getElementById('hunger-fill').style.height =
-    `${vitals.hunger}%`;
-
-  document.getElementById('stamina-fill').style.height =
-    `${vitals.stamina}%`;
+  document.getElementById('hunger-fill').style.height = '100%';
+  document.getElementById('hunger-fill').style.width = `${vitals.hunger}%`;
+  document.getElementById('stamina-fill').style.height = '100%';
+  document.getElementById('stamina-fill').style.width = `${vitals.stamina}%`;
 
   details.querySelectorAll('[data-apply-part]').forEach(button => {
     button.addEventListener('click', () => {
