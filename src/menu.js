@@ -10,7 +10,6 @@ menu.innerHTML = `
   <button class="hotbar-button" data-section="character" aria-label="Персонаж" title="Персонаж">♙</button>
   <button class="hotbar-button" data-section="inventory" aria-label="Инвентарь" title="Инвентарь">▤</button>
   <button class="hotbar-button" data-section="craft" aria-label="Крафт" title="Крафт">⚒</button>
-  <button class="hotbar-button" id="hotbar-health" aria-label="Здоровье" title="Здоровье">♥</button>
   <button class="hotbar-button" id="hotbar-attack" aria-label="Ударить" title="Ударить">👊</button>
   <button class="hotbar-button" id="hotbar-interact" aria-label="Взаимодействие" title="Взаимодействие">🤝</button>
   <button class="hotbar-button" data-section="settings" aria-label="Настройки" title="Настройки">⚙</button>
@@ -33,6 +32,8 @@ panel.innerHTML = `
   <div class="menu-panel-content" id="menu-panel-content"></div>
 `;
 
+const healthButton = document.getElementById('health-open');
+if (healthButton) menu.append(healthButton);
 document.body.append(menu, panel);
 
 const toggle = menu;

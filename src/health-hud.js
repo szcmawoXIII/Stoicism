@@ -301,6 +301,7 @@ window.StoicismHealth = {
   closePanel() {
     panel.hidden = true;
     openButton.setAttribute('aria-expanded', 'false');
+    openButton.classList.remove('active');
   },
 
   setBodyCondition(values) {
@@ -359,6 +360,7 @@ window.StoicismVitals = {
 openButton.addEventListener('click', () => {
   panel.hidden = !panel.hidden;
   openButton.setAttribute('aria-expanded', String(!panel.hidden));
+  openButton.classList.toggle('active', !panel.hidden);
 
   if (panel.hidden && selectionMode) cancelBandageApplication();
 });
@@ -366,6 +368,7 @@ openButton.addEventListener('click', () => {
 document.getElementById('health-close').addEventListener('click', () => {
   panel.hidden = true;
   openButton.setAttribute('aria-expanded', 'false');
+  openButton.classList.remove('active');
   if (selectionMode) cancelBandageApplication();
 });
 
