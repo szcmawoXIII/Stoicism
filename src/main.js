@@ -10,6 +10,7 @@ const DIRECTIONS_8 = [
 const CARDINAL_FALLBACK = [
  'right','right','down','left','left','up','up','right'
 ];
+const depthBucket = y => Math.round(y / 2) * 20;
 const RESOURCE_ACTIONS = {
  small_rock: { kind:'gather', label:'Сбор камня', prepare:300, work:1050, recover:350 },
  bush:      { kind:'gather', label:'Сбор куста', prepare:320, work:1100, recover:380 },
@@ -519,8 +520,8 @@ class Desert extends Phaser.Scene{
 
   // Состояние сбора и общая система длительных действий.
   this.collection = null;
-  this.collectionGraphics = this.add.graphics().setDepth(100000);
   this.taskGraphics = this.add.graphics().setDepth(100001);
+  this.taskGraphicsActive = false;
   this.taskLabel = this.add.text(0, 0, '', {
     fontFamily: 'Arial',
     fontSize: '11px',
@@ -612,6 +613,7 @@ class Desert extends Phaser.Scene{
   document.body.append(this.taskHud);
 
   this.cactusDamageCooldown = 0;
+  this.cactusCheckElapsed = 0;
 
   // Единый DOM-индикатор уведомлений: он не зависит от камеры и координат героя.
   const topNotice = document.createElement('div');
@@ -1204,7 +1206,6 @@ class Desert extends Phaser.Scene{
       const step = Math.min(dist, this.speed * dt);
       this.hero.x += dx / dist * step;
       this.hero.y += dy / dist * step;
-      this.hero.setDepth(this.hero.y * 10 + 100);
 
       const angle = Math.atan2(dy, dx);
       const sector = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
@@ -1238,15 +1239,15 @@ class Desert extends Phaser.Scene{
 
   // Координата персонажа — точка опоры под ногами.
   // Тень следует за этой точкой независимо от текущего кадра анимации.
-  const heroDepth = this.hero.y * 10 + 100;
+  const heroDepth = depthBucket(this.hero.y) + 100;
   if (Math.abs(this.hero.depth - heroDepth) > 0.01) this.hero.setDepth(heroDepth);
   if (Math.abs(this.heroShadow.x - this.hero.x) > 0.01 || Math.abs(this.heroShadow.y - (this.hero.y - 3)) > 0.01) this.heroShadow.setPosition(this.hero.x, this.hero.y - 3);
-  const shadowDepth = (this.hero.y - 3) * 10 + 99;
+  const shadowDepth = depthBucket(this.hero.y - 3) + 99;
   if (Math.abs(this.heroShadow.depth - shadowDepth) > 0.01) this.heroShadow.setDepth(shadowDepth);
   if (this.playerNameLabel) {
     const labelX = this.hero.x, labelY = this.hero.y - this.hero.displayHeight - 10;
     if (Math.abs(this.playerNameLabel.x - labelX) > 0.01 || Math.abs(this.playerNameLabel.y - labelY) > 0.01) this.playerNameLabel.setPosition(labelX, labelY);
-    const labelDepth = this.hero.y * 10 + 102;
+    const labelDepth = depthBucket(this.hero.y) + 102;
     if (Math.abs(this.playerNameLabel.depth - labelDepth) > 0.01) this.playerNameLabel.setDepth(labelDepth);
     if(this.toolRequirementLabel){
       const messageY=this.hero.y-this.hero.displayHeight-12;
@@ -1263,9 +1264,9 @@ class Desert extends Phaser.Scene{
   if(this.staffSprite){
     const staffX = this.hero.x + 17, staffY = this.hero.y - 22;
     if (Math.abs(this.staffSprite.x - staffX) > 0.01 || Math.abs(this.staffSprite.y - staffY) > 0.01) this.staffSprite.setPosition(staffX, staffY);
-    const staffDepth = this.hero.y * 10 + 103;
+    const staffDepth = depthBucket(this.hero.y) + 103;
     if (Math.abs(this.staffSprite.depth - staffDepth) > 0.01) this.staffSprite.setDepth(staffDepth);
-    this.staffSprite.setVisible(equipment.staff);
+    if (this.staffSprite.visible !== Boolean(equipment.staff)) this.staffSprite.setVisible(equipment.staff);
   }
   // Плавно подтягиваем удалённых персонажей к последним серверным координатам.
   const remoteNow = performance.now();
@@ -1277,15 +1278,15 @@ class Desert extends Phaser.Scene{
     remote.y = (remote.fromY ?? remote.y) + (remote.targetY - (remote.fromY ?? remote.y)) * eased;
     const distance = Math.hypot(remote.targetX - remote.x, remote.targetY - remote.y);
     if (Math.abs(remote.sprite.x - remote.x) > 0.01 || Math.abs(remote.sprite.y - remote.y) > 0.01) remote.sprite.setPosition(remote.x, remote.y);
-    const remoteDepth = remote.y * 10 + 100;
-    if (Math.abs(remote.sprite.depth - remoteDepth) >= 10) remote.sprite.setDepth(remoteDepth);
+    const remoteDepth = depthBucket(remote.y) + 100;
+    if (remote.sprite.depth !== remoteDepth) remote.sprite.setDepth(remoteDepth);
     if (Math.abs(remote.shadow.x - remote.x) > 0.01 || Math.abs(remote.shadow.y - (remote.y - 3)) > 0.01) remote.shadow.setPosition(remote.x, remote.y - 3);
-    const remoteShadowDepth = (remote.y - 3) * 10 + 99;
-    if (Math.abs(remote.shadow.depth - remoteShadowDepth) >= 10) remote.shadow.setDepth(remoteShadowDepth);
+    const remoteShadowDepth = depthBucket(remote.y - 3) + 99;
+    if (remote.shadow.depth !== remoteShadowDepth) remote.shadow.setDepth(remoteShadowDepth);
     const remoteLabelY = remote.y - remote.sprite.displayHeight - 10;
     if (Math.abs(remote.label.x - remote.x) > 0.01 || Math.abs(remote.label.y - remoteLabelY) > 0.01) remote.label.setPosition(remote.x, remoteLabelY);
-    const remoteLabelDepth = remote.y * 10 + 102;
-    if (Math.abs(remote.label.depth - remoteLabelDepth) >= 10) remote.label.setDepth(remoteLabelDepth);
+    const remoteLabelDepth = depthBucket(remote.y) + 102;
+    if (remote.label.depth !== remoteLabelDepth) remote.label.setDepth(remoteLabelDepth);
     const cardinal = ({
       up: 'up', up_right: 'right', right: 'right', down_right: 'down',
       down: 'down', down_left: 'left', left: 'left', up_left: 'up'
@@ -1357,7 +1358,9 @@ class Desert extends Phaser.Scene{
   // Кактусы наносят урон при соприкосновении с телом персонажа.
   this.cactusDamageCooldown = Math.max(0, this.cactusDamageCooldown - delta);
 
-  if (wasMoving && this.cactusDamageCooldown <= 0) {
+  this.cactusCheckElapsed = (this.cactusCheckElapsed || 0) + delta;
+  if (wasMoving && this.cactusDamageCooldown <= 0 && this.cactusCheckElapsed >= 100) {
+    this.cactusCheckElapsed = 0;
     // Проверяем только физическую близость точек опоры: большие прозрачные
     // поля спрайтов больше не вызывают урон на расстоянии.
     const touchingCactus = this.objects.find(obj => {
@@ -1472,8 +1475,7 @@ class Desert extends Phaser.Scene{
     }
   }
 
-  this.collectionGraphics.clear();
-  this.taskGraphics.clear();
+
 
   let activeLabel = '';
   let activeProgress = 0;
@@ -1582,6 +1584,8 @@ class Desert extends Phaser.Scene{
   }
 
   if (activeLabel) {
+    this.taskGraphics.clear();
+    this.taskGraphicsActive = true;
     const barWidth = 42;
     const barHeight = 5;
     const radius = 2.5;
@@ -1620,6 +1624,10 @@ class Desert extends Phaser.Scene{
       .setPosition(barX + barWidth + 10, barY + barHeight / 2)
       .setVisible(canCancel);
   } else {
+    if (this.taskGraphicsActive) {
+      this.taskGraphics.clear();
+      this.taskGraphicsActive = false;
+    }
     this.taskLabel.setText('').setVisible(false);
     this.taskCancelLabel.setVisible(false);
   }
