@@ -138,7 +138,8 @@ export const inventory={
     const personalSlotCount=(this.slots.some(slot=>slot?.item==='lehas_staff')||equipment.staff)?11:10;
     if(hand==='back'&&item==='satchel'&&this.slots.slice(personalSlotCount).some(Boolean))return false;
     const copy=this.slots.map(slot=>slot?{...slot}:null);
-    if(!addTo(copy,item,1,this.capacity))return false;
+    const destinationCapacity=hand==='back'&&item==='satchel'?personalSlotCount:this.capacity;
+    if(!addTo(copy,item,1,destinationCapacity))return false;
     if(hand==='back')equipment.back=null;
     else if(['pickaxe','lehas_staff'].includes(item)){equipment.rightHand=null;equipment.leftHand=null;}
     else equipment[hand]=null;
