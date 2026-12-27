@@ -161,6 +161,91 @@ Deno.serve(async (req) => {
       return json({ players: players ?? [] });
     }
 
+    if (body.action === "character_load") {
+      const { data, error } = await db.from("character_states").select("inventory,equipment,health,bandages,updated_at").eq("telegram_id", telegramId).maybeSingle();
+      if (error) throw error;
+      return json({ character: data ?? null });
+    }
+    if (body.action === "character_save") {
+      const { inventory, equipment, health, bandages } = body;
+      const validInventory = Array.isArray(inventory) && inventory.length === 10 && inventory.every(slot => slot === null || (slot && typeof slot.item === "string" && /^[a-z_]{2,32}$/.test(slot.item) && Number.isInteger(slot.amount) && slot.amount >= 1 && slot.amount <= 10));
+      const validEquipment = equipment && typeof equipment === "object" && [null,"axe","pickaxe"].includes(equipment.rightHand) && [null,"axe","pickaxe"].includes(equipment.leftHand);
+      const healthKeys = ["head","torso","leftArm","rightArm","leftLeg","rightLeg","consciousness","blood"];
+      const validHealth = health && healthKeys.every(k => Number.isInteger(health[k]) && health[k] >= 0 && health[k] <= 100);
+      const bandageKeys = ["torso","leftArm","rightArm","leftLeg","rightLeg"];
+      const validBandages = bandages && bandageKeys.every(k => Array.isArray(bandages[k]) && bandages[k].length <= 20 && bandages[k].every(z => z && Number.isInteger(z.start) && Number.isInteger(z.end) && Number.isInteger(z.ticks) && Number.isInteger(z.maxTicks) && Number.isFinite(z.nextTickAt) && z.start >= 0 && z.end <= 100 && z.end > z.start && z.ticks >= 0 && z.maxTicks >= 1 && z.ticks <= z.maxTicks));
+      if (!validInventory || !validEquipment || !validHealth || !validBandages) return json({ error: "Invalid character state" }, 400);
+      const { error } = await db.from("character_states").upsert({ telegram_id:telegramId, inventory, equipment, health, bandages, updated_at:new Date().toISOString() }, { onConflict:"telegram_id" });
+      if (error) throw error;
+      return json({ saved:true });
+    }
+    if (body.action === "inspect_player" || body.action === "inspect_health") {
+      const username = String(body.username || "").trim();
+      if (!/^[A-Za-z]{3,14}$/.test(username)) return json({error:"Игрок не найден."},404);
+      const { data: target, error: targetError } = await db.from("profiles").select("telegram_id,username").ilike("username",username).maybeSingle();
+      if (targetError) throw targetError;
+      if (!target || target.telegram_id === telegramId) return json({error:"Игрок не найден."},404);
+      const { data: online, error: onlineError } = await db.from("online_players").select("map_id,last_seen").eq("telegram_id",target.telegram_id).gt("last_seen",new Date(Date.now()-20_000).toISOString()).maybeSingle();
+      if (onlineError) throw onlineError;
+      if (!online || online.map_id !== "desert") return json({error:"Игрок сейчас недоступен."},404);
+      const { data: state, error: stateError } = await db.from("character_states").select("inventory,equipment,health").eq("telegram_id",target.telegram_id).maybeSingle();
+      if (stateError) throw stateError;
+      const c = state ?? {inventory:Array(10).fill(null),equipment:{rightHand:null,leftHand:null},health:{head:100,torso:100,leftArm:100,rightArm:100,leftLeg:100,rightLeg:100,consciousness:100,blood:100}};
+      return json({player:{username:target.username,equipment:c.equipment,inventory:body.action==="inspect_player"?c.inventory:undefined,health:body.action==="inspect_health"?c.health:undefined}});
+    }
+    if (body.action === "heal_player") {
+      const username=String(body.username||"").trim(), part=String(body.part||"");
+      if (!/^[A-Za-z]{3,14}$/.test(username)||!["torso","leftArm","rightArm","leftLeg","rightLeg"].includes(part)) return json({error:"Некорректный запрос лечения."},400);
+      const {data:target,error:te}=await db.from("profiles").select("telegram_id,username").ilike("username",username).maybeSingle(); if(te) throw te;
+      if(!target||target.telegram_id===telegramId) return json({error:"Игрок не найден."},404);
+      const {data:online,error:oe}=await db.from("online_players").select("map_id,last_seen").eq("telegram_id",target.telegram_id).gt("last_seen",new Date(Date.now()-20_000).toISOString()).maybeSingle(); if(oe) throw oe;
+      if(!online||online.map_id!=="desert") return json({error:"Игрок сейчас недоступен."},404);
+      const {data:own,error:ie}=await db.from("character_states").select("inventory").eq("telegram_id",telegramId).maybeSingle(); if(ie) throw ie;
+      const ownInventory=own?.inventory??Array(10).fill(null), slotIndex=ownInventory.findIndex(s=>s?.item==="bandage"&&s.amount>0);
+      if(slotIndex<0) return json({error:"В инвентаре нет бинтов."},400);
+      const {data:targetState,error:he}=await db.from("character_states").select("health").eq("telegram_id",target.telegram_id).maybeSingle(); if(he) throw he;
+      const health=targetState?.health??{head:100,torso:100,leftArm:100,rightArm:100,leftLeg:100,rightLeg:100,consciousness:100,blood:100};
+      if(health[part]>=100) return json({error:"Эта часть тела не повреждена."},400);
+      ownInventory[slotIndex].amount--; if(ownInventory[slotIndex].amount<=0) ownInventory[slotIndex]=null;
+      health[part]=Math.min(100,health[part]+5);
+      const writes=await Promise.all([db.from("character_states").upsert({telegram_id:telegramId,inventory:ownInventory},{onConflict:"telegram_id"}),db.from("character_states").upsert({telegram_id:target.telegram_id,health},{onConflict:"telegram_id"})]);
+      const writeError=writes.find(x=>x.error)?.error; if(writeError) throw writeError;
+      return json({healed:true,username:target.username,part,value:health[part]});
+    }
+    if (body.action === "trade_list") {
+      const {data,error}=await db.from("player_trades").select("id,sender_id,receiver_id,items,sender_accepted,receiver_accepted,status,created_at,expires_at").or(`sender_id.eq.${telegramId},receiver_id.eq.${telegramId}`).eq("status","pending").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(20);
+      if(error) throw error;
+      const ids=[...new Set((data||[]).map(t=>t.sender_id===telegramId?t.receiver_id:t.sender_id))];
+      const {data:profiles,error:pe}=ids.length?await db.from("profiles").select("telegram_id,username").in("telegram_id",ids):{data:[],error:null}; if(pe) throw pe;
+      const names=new Map((profiles||[]).map(p=>[p.telegram_id,p.username]));
+      return json({trades:(data||[]).map(t=>({id:t.id,username:names.get(t.sender_id===telegramId?t.receiver_id:t.sender_id),incoming:t.receiver_id===telegramId,items:t.items,myAccepted:t.sender_id===telegramId?t.sender_accepted:t.receiver_accepted,otherAccepted:t.sender_id===telegramId?t.receiver_accepted:t.sender_accepted,expiresAt:t.expires_at}))});
+    }
+    if (body.action === "trade_create") {
+      const username=String(body.username||"").trim(), items=body.items;
+      if(!/^[A-Za-z]{3,14}$/.test(username)||!items||typeof items!=="object"||Array.isArray(items)||Object.keys(items).length<1||Object.keys(items).length>10) return json({error:"Некорректное предложение обмена."},400);
+      for(const [key,amount] of Object.entries(items)) if(!/^[a-z_]{2,32}$/.test(key)||!Number.isInteger(amount)||amount<1||amount>100) return json({error:"Некорректный предмет или количество."},400);
+      const {data:target,error:te}=await db.from("profiles").select("telegram_id,username").ilike("username",username).maybeSingle(); if(te) throw te;
+      if(!target||target.telegram_id===telegramId) return json({error:"Игрок не найден."},404);
+      const {data:online,error:oe}=await db.from("online_players").select("map_id,last_seen").eq("telegram_id",target.telegram_id).gt("last_seen",new Date(Date.now()-20_000).toISOString()).maybeSingle(); if(oe) throw oe;
+      if(!online||online.map_id!=="desert") return json({error:"Игрок сейчас недоступен."},404);
+      const {data:own,error:ie}=await db.from("character_states").select("inventory").eq("telegram_id",telegramId).maybeSingle(); if(ie) throw ie;
+      for(const [item,amount] of Object.entries(items)){const total=(own?.inventory||[]).reduce((sum,s)=>sum+(s?.item===item?s.amount:0),0);if(total<amount)return json({error:"В инвентаре недостаточно предметов."},400);}
+      const {data:trade,error}=await db.from("player_trades").insert({sender_id:telegramId,receiver_id:target.telegram_id,items}).select("id").single(); if(error) throw error;
+      return json({created:true,tradeId:trade.id});
+    }
+    if (body.action === "trade_respond") {
+      const tradeId=String(body.tradeId||""), accept=body.accept===true;
+      if(!/^[0-9a-f-]{36}$/i.test(tradeId)) return json({error:"Некорректный обмен."},400);
+      const {data:trade,error:te}=await db.from("player_trades").select("*").eq("id",tradeId).maybeSingle(); if(te) throw te;
+      if(!trade||trade.status!=="pending"||new Date(trade.expires_at).getTime()<Date.now()||![trade.sender_id,trade.receiver_id].includes(telegramId)) return json({error:"Предложение больше недоступно."},404);
+      if(!accept){const {error}=await db.from("player_trades").update({status:"cancelled"}).eq("id",tradeId).eq("status","pending");if(error)throw error;return json({cancelled:true});}
+      const patch=trade.sender_id===telegramId?{sender_accepted:true}:{receiver_accepted:true};
+      const {error:ae}=await db.from("player_trades").update(patch).eq("id",tradeId).eq("status","pending");if(ae)throw ae;
+      const {data:accepted,error:re}=await db.from("player_trades").select("sender_accepted,receiver_accepted").eq("id",tradeId).single();if(re)throw re;
+      if(accepted.sender_accepted&&accepted.receiver_accepted){const {data:completion,error:ce}=await db.rpc("stoicism_transfer_trade",{p_trade_id:tradeId,p_actor:telegramId});if(ce)throw ce;return json({accepted:true,...completion});}
+      return json({accepted:true,completed:false});
+    }
+
     if (body.action === "save") {
       const { x, y, map_id = "desert", direction = "down" } = body;
       if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 100_000 || Math.abs(y) > 100_000 ||
