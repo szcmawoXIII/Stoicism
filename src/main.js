@@ -651,24 +651,9 @@ class Desert extends Phaser.Scene{
     setPosition(){return this;}
   };
   this.toastRemaining=0;
-  const damageGlow=document.createElement('div');
-  damageGlow.setAttribute('aria-hidden','true');
-  Object.assign(damageGlow.style,{
-    position:'fixed',inset:'0',zIndex:'10070',pointerEvents:'none',
-    opacity:'0',transition:'opacity 100ms ease',
-    border:'2px solid rgba(190,45,40,.26)',boxSizing:'border-box',
-    boxShadow:'inset 0 0 34px 8px rgba(190,28,28,.25)'
-  });
-  document.body.append(damageGlow);
-  let damageGlowTimer=null;
-  this.flashDamageFeedback=()=>{
-    damageGlow.style.opacity='1';
-    clearTimeout(damageGlowTimer);
-    damageGlowTimer=window.setTimeout(()=>{damageGlow.style.opacity='0';},240);
-  };
   this.events.once('shutdown',()=>{
-    clearTimeout(damageGlowTimer);clearTimeout(noticeTimer);
-    topNotice.remove();damageGlow.remove();
+    clearTimeout(noticeTimer);
+    topNotice.remove();
   });
 
   // Canvas renderer не поддерживает Phaser tint. Готовим красные версии кадров
@@ -714,7 +699,6 @@ class Desert extends Phaser.Scene{
   this.showDamageTaken=(amount,source='Игрок')=>{
     const damage=Math.max(1,Math.round(Number(amount)||0));
     this.showTopNotification(`${source} 🗡️ ${ownUsername} −${damage}%`,'damage',1900);
-    this.flashDamageFeedback?.();
     const currentKey=this.hero.texture.key;
     this.prepareDamageTextures(currentKey);
     const tintedKey=`__damage_${currentKey}`;
