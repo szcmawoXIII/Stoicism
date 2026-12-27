@@ -146,8 +146,9 @@ function render() {
     if (key && (canApply || applying)) {
       buttonMarkup = `
         <button class="health-bandage-button"
+          aria-label="Применить бинт: ${part.name}" title="Применить бинт"
           data-apply-part="${key}" ${applying ? 'disabled' : ''}>
-          ${applying ? 'Применение...' : selectionMode ? 'Выбрать' : 'Применить бинт'}
+          ${applying ? '…' : '🩹'}
         </button>
       `;
     }
@@ -181,6 +182,7 @@ function render() {
 
   details.querySelectorAll('[data-apply-part]').forEach(button => {
     button.addEventListener('click', () => {
+      if (!selectionMode) selectionMode = true;
       startBandageApplication(button.dataset.applyPart);
     });
   });

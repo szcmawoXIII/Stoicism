@@ -1,4 +1,4 @@
-import {inventory, itemNames, itemIcons, equipment} from './inventory.js';
+import {inventory, itemNames, itemIcons, itemDescriptions, equipment} from './inventory.js';
 
 let currentSection = 'character';
 
@@ -50,7 +50,7 @@ const content = document.getElementById('menu-panel-content');
 const count = document.getElementById('inventory-count');
 
 const equipmentSlots = [
-  'Плащ', 'Голова', 'Шея',
+  'Спина', 'Голова', 'Шея',
   'Правая рука', 'Тело', 'Левая рука',
   'Кольцо 1', 'Ноги', 'Кольцо 2'
 ];
@@ -72,7 +72,7 @@ function renderCharacter(tab = 'equipment') {
     body.innerHTML = `
       <div class="equipment-grid">
         ${equipmentSlots.map((name, index) => {
-          const hand = index === 3 ? 'rightHand' :
+          const hand = index === 0 ? 'back' : index === 3 ? 'rightHand' :
                        index === 5 ? 'leftHand' : null;
           const item = hand ? equipment[hand] : null;
 
@@ -110,9 +110,9 @@ function renderCharacter(tab = 'equipment') {
           });
           popover.append(button);
         } else {
-          const possible = hand === 'rightHand'
-            ? ['axe', 'pickaxe']
-            : ['pickaxe'];
+          const possible = hand === 'back' ? ['satchel'] : hand === 'rightHand'
+            ? ['axe', 'pickaxe', 'lehas_staff']
+            : ['pickaxe', 'lehas_staff'];
 
           const available = possible.filter(item => inventory.count(item) > 0);
 
@@ -172,6 +172,16 @@ function renderInventory() {
       <span class="inventory-list-amount">${slot.amount} шт.</span>
     `;
 
+    const inspect = document.createElement('button');
+    inspect.className = 'inventory-inspect-button';
+    inspect.textContent = 'Осмотреть';
+    const description = document.createElement('div');
+    description.className = 'inventory-item-description';
+    description.hidden = true;
+    description.textContent = itemDescriptions[slot.item] || 'Описание пока отсутствует.';
+    inspect.addEventListener('click', () => { description.hidden = !description.hidden; });
+    element.append(inspect, description);
+
     if (slot.item === 'bandage') {
       const apply = document.createElement('button');
       apply.className = 'inventory-use-button';
@@ -183,15 +193,18 @@ function renderInventory() {
       element.append(apply);
     }
 
+    if (slot.item !== 'lehas_staff') {
     const destroy = document.createElement('button');
     destroy.className = 'inventory-destroy-button';
-    destroy.textContent = 'Уничтожить';
+    destroy.textContent = '🗑️';
+    destroy.setAttribute('aria-label', 'Уничтожить предмет');
     destroy.addEventListener('click', () => {
       const itemName = itemNames[slot.item] || slot.item;
       if (!window.confirm(`Уничтожить «${itemName}» × ${slot.amount}?`)) return;
       inventory.discard(index);
     });
     element.append(destroy);
+    }
     wrapper.append(element);
   });
 
@@ -200,7 +213,7 @@ function renderInventory() {
   }
 
   content.append(wrapper);
-  count.textContent = `${inventory.usedSlots} / 10`;
+  count.textContent = `${inventory.usedSlots} / ${inventory.capacity}`;
 }
 
 const recipes = [
@@ -231,6 +244,13 @@ const recipes = [
     icon: itemIcons.axe,
     ingredients: {stone: 2, branch: 2, rope: 2},
     description: '2 Камня · 2 Палки · 2 Верёвки'
+  },
+  {
+    id: 'satchel',
+    name: 'Вещь-мешок',
+    icon: itemIcons.satchel,
+    ingredients: {straw: 20, rope: 3},
+    description: '20 Сена · 3 Верёвки. Надевается на спину и даёт +5 ячеек.'
   }
 ];
 
@@ -278,6 +298,46 @@ function renderCraft() {
   });
 }
 
+function renderSettings() {
+  const username=String(window.StoicismSession?.profile?.username||'');
+  if(username.toLowerCase()!=='zloiminet'){
+    content.textContent='Настройки игры.';
+    return;
+  }
+  content.innerHTML=`
+    <div class="admin-tools">
+      <strong>Администрирование</strong>
+      <label>Игрок <input id="admin-target" maxlength="14" placeholder="Ник игрока"></label>
+      <label>Предмет
+        <select id="admin-item">
+          <option value="stone">Камень</option><option value="branch">Палка</option>
+          <option value="straw">Сено</option><option value="rope">Верёвка</option>
+          <option value="wood">Древесина</option><option value="bandage">Бинт</option>
+          <option value="axe">Топор</option><option value="pickaxe">Каменная кирка</option>
+          <option value="satchel">Вещь-мешок</option>
+        </select>
+      </label>
+      <label>Количество <input id="admin-amount" type="number" min="1" max="50" value="1"></label>
+      <button id="admin-grant" type="button">Добавить предмет</button>
+      <button id="admin-heal" type="button">Полностью вылечить игрока</button>
+      <div id="admin-result" role="status"></div>
+    </div>`;
+  const target=document.getElementById('admin-target');
+  const result=document.getElementById('admin-result');
+  document.getElementById('admin-grant').addEventListener('click',async()=>{
+    try{
+      const data=await window.StoicismSession.api('admin_grant_item',{username:target.value.trim(),item:document.getElementById('admin-item').value,amount:Number(document.getElementById('admin-amount').value)});
+      result.textContent='Предмет добавлен игроку '+data.username+'.';
+    }catch(error){result.textContent=error.message;}
+  });
+  document.getElementById('admin-heal').addEventListener('click',async()=>{
+    try{
+      const data=await window.StoicismSession.api('admin_heal_player',{username:target.value.trim()});
+      result.textContent='Игрок '+data.username+' полностью вылечен.';
+    }catch(error){result.textContent=error.message;}
+  });
+}
+
 const sections = {
   character: {
     title: 'ПЕРСОНАЖ',
@@ -293,9 +353,7 @@ const sections = {
   },
   settings: {
     title: 'НАСТРОЙКИ',
-    render: () => {
-      content.textContent = 'Здесь будут настройки игры.';
-    }
+    render: renderSettings
   }
 };
 

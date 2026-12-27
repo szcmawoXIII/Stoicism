@@ -275,3 +275,10 @@
   white-space: nowrap;
 }
 .inventory-destroy-button:active { background: #5a302b; }
+
+.player-action-controls{position:fixed;z-index:10030;right:12px;bottom:max(22px,env(safe-area-inset-bottom));display:flex;gap:7px;pointer-events:auto}
+.player-action-button{width:44px;height:44px;border:1px solid #8b7658;border-radius:8px;background:rgba(35,29,23,.94);color:#f0dfbd;font-size:22px;box-shadow:0 2px 8px #0008}
+.player-action-button.active{border-color:#b44b40;background:#572a25}
+.player-action-button[aria-label]{touch-action:manipulation}
+#object-context-description .remote-health-inline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #514538}
+.remote-health-inline button{padding:3px 7px;border:1px solid #80694d;border-radius:4px;background:#443a2d;color:#f0d9b6}

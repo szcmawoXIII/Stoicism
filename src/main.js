@@ -318,6 +318,17 @@ class Desert extends Phaser.Scene{
    .setDepth(start.y*10+100);
   this.hero.setScale(0.78);
 
+  // Временная процедурная текстура Посоха Лёхи — без внешнего изображения.
+  const staffArt=this.make.graphics({x:0,y:0,add:false});
+  staffArt.fillStyle(0x4a2b19,1);staffArt.fillRoundedRect(13,9,7,76,3);
+  staffArt.lineStyle(2,0xb58a4b,1);staffArt.strokeRoundedRect(13,9,7,76,3);
+  staffArt.fillStyle(0xc9a15b,1);staffArt.fillTriangle(9,12,16,0,24,12);
+  staffArt.fillStyle(0x34231a,1);staffArt.fillCircle(16,7,4);
+  staffArt.lineStyle(2,0xd5b36e,1);staffArt.lineBetween(11,25,22,25);
+  staffArt.generateTexture('lehas_staff_texture',32,92);staffArt.destroy();
+  this.staffSprite=this.add.image(this.hero.x+17,this.hero.y-25,'lehas_staff_texture')
+    .setOrigin(.5,1).setScale(.42).setDepth(this.hero.depth+1).setVisible(equipment.staff);
+
   // Восстанавливаем позицию только в пределах проходимой части текущей карты.
   const savedGame = window.StoicismSession?.save;
   if (savedGame?.map_id === 'desert' && Number.isFinite(savedGame.x) && Number.isFinite(savedGame.y)) {
@@ -630,6 +641,31 @@ class Desert extends Phaser.Scene{
   `;
   document.body.append(context);
 
+  const playerControls=document.createElement('div');
+  playerControls.className='player-action-controls';
+  playerControls.innerHTML=`
+    <button type="button" id="player-attack-button" class="player-action-button" aria-label="Ударить" title="Ударить">👊</button>
+    <button type="button" id="player-interact-button" class="player-action-button" aria-label="Взаимодействие" title="Взаимодействие">🤝</button>`;
+  document.body.append(playerControls);
+  const attackButton=playerControls.querySelector('#player-attack-button');
+  const interactButton=playerControls.querySelector('#player-interact-button');
+  attackButton.addEventListener('click',()=>{
+    if(this.combatTarget){
+      this.combatTarget=null;this.path=[];
+      this.selectingAttack=false;attackButton.classList.remove('active');
+      return;
+    }
+    this.selectingAttack=true;this.selectingInteraction=false;
+    attackButton.classList.add('active');interactButton.classList.remove('active');
+    context.hidden=true;
+  });
+  interactButton.addEventListener('click',()=>{
+    this.combatTarget=null;
+    this.selectingInteraction=true;this.selectingAttack=false;
+    interactButton.classList.add('active');attackButton.classList.remove('active');
+    context.hidden=true;
+  });
+
   document.getElementById('object-context-close').addEventListener('click', () => {
     context.hidden = true;
   });
@@ -731,8 +767,9 @@ class Desert extends Phaser.Scene{
       try{
         const p=(await window.StoicismSession.api('inspect_player',{username})).player;
         const rows=[['Правая рука',p.equipment?.rightHand],['Левая рука',p.equipment?.leftHand]].map(([n,v])=>`<div class="remote-info-row"><span>${n}</span><b>${v?playerItemLabel(v):'Пусто'}</b></div>`).join('');
-        const items=(p.inventory||[]).filter(Boolean).map(s=>`<div class="remote-info-row"><span>${itemIcons[s.item]||'◇'} ${playerItemLabel(s.item)}</span><b>${s.amount}</b></div>`).join('');
-        document.getElementById('object-context-description').innerHTML='<b>Снаряжение</b>'+rows+'<b>Инвентарь</b>'+(items||'<div>Пусто</div>');
+        const back=p.equipment?.back;
+        const backRow=`<div class="remote-info-row"><span>Спина</span><b>${back?playerItemLabel(back):'Пусто'}</b></div>`;
+        document.getElementById('object-context-description').innerHTML='<b>Снаряжение</b>'+rows+backRow;
         actions.replaceChildren();playerButton('Назад',()=>showPlayerMenu(username,clickX,clickY));positionContext(clickX,clickY);
       }catch(e){document.getElementById('object-context-description').textContent=e.message;}
     });
@@ -741,15 +778,24 @@ class Desert extends Phaser.Scene{
         try{
           const p=(await window.StoicismSession.api('inspect_health',{username})).player;
           const names={head:'Голова',torso:'Тело',leftArm:'Левая рука',rightArm:'Правая рука',leftLeg:'Левая нога',rightLeg:'Правая нога',consciousness:'Сознание',blood:'Кровь'};
-          document.getElementById('object-context-description').innerHTML=Object.entries(names).map(([k,n])=>`<div class="remote-health-row"><span>${n}</span><b>${p.health?.[k]??100}%</b></div>`).join('');
+          const treatable=['torso','leftArm','rightArm','leftLeg','rightLeg'];
+          document.getElementById('object-context-description').innerHTML=Object.entries(names).map(([k,n])=>{
+            const value=p.health?.[k]??100;
+            const button=treatable.includes(k)&&value<100?'<button type="button" data-heal-part="'+k+'" title="Перевязать">🩹</button>':'';
+            return '<div class="remote-health-inline"><span>'+n+'</span><b>'+value+'%</b>'+button+'</div>';
+          }).join('');
           actions.replaceChildren();
-          for(const key of ['torso','leftArm','rightArm','leftLeg','rightLeg'])if((p.health?.[key]??100)<100)playerButton('Перевязать: '+names[key]+' (1 бинт)',async()=>{try{await window.StoicismSession.api('heal_player',{username,part:key});await refresh();}catch(e){document.getElementById('object-context-description').textContent=e.message;}});
+          document.getElementById('object-context-description').querySelectorAll('[data-heal-part]').forEach(button=>button.addEventListener('click',async()=>{
+            button.disabled=true;
+            try{await window.StoicismSession.api('heal_player',{username,part:button.dataset.healPart});await refresh();}
+            catch(e){button.disabled=false;document.getElementById('object-context-description').insertAdjacentText('beforeend',' '+e.message);}
+          }));
           playerButton('Назад',()=>showPlayerMenu(username,clickX,clickY));positionContext(clickX,clickY);
         }catch(e){document.getElementById('object-context-description').textContent=e.message;}
       };await refresh();
     });
     playerButton('Обмен',async()=>{
-      const slots=inventory.slots.map((s,index)=>s?{...s,index}:null).filter(Boolean);
+      const slots=inventory.slots.map((s,index)=>s?{...s,index}:null).filter(s=>s&&s.item!=='lehas_staff');
       const desc=document.getElementById('object-context-description');desc.replaceChildren();
       const heading=document.createElement('b');heading.textContent='Что передать';desc.append(heading);
       actions.replaceChildren();const inputs=[];
@@ -794,7 +840,13 @@ class Desert extends Phaser.Scene{
   this.input.on('pointerdown', p => {
     const world = this.cameras.main.getWorldPoint(p.x, p.y);
     window.dispatchEvent(new Event('stoicism-map-click'));
-    if (this.collection || this.worldTask) return;
+    if (this.worldTask) return;
+    if (this.collection) {
+      this.collection.target.gathering=false;
+      this.collection=null;
+      const idleKey=`hero_${this.heroDirection}_0`;
+      if(this.textures.exists(idleKey))this.hero.setTexture(idleKey);
+    }
 
     const sourceEvent = p.event;
     const clickX = Number.isFinite(sourceEvent?.clientX)
@@ -811,18 +863,20 @@ class Desert extends Phaser.Scene{
       .sort((a, b) => b.remote.sprite.depth - a.remote.sprite.depth)[0];
 
     if (remoteTarget) {
-      const distance = Math.hypot(
-        remoteTarget.remote.x - this.hero.x,
-        remoteTarget.remote.y - this.hero.y
-      );
-      if (distance > 180) {
-        document.getElementById('object-context-title').textContent = remoteTarget.username;
-        document.getElementById('object-context-description').textContent =
-          'Подойди ближе, чтобы взаимодействовать.';
-        actions.replaceChildren();
-        positionContext(clickX, clickY);
-      } else {
-        showPlayerMenu(remoteTarget.username, clickX, clickY);
+      if(this.selectingAttack){
+        this.combatTarget=remoteTarget.username;
+        this.combatRepathElapsed=1000;this.combatAttackElapsed=0;
+        this.selectingAttack=false;attackButton.classList.remove('active');
+        this.resourceToast.setText('Цель: '+remoteTarget.username).setColor('#f0c27b').setAlpha(1);
+        this.toastRemaining=1500;
+        context.hidden=true;
+      }else if(this.selectingInteraction){
+        this.selectingInteraction=false;interactButton.classList.remove('active');
+        showPlayerMenu(remoteTarget.username,clickX,clickY);
+      }else{
+        const distance=Math.hypot(remoteTarget.remote.x-this.hero.x,remoteTarget.remote.y-this.hero.y);
+        if(distance<=180)showPlayerMenu(remoteTarget.username,clickX,clickY);
+        else {document.getElementById('object-context-title').textContent=remoteTarget.username;document.getElementById('object-context-description').textContent='Подойди ближе, чтобы взаимодействовать.';actions.replaceChildren();positionContext(clickX,clickY);}
       }
       return;
     }
@@ -1073,6 +1127,11 @@ class Desert extends Phaser.Scene{
     this.playerNameLabel.setPosition(this.hero.x, this.hero.y - this.hero.displayHeight - 10);
     this.playerNameLabel.setDepth(this.hero.y * 10 + 102);
   }
+  if(this.staffSprite){
+    this.staffSprite.setPosition(this.hero.x+17,this.hero.y-22);
+    this.staffSprite.setDepth(this.hero.y*10+103);
+    this.staffSprite.setVisible(equipment.staff);
+  }
 
   // Плавно подтягиваем удалённых персонажей к последним серверным координатам.
   for (const remote of this.remotePlayers?.values() || []) {
@@ -1098,6 +1157,40 @@ class Desert extends Phaser.Scene{
     const key = this.textures.exists(`hero_${diagonal}_${frame}`)
       ? `hero_${diagonal}_${frame}` : `hero_${cardinal}_${frame}`;
     if (remote.sprite.texture.key !== key) remote.sprite.setTexture(key);
+  }
+
+  // Преследование выбранного игрока и серверная атака с кулдауном.
+  if(this.combatTarget){
+    const target=this.remotePlayers?.get(this.combatTarget);
+    if(!target){this.combatTarget=null;}
+    else {
+    this.combatRepathElapsed=(this.combatRepathElapsed||0)+delta;
+    this.combatAttackElapsed=(this.combatAttackElapsed||0)+delta;
+    const distance=Math.hypot(target.x-this.hero.x,target.y-this.hero.y);
+    if(distance>62&&this.combatRepathElapsed>=850){
+      this.combatRepathElapsed=0;
+      const from=this.worldToCell(this.hero.x,this.hero.y);
+      const targetCell=this.worldToCell(target.x,target.y);
+      const candidates=[];
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        if(!dx&&!dy)continue;
+        const x=targetCell.x+dx,y=targetCell.y+dy;
+        if(this.blocked(x,y))continue;
+        const path=this.findPath(from,{x,y});
+        if(path.length)candidates.push(path);
+      }
+      candidates.sort((a,b)=>a.length-b.length);
+      if(candidates.length)this.path=candidates[0];
+    }
+    if(distance<=62&&this.combatAttackElapsed>=1350&&window.StoicismSession?.api){
+      this.combatAttackElapsed=0;
+      const parts=['torso','leftArm','rightArm','leftLeg','rightLeg'];
+      const part=parts[Math.floor(Math.random()*parts.length)];
+      window.StoicismSession.api('attack_player',{username:this.combatTarget,part})
+        .then(result=>{this.showResourceToast({['Удар: '+({torso:'тело',leftArm:'левая рука',rightArm:'правая рука',leftLeg:'левая нога',rightLeg:'правая нога'}[result.part])]:result.damage},true);})
+        .catch(error=>{if(/PLAYER_NOT_NEARBY/.test(error.message||''))console.warn('Цель атаки вне досягаемости');});
+    }
+    }
   }
 
   this.presenceElapsed = (this.presenceElapsed || 0) + delta;
