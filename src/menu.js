@@ -33,7 +33,7 @@ panel.innerHTML = `
 `;
 
 const healthButton = document.getElementById('health-open');
-if (healthButton) menu.append(healthButton);
+if (healthButton) menu.prepend(healthButton);
 document.body.append(menu, panel);
 
 const toggle = menu;
