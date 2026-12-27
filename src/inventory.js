@@ -59,12 +59,12 @@ function addTo(slots,item,amount,maxSlots=10){
 function changed(){window.dispatchEvent(new Event('stoicism-inventory-change'));}
 
 export const inventory={
-  slots:Array(16).fill(null),
-  get capacity(){const ownsStaff=this.slots.some(slot=>slot?.item==='lehas_staff')||equipment.staff;return 10+(ownsStaff?1:0)+(equipment.bag?5:0);},
+  slots:Array(15).fill(null),
+  get capacity(){return equipment.bag?15:10;},
   restore(data){
     if(!data)return;
-    if(Array.isArray(data.inventory)&&[10,11,15,16].includes(data.inventory.length)){
-      this.slots=[...data.inventory,...Array(Math.max(0,16-data.inventory.length)).fill(null)].slice(0,16)
+    if(Array.isArray(data.inventory)&&(data.inventory.length===10||data.inventory.length===15)){
+      this.slots=[...data.inventory,...Array(Math.max(0,15-data.inventory.length)).fill(null)].slice(0,15)
         .map(slot=>slot&&typeof slot.item==='string'&&Number.isInteger(slot.amount)?{...slot}:null);
     }
     if(data.equipment){
@@ -73,12 +73,11 @@ export const inventory={
       equipment.back=data.equipment.back==='satchel'?'satchel':null;
       if(['pickaxe','lehas_staff'].includes(equipment.rightHand))equipment.leftHand=equipment.rightHand;
     }
-    const capacity=this.capacity;
-    this.slots=[...this.slots.slice(0,capacity),...Array(16-capacity).fill(null)];
+    if(!equipment.bag)this.slots=[...this.slots.slice(0,10),...Array(5).fill(null)];
     changed();
   },
   serialize(){
-    const slots=this.slots.slice(0,this.capacity);
+    const slots=this.capacity===15?this.slots:this.slots.slice(0,10);
     return {inventory:slots.map(slot=>slot?{...slot}:null),equipment:{rightHand:equipment.rightHand,leftHand:equipment.leftHand,back:equipment.back}};
   },
   count(item){return this.slots.reduce((sum,slot)=>sum+(slot?.item===item?slot.amount:0),0);},
