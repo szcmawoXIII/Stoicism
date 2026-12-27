@@ -139,52 +139,94 @@ class Desert extends Phaser.Scene{
     this.map[y][x]=water?'water0':'sand0';
    }
   }
-  // Базовая поверхность даёт только мягкий переход на самой кромке.
-  // Чёткие игровые материалы возвращаются отдельными слоями поверх неё.
-  this.add.image(0,0,'desert_world_blended')
-   .setOrigin(0,0)
-   .setDepth(-1100);
-
+  // Статические слои мира предварительно объединяются в одну Canvas-текстуру.
+  // Это убирает четыре постоянно маскируемых объекта и их повторную обработку
+  // Canvas renderer на каждом кадре. При ошибке остаётся прежний безопасный рендер.
   const islandCorners = [this.iso(6,0),this.iso(54,0),this.iso(54,48),this.iso(6,48)];
-  const islandMaskGraphics = this.make.graphics({x:0,y:0,add:false});
-  islandMaskGraphics.fillStyle(0xffffff,1).fillPoints(islandCorners,true);
-  const islandMask = islandMaskGraphics.createGeometryMask();
-
-  // Исходный песок поверх размытой основы — сохраняем резкость грунта.
-  this.add.image(468,118,'desert_ground')
-   .setOrigin(0,0).setDisplaySize(2496,1248).setDepth(-1000).setMask(islandMask);
-
-  // Чёткий океан закрывает размытый фон вдали от берега.
-  // Узкая переходная зона остаётся видимой между внутренним и внешним контуром.
   const center = this.iso(30,24);
   const outerCorners = islandCorners.map(p => new Phaser.Math.Vector2(
    center.x+(p.x-center.x)*1.055, center.y+(p.y-center.y)*1.055
   ));
-  const outerMaskGraphics = this.make.graphics({x:0,y:0,add:false});
-  outerMaskGraphics.fillStyle(0xffffff,1).fillPoints(outerCorners,true);
-  const outerMask = outerMaskGraphics.createGeometryMask();
-  outerMask.invertAlpha = true;
-  this.add.tileSprite(1560,742,6000,4000,'ocean_surface')
-   .setTileScale(0.28).setDepth(-1090).setMask(outerMask);
-
-  // Тот же принцип для реки: мягкая кромка остаётся из базового слоя,
-  // а центр русла получает исходные чёткие текстуры.
   const riverPolygon = (halfWidth) => {
    const points=[];
    for(let y=0;y<=H;y+=0.5){const p=this.iso(riverX(y)-halfWidth,y);points.push(new Phaser.Math.Vector2(p.x,p.y));}
    for(let y=H;y>=0;y-=0.5){const p=this.iso(riverX(y)+halfWidth,y);points.push(new Phaser.Math.Vector2(p.x,p.y));}
    return points;
   };
-  const shallowG=this.make.graphics({x:0,y:0,add:false});
-  shallowG.fillStyle(0xffffff,1).fillPoints(riverPolygon(2.0),true);
-  const shallowMask=shallowG.createGeometryMask();
-  this.add.tileSprite(1560,742,6000,4000,'shallows_surface')
-   .setTileScale(0.22).setDepth(-980).setMask(shallowMask);
-  const riverG=this.make.graphics({x:0,y:0,add:false});
-  riverG.fillStyle(0xffffff,1).fillPoints(riverPolygon(1.55),true);
-  const riverMask=riverG.createGeometryMask();
-  this.add.tileSprite(1560,742,6000,4000,'river_surface')
-   .setTileScale(0.22).setDepth(-970).setMask(riverMask);
+  const drawPolygon=(ctx,points)=>{
+   ctx.beginPath();
+   points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+   ctx.closePath();
+  };
+  const drawTiledPattern=(ctx,key,scale)=>{
+   const source=this.textures.get(key).getSourceImage();
+   const pattern=ctx.createPattern(source,'repeat');
+   if(!pattern)throw new Error('Не удалось создать текстуру слоя '+key);
+   if(typeof pattern.setTransform==='function'&&typeof DOMMatrix!=='undefined'){
+    pattern.setTransform(new DOMMatrix([scale,0,0,scale,0,0]));
+    ctx.fillStyle=pattern;
+    ctx.fillRect(0,0,worldWidth,worldHeight);
+   }else{
+    const tileW=source.width*scale,tileH=source.height*scale;
+    for(let y=0;y<worldHeight;y+=tileH)
+     for(let x=0;x<worldWidth;x+=tileW)
+      ctx.drawImage(source,x,y,tileW,tileH);
+   }
+  };
+  const baseWorld=this.textures.get('desert_world_blended').getSourceImage();
+  const worldWidth=baseWorld.width,worldHeight=baseWorld.height;
+  let worldCompositeReady=false;
+  try{
+   const composite=this.textures.createCanvas('world_static_composite',worldWidth,worldHeight);
+   const ctx=composite.getContext();
+   ctx.clearRect(0,0,worldWidth,worldHeight);
+   ctx.drawImage(baseWorld,0,0);
+   const ground=this.textures.get('desert_ground').getSourceImage();
+   ctx.save();
+   drawPolygon(ctx,islandCorners);ctx.clip();
+   ctx.drawImage(ground,468,118,2496,1248);
+   ctx.restore();
+
+   // Океан рисуется только за внешней границей острова.
+   ctx.save();
+   ctx.beginPath();ctx.rect(0,0,worldWidth,worldHeight);
+   drawPolygon(ctx,outerCorners);ctx.clip('evenodd');
+   drawTiledPattern(ctx,'ocean_surface',0.28);
+   ctx.restore();
+
+   // Мелководье и русло запекаются в фон с теми же контурами карты.
+   ctx.save();drawPolygon(ctx,riverPolygon(2.0));ctx.clip();
+   drawTiledPattern(ctx,'shallows_surface',0.22);ctx.restore();
+   ctx.save();drawPolygon(ctx,riverPolygon(1.55));ctx.clip();
+   drawTiledPattern(ctx,'river_surface',0.22);ctx.restore();
+   composite.refresh();
+   this.add.image(0,0,'world_static_composite').setOrigin(0,0).setDepth(-1100);
+   worldCompositeReady=true;
+  }catch(error){
+   console.warn('Не удалось объединить статические слои карты; включён резервный рендер:',error);
+   if(this.textures.exists('world_static_composite'))this.textures.remove('world_static_composite');
+  }
+  if(!worldCompositeReady){
+   this.add.image(0,0,'desert_world_blended').setOrigin(0,0).setDepth(-1100);
+   const islandMaskGraphics=this.make.graphics({x:0,y:0,add:false});
+   islandMaskGraphics.fillStyle(0xffffff,1).fillPoints(islandCorners,true);
+   const islandMask=islandMaskGraphics.createGeometryMask();
+   this.add.image(468,118,'desert_ground')
+    .setOrigin(0,0).setDisplaySize(2496,1248).setDepth(-1000).setMask(islandMask);
+   const outerMaskGraphics=this.make.graphics({x:0,y:0,add:false});
+   outerMaskGraphics.fillStyle(0xffffff,1).fillPoints(outerCorners,true);
+   const outerMask=outerMaskGraphics.createGeometryMask();outerMask.invertAlpha=true;
+   this.add.tileSprite(1560,742,6000,4000,'ocean_surface')
+    .setTileScale(0.28).setDepth(-1090).setMask(outerMask);
+   const shallowG=this.make.graphics({x:0,y:0,add:false});
+   shallowG.fillStyle(0xffffff,1).fillPoints(riverPolygon(2.0),true);
+   this.add.tileSprite(1560,742,6000,4000,'shallows_surface')
+    .setTileScale(0.22).setDepth(-980).setMask(shallowG.createGeometryMask());
+   const riverG=this.make.graphics({x:0,y:0,add:false});
+   riverG.fillStyle(0xffffff,1).fillPoints(riverPolygon(1.55),true);
+   this.add.tileSprite(1560,742,6000,4000,'river_surface')
+    .setTileScale(0.22).setDepth(-970).setMask(riverG.createGeometryMask());
+  }
 
   const bridgeY=24;
   const bridgeCenter=Math.round(riverX(bridgeY));
