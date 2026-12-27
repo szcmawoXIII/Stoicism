@@ -34,6 +34,8 @@ panel.innerHTML = `
 
 const healthButton = document.getElementById('health-open');
 if (healthButton) menu.prepend(healthButton);
+const vitalsBar = document.getElementById('vitals');
+if (vitalsBar) menu.append(vitalsBar);
 document.body.append(menu, panel);
 
 const toggle = menu;
@@ -291,15 +293,17 @@ function renderCraft() {
 }
 
 function renderSettings() {
-  const username=String(window.StoicismSession?.profile?.username||'');
-  if(username.toLowerCase()!=='zloyminet'){
-    content.textContent='Настройки игры.';
+  const username = String(window.StoicismSession?.profile?.username || '');
+  if (username.toLowerCase() !== 'zloyminet') {
+    content.textContent = 'Настройки игры.';
     return;
   }
-  content.innerHTML=`
+  content.innerHTML = `
     <div class="admin-tools">
       <strong>Администрирование</strong>
-      <label>Игрок <input id="admin-target" maxlength="14" placeholder="Ник игрока"></label>
+      <label>Игрок
+        <select id="admin-target"><option value="">Загрузка списка игроков…</option></select>
+      </label>
       <label>Предмет
         <select id="admin-item">
           <option value="stone">Камень</option><option value="branch">Палка</option>
@@ -314,22 +318,44 @@ function renderSettings() {
       <button id="admin-heal" type="button">Полностью вылечить игрока</button>
       <div id="admin-result" role="status"></div>
     </div>`;
-  const target=document.getElementById('admin-target');
-  const result=document.getElementById('admin-result');
-  document.getElementById('admin-grant').addEventListener('click',async()=>{
-    try{
-      const data=await window.StoicismSession.api('admin_grant_item',{username:target.value.trim(),item:document.getElementById('admin-item').value,amount:Number(document.getElementById('admin-amount').value)});
-      result.textContent='Предмет добавлен игроку '+data.username+'.';
-    }catch(error){result.textContent=error.message;}
+  const target = document.getElementById('admin-target');
+  const result = document.getElementById('admin-result');
+  const selectedUsername = () => target.value.trim();
+  const loadPlayers = async () => {
+    target.disabled = true;
+    try {
+      const data = await window.StoicismSession.api('admin_list_players');
+      const players = (data.players || []).filter(p => p?.username);
+      target.replaceChildren(new Option('Выбери игрока', ''));
+      for (const player of players) target.add(new Option(player.username, player.username));
+      if (!players.length) target.add(new Option('Игроки не найдены', ''));
+      result.textContent = '';
+    } catch (error) {
+      target.replaceChildren(new Option('Не удалось загрузить список', ''));
+      result.textContent = error.message;
+    } finally { target.disabled = false; }
+  };
+  document.getElementById('admin-grant').addEventListener('click', async () => {
+    const username = selectedUsername();
+    if (!username) { result.textContent = 'Сначала выбери игрока.'; return; }
+    try {
+      const data = await window.StoicismSession.api('admin_grant_item', {
+        username, item: document.getElementById('admin-item').value,
+        amount: Number(document.getElementById('admin-amount').value)
+      });
+      result.textContent = 'Предмет добавлен игроку ' + data.username + '.';
+    } catch (error) { result.textContent = error.message; }
   });
-  document.getElementById('admin-heal').addEventListener('click',async()=>{
-    try{
-      const data=await window.StoicismSession.api('admin_heal_player',{username:target.value.trim()});
-      result.textContent='Игрок '+data.username+' полностью вылечен.';
-    }catch(error){result.textContent=error.message;}
+  document.getElementById('admin-heal').addEventListener('click', async () => {
+    const username = selectedUsername();
+    if (!username) { result.textContent = 'Сначала выбери игрока.'; return; }
+    try {
+      const data = await window.StoicismSession.api('admin_heal_player', { username });
+      result.textContent = 'Игрок ' + data.username + ' полностью вылечен.';
+    } catch (error) { result.textContent = error.message; }
   });
+  loadPlayers();
 }
-
 const sections = {
   character: {
     title: 'ПЕРСОНАЖ',
@@ -350,6 +376,10 @@ const sections = {
 };
 
 function openSection(name) {
+  if (name === currentSection && !panel.hidden) {
+    panel.hidden = true;
+    return;
+  }
   currentSection = name;
   const section = sections[name];
 
@@ -363,11 +393,20 @@ function openSection(name) {
   toggle.setAttribute('aria-expanded', 'false');
 }
 
-document.getElementById('hotbar-attack').addEventListener('click',()=>{
-  window.dispatchEvent(new Event('stoicism-toggle-attack'));
+let lastActionTapAt = 0;
+const dispatchActionToggle = action => {
+  const now = performance.now();
+  if (now - lastActionTapAt < 220) return;
+  lastActionTapAt = now;
+  window.dispatchEvent(new Event(action));
+};
+document.getElementById('hotbar-attack').addEventListener('click', event => {
+  event.preventDefault(); event.stopPropagation();
+  dispatchActionToggle('stoicism-toggle-attack');
 });
-document.getElementById('hotbar-interact').addEventListener('click',()=>{
-  window.dispatchEvent(new Event('stoicism-toggle-interaction'));
+document.getElementById('hotbar-interact').addEventListener('click', event => {
+  event.preventDefault(); event.stopPropagation();
+  dispatchActionToggle('stoicism-toggle-interaction');
 });
 
 menu.querySelectorAll('[data-section]').forEach(button => {

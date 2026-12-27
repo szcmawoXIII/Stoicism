@@ -621,6 +621,21 @@ class Desert extends Phaser.Scene{
   this.damageToast = this.add.text(0,0,'',{fontFamily:'Arial',fontSize:'20px',fontStyle:'bold',color:'#ff6b62',stroke:'#171412',strokeThickness:5,align:'center'})
     .setOrigin(.5,1).setDepth(100006).setAlpha(0);
   this.damageToastRemaining = 0;
+  const damageGlow = document.createElement('div');
+  damageGlow.setAttribute('aria-hidden', 'true');
+  Object.assign(damageGlow.style, {
+    position: 'fixed', inset: '0', zIndex: '10050', pointerEvents: 'none',
+    opacity: '0', transition: 'opacity 90ms ease',
+    boxShadow: 'inset 0 0 20px 3px rgba(190, 28, 28, .34)'
+  });
+  document.body.append(damageGlow);
+  let damageGlowTimer = null;
+  this.flashDamageFeedback = () => {
+    damageGlow.style.opacity = '1';
+    clearTimeout(damageGlowTimer);
+    damageGlowTimer = window.setTimeout(() => { damageGlow.style.opacity = '0'; }, 180);
+  };
+  this.events.once('shutdown', () => { clearTimeout(damageGlowTimer); damageGlow.remove(); });
   this.cactusMessage = this.add.text(0,0,'',{
     fontFamily:'Arial',fontSize:'13px',fontStyle:'bold',
     color:'#f1d8ad',stroke:'#171412',strokeThickness:4,
@@ -642,9 +657,9 @@ class Desert extends Phaser.Scene{
     const damage = Math.max(1,Math.round(Number(amount)||0));
     this.damageToast.setText(`−${damage}%`).setAlpha(1);
     this.damageToastRemaining = 1700;
-    this.cameras.main.flash(150,190,28,24);
+    this.flashDamageFeedback?.();
     this.hero.setTint(0xff7777);
-    this.time.delayedCall(210,()=>{if(this.hero?.active)this.hero.clearTint();});
+    this.time.delayedCall(320,()=>{if(this.hero?.active)this.hero.clearTint();});
   };
 
   this.showResourceToast = (items, success = true) => {
@@ -1177,34 +1192,43 @@ class Desert extends Phaser.Scene{
 
   // Координата персонажа — точка опоры под ногами.
   // Тень следует за этой точкой независимо от текущего кадра анимации.
-  this.hero.setDepth(this.hero.y*10+100);
-  this.heroShadow.setPosition(this.hero.x,this.hero.y-3);
-  this.heroShadow.setDepth((this.hero.y-3)*10+99);
-
+  const heroDepth = this.hero.y * 10 + 100;
+  if (Math.abs(this.hero.depth - heroDepth) > 0.01) this.hero.setDepth(heroDepth);
+  if (Math.abs(this.heroShadow.x - this.hero.x) > 0.01 || Math.abs(this.heroShadow.y - (this.hero.y - 3)) > 0.01) this.heroShadow.setPosition(this.hero.x, this.hero.y - 3);
+  const shadowDepth = (this.hero.y - 3) * 10 + 99;
+  if (Math.abs(this.heroShadow.depth - shadowDepth) > 0.01) this.heroShadow.setDepth(shadowDepth);
   if (this.playerNameLabel) {
-    this.playerNameLabel.setPosition(this.hero.x, this.hero.y - this.hero.displayHeight - 10);
-    this.playerNameLabel.setDepth(this.hero.y * 10 + 102);
+    const labelX = this.hero.x, labelY = this.hero.y - this.hero.displayHeight - 10;
+    if (Math.abs(this.playerNameLabel.x - labelX) > 0.01 || Math.abs(this.playerNameLabel.y - labelY) > 0.01) this.playerNameLabel.setPosition(labelX, labelY);
+    const labelDepth = this.hero.y * 10 + 102;
+    if (Math.abs(this.playerNameLabel.depth - labelDepth) > 0.01) this.playerNameLabel.setDepth(labelDepth);
   }
   if(this.staffSprite){
-    this.staffSprite.setPosition(this.hero.x+17,this.hero.y-22);
-    this.staffSprite.setDepth(this.hero.y*10+103);
+    const staffX = this.hero.x + 17, staffY = this.hero.y - 22;
+    if (Math.abs(this.staffSprite.x - staffX) > 0.01 || Math.abs(this.staffSprite.y - staffY) > 0.01) this.staffSprite.setPosition(staffX, staffY);
+    const staffDepth = this.hero.y * 10 + 103;
+    if (Math.abs(this.staffSprite.depth - staffDepth) > 0.01) this.staffSprite.setDepth(staffDepth);
     this.staffSprite.setVisible(equipment.staff);
   }
-
   // Плавно подтягиваем удалённых персонажей к последним серверным координатам.
+  const remoteNow = performance.now();
   for (const remote of this.remotePlayers?.values() || []) {
-    const elapsed = performance.now() - (remote.segmentStarted || performance.now());
+    const elapsed = remoteNow - (remote.segmentStarted || remoteNow);
     const t = Math.max(0, Math.min(1, elapsed / (remote.segmentDuration || 1900)));
     const eased = t * t * (3 - 2 * t);
     remote.x = (remote.fromX ?? remote.x) + (remote.targetX - (remote.fromX ?? remote.x)) * eased;
     remote.y = (remote.fromY ?? remote.y) + (remote.targetY - (remote.fromY ?? remote.y)) * eased;
     const distance = Math.hypot(remote.targetX - remote.x, remote.targetY - remote.y);
-    remote.sprite.setPosition(remote.x, remote.y);
-    remote.sprite.setDepth(remote.y * 10 + 100);
-    remote.shadow.setPosition(remote.x, remote.y - 3);
-    remote.shadow.setDepth((remote.y - 3) * 10 + 99);
-    remote.label.setPosition(remote.x, remote.y - remote.sprite.displayHeight - 10);
-    remote.label.setDepth(remote.y * 10 + 102);
+    if (Math.abs(remote.sprite.x - remote.x) > 0.01 || Math.abs(remote.sprite.y - remote.y) > 0.01) remote.sprite.setPosition(remote.x, remote.y);
+    const remoteDepth = remote.y * 10 + 100;
+    if (Math.abs(remote.sprite.depth - remoteDepth) >= 10) remote.sprite.setDepth(remoteDepth);
+    if (Math.abs(remote.shadow.x - remote.x) > 0.01 || Math.abs(remote.shadow.y - (remote.y - 3)) > 0.01) remote.shadow.setPosition(remote.x, remote.y - 3);
+    const remoteShadowDepth = (remote.y - 3) * 10 + 99;
+    if (Math.abs(remote.shadow.depth - remoteShadowDepth) >= 10) remote.shadow.setDepth(remoteShadowDepth);
+    const remoteLabelY = remote.y - remote.sprite.displayHeight - 10;
+    if (Math.abs(remote.label.x - remote.x) > 0.01 || Math.abs(remote.label.y - remoteLabelY) > 0.01) remote.label.setPosition(remote.x, remoteLabelY);
+    const remoteLabelDepth = remote.y * 10 + 102;
+    if (Math.abs(remote.label.depth - remoteLabelDepth) >= 10) remote.label.setDepth(remoteLabelDepth);
     const cardinal = ({
       up: 'up', up_right: 'right', right: 'right', down_right: 'down',
       down: 'down', down_left: 'left', left: 'left', up_left: 'up'
@@ -1299,9 +1323,9 @@ class Desert extends Phaser.Scene{
         window.StoicismHealth?.damagePart(part, damage);
       }
 
-      this.cameras.main.flash(190, 255, 24, 24);
+      this.flashDamageFeedback?.();
       this.hero.setTint(0xff7777);
-      this.time.delayedCall(190, () => { if (this.hero?.active) this.hero.clearTint(); });
+      this.time.delayedCall(320, () => { if (this.hero?.active) this.hero.clearTint(); });
       const phrases = this.cactusMessages;
       const phrase = phrases[Math.floor(Math.random() * phrases.length)];
       this.cactusMessageTarget = touchingCactus;
@@ -1311,11 +1335,16 @@ class Desert extends Phaser.Scene{
     }
   }
 
-  // Возвращаем собранные ресурсы через 30 секунд в новом свободном месте.
-  for (const obj of this.objects) {
+  // Проверяем таймеры респавна четыре раза в секунду вместо каждого кадра.
+  this.respawnCheckElapsed = (this.respawnCheckElapsed || 0) + delta;
+  if (this.respawnCheckElapsed >= 250) {
+    const respawnDelta = this.respawnCheckElapsed;
+    this.respawnCheckElapsed = 0;
+    // Возвращаем собранные ресурсы через 30 секунд в новом свободном месте.
+    for (const obj of this.objects) {
     if (obj.active || obj.respawnTimer === null) continue;
 
-    obj.respawnTimer -= delta;
+    obj.respawnTimer -= respawnDelta;
     if (obj.respawnTimer > 0) continue;
 
     let location = null;
@@ -1384,6 +1413,7 @@ class Desert extends Phaser.Scene{
     obj.active = true;
     obj.gathering = false;
     obj.respawnTimer = null;
+    }
   }
 
   this.collectionGraphics.clear();
@@ -1626,4 +1656,4 @@ class Desert extends Phaser.Scene{
 
 }
 const isAndroidTelegram=/Android.*Telegram/i.test(navigator.userAgent);
-new Phaser.Game({type:isAndroidTelegram?Phaser.CANVAS:Phaser.AUTO,parent:'game',width:window.innerWidth,height:window.innerHeight,resolution:isAndroidTelegram?0.8:1,pixelArt:true,render:{antialias:false,roundPixels:true},backgroundColor:'#17191a',scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[Desert]});
+new Phaser.Game({type:isAndroidTelegram?Phaser.CANVAS:Phaser.AUTO,parent:'game',width:window.innerWidth,height:window.innerHeight,resolution:isAndroidTelegram?0.65:1,pixelArt:true,render:{antialias:false,roundPixels:true},backgroundColor:'#17191a',scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[Desert]});
