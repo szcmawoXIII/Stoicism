@@ -153,10 +153,16 @@ class Desert extends Phaser.Scene{
    for(let y=H;y>=0;y-=0.5){const p=this.iso(riverX(y)+halfWidth,y);points.push(new Phaser.Math.Vector2(p.x,p.y));}
    return points;
   };
-  const drawPolygon=(ctx,points)=>{
-   ctx.beginPath();
+  // Отдельная трассировка не сбрасывает текущий Canvas path.
+  // Это важно для even-odd масок, где внешний прямоугольник и остров
+  // должны оставаться в одном пути, иначе океан заливает сушу.
+  const tracePolygon=(ctx,points)=>{
    points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
    ctx.closePath();
+  };
+  const drawPolygon=(ctx,points)=>{
+   ctx.beginPath();
+   tracePolygon(ctx,points);
   };
   const drawTiledPattern=(ctx,key,scale)=>{
    const source=this.textures.get(key).getSourceImage();
@@ -183,23 +189,57 @@ class Desert extends Phaser.Scene{
    ctx.clearRect(0,0,worldWidth,worldHeight);
    ctx.drawImage(baseWorld,0,0);
    const ground=this.textures.get('desert_ground').getSourceImage();
-   ctx.save();
-   drawPolygon(ctx,islandCorners);ctx.clip();
-   ctx.drawImage(ground,468,118,2496,1248);
-   ctx.restore();
 
-   // Океан рисуется только за внешней границей острова.
+   // Океан: прямоугольник и контур острова должны быть одним путём.
+   // Режим even-odd оставляет остров прозрачным для нижнего слоя суши.
    ctx.save();
-   ctx.beginPath();ctx.rect(0,0,worldWidth,worldHeight);
-   drawPolygon(ctx,outerCorners);ctx.clip('evenodd');
+   ctx.beginPath();
+   ctx.rect(0,0,worldWidth,worldHeight);
+   tracePolygon(ctx,outerCorners);
+   ctx.clip('evenodd');
    drawTiledPattern(ctx,'ocean_surface',0.28);
    ctx.restore();
 
-   // Мелководье и русло запекаются в фон с теми же контурами карты.
-   ctx.save();drawPolygon(ctx,riverPolygon(2.0));ctx.clip();
-   drawTiledPattern(ctx,'shallows_surface',0.22);ctx.restore();
-   ctx.save();drawPolygon(ctx,riverPolygon(1.55));ctx.clip();
-   drawTiledPattern(ctx,'river_surface',0.22);ctx.restore();
+   // Береговая полоса: отдельный слой между внешним и внутренним контурами.
+   // Текстура побережья смешивает мелководье с песчаной кромкой.
+   ctx.save();
+   ctx.beginPath();
+   tracePolygon(ctx,outerCorners);
+   tracePolygon(ctx,islandCorners);
+   ctx.clip('evenodd');
+   ctx.globalAlpha=0.88;
+   drawTiledPattern(ctx,'coast_surface',0.28);
+   ctx.restore();
+
+   // Чёткая песчаная поверхность кладётся ПОСЛЕ воды и берега.
+   // Так океан физически не может перекрасить внутреннюю часть острова.
+   ctx.save();
+   drawPolygon(ctx,islandCorners);
+   ctx.clip();
+   ctx.drawImage(ground,468,118,2496,1248);
+   ctx.restore();
+
+   // Река получает три водных пояса: мелководье, переходную кромку и русло.
+   ctx.save();
+   drawPolygon(ctx,riverPolygon(2.25));
+   ctx.clip();
+   drawTiledPattern(ctx,'shallows_surface',0.22);
+   ctx.restore();
+
+   ctx.save();
+   ctx.beginPath();
+   tracePolygon(ctx,riverPolygon(1.92));
+   tracePolygon(ctx,riverPolygon(1.62));
+   ctx.clip('evenodd');
+   ctx.globalAlpha=0.72;
+   drawTiledPattern(ctx,'coast_surface',0.22);
+   ctx.restore();
+
+   ctx.save();
+   drawPolygon(ctx,riverPolygon(1.55));
+   ctx.clip();
+   drawTiledPattern(ctx,'river_surface',0.22);
+   ctx.restore();
    composite.refresh();
    this.add.image(0,0,'world_static_composite').setOrigin(0,0).setDepth(-1100);
    worldCompositeReady=true;
