@@ -10,7 +10,7 @@ const DIRECTIONS_8 = [
 const CARDINAL_FALLBACK = [
  'right','right','down','left','left','up','up','right'
 ];
-const depthBucket = y => Math.round(y / 2) * 20;
+const depthBucket = y => Math.round(y / 6) * 60;
 const RESOURCE_ACTIONS = {
  small_rock: { kind:'gather', label:'Сбор камня', prepare:300, work:1050, recover:350 },
  bush:      { kind:'gather', label:'Сбор куста', prepare:320, work:1100, recover:380 },
@@ -306,6 +306,27 @@ class Desert extends Phaser.Scene{
     });
    }
   }
+  // Пространственный индекс ресурсов: быстрый поиск ближайших объектов
+  // вместо полного перебора всего мира при проверке контакта с кактусами.
+  this.resourceSpatialIndex = new Map();
+  this.indexResourceObject = obj => {
+    const key = `${obj.cellX},${obj.cellY}`;
+    let bucket = this.resourceSpatialIndex.get(key);
+    if (!bucket) this.resourceSpatialIndex.set(key, bucket = []);
+    bucket.push(obj);
+    obj.spatialKey = key;
+  };
+  this.unindexResourceObject = obj => {
+    const bucket = this.resourceSpatialIndex.get(obj.spatialKey);
+    if (bucket) {
+      const index = bucket.indexOf(obj);
+      if (index >= 0) bucket.splice(index, 1);
+      if (!bucket.length) this.resourceSpatialIndex.delete(obj.spatialKey);
+    }
+    obj.spatialKey = null;
+  };
+  for (const obj of this.objects) this.indexResourceObject(obj);
+
   let start=this.iso(10,20);
   this.heroShadow=this.add.ellipse(start.x,start.y-3,27,7,0x17130f,0.25)
    .setDepth((start.y-3)*10+99);
@@ -1292,15 +1313,21 @@ class Desert extends Phaser.Scene{
     this.cactusCheckElapsed = 0;
     // Проверяем только физическую близость точек опоры: большие прозрачные
     // поля спрайтов больше не вызывают урон на расстоянии.
-    const touchingCactus = this.objects.find(obj => {
-      if (!obj.active || obj.category !== 'plant' || !obj.gameObject?.active) return false;
-      const heroFootX = this.hero.x;
-      const heroFootY = this.hero.y - 2;
-      const cactusBaseX = obj.x;
-      const cactusBaseY = obj.y;
-      const contactRadius = 15 + Math.min(9, obj.gameObject.displayWidth * 0.10);
-      return Math.hypot(heroFootX - cactusBaseX, heroFootY - cactusBaseY) <= contactRadius;
-    });
+    const heroCell = this.worldToCell(this.hero.x, this.hero.y);
+    let touchingCactus = null;
+    for (let cy = heroCell.y - 2; cy <= heroCell.y + 2 && !touchingCactus; cy++) {
+      for (let cx = heroCell.x - 2; cx <= heroCell.x + 2 && !touchingCactus; cx++) {
+        const candidates = this.resourceSpatialIndex.get(`${cx},${cy}`) || [];
+        for (const obj of candidates) {
+          if (!obj.active || obj.category !== 'plant' || !obj.gameObject?.active) continue;
+          const contactRadius = 15 + Math.min(9, obj.gameObject.displayWidth * 0.10);
+          if (Math.hypot(this.hero.x - obj.x, this.hero.y - 2 - obj.y) <= contactRadius) {
+            touchingCactus = obj;
+            break;
+          }
+        }
+      }
+    }
 
     if (touchingCactus) {
       const hits = 1 + Math.floor(Math.random() * 3);
@@ -1393,8 +1420,10 @@ class Desert extends Phaser.Scene{
       .setAngle(obj.angle)
       .setDepth((point.y + 5) * 10 + x * .01);
 
+    this.unindexResourceObject(obj);
     obj.cellX = x;
     obj.cellY = y;
+    this.indexResourceObject(obj);
     obj.x = point.x;
     obj.y = point.y + 5;
     obj.gameObject = image;
@@ -1513,7 +1542,6 @@ class Desert extends Phaser.Scene{
   }
 
   if (activeLabel) {
-    this.taskGraphics.clear();
     this.taskGraphicsActive = true;
     const barWidth = 42;
     const barHeight = 5;
@@ -1525,27 +1553,31 @@ class Desert extends Phaser.Scene{
     const barY = this.hero.y + 8;
 
     const graphics = this.taskGraphics;
+    const drawKey = `${activeLabel}:${Math.floor(activeProgress * 20)}:${Math.round(barX)}:${Math.round(barY)}`;
+    if (this.taskGraphicsCache !== drawKey) {
+      graphics.clear();
+      graphics.fillStyle(0x171412, 0.9);
+      graphics.fillRoundedRect(barX, barY, barWidth, barHeight, radius);
 
-    graphics.fillStyle(0x171412, 0.9);
-    graphics.fillRoundedRect(barX, barY, barWidth, barHeight, radius);
+      if (activeProgress > 0) {
+        graphics.fillStyle(
+          activeLabel === 'Сбор ресурсов' ? 0xc3a16b : 0x79c66b,
+          1
+        );
+        graphics.fillRoundedRect(
+          barX, barY,
+          Math.max(barHeight, barWidth * activeProgress),
+          barHeight, radius
+        );
+      }
 
-    if (activeProgress > 0) {
-      graphics.fillStyle(
-        activeLabel === 'Сбор ресурсов' ? 0xc3a16b : 0x79c66b,
-        1
-      );
-      graphics.fillRoundedRect(
-        barX, barY,
-        Math.max(barHeight, barWidth * activeProgress),
-        barHeight, radius
-      );
+      graphics.lineStyle(1, 0x8b7861, 0.95);
+      graphics.strokeRoundedRect(barX, barY, barWidth, barHeight, radius);
+      this.taskGraphicsCache = drawKey;
     }
 
-    graphics.lineStyle(1, 0x8b7861, 0.95);
-    graphics.strokeRoundedRect(barX, barY, barWidth, barHeight, radius);
-
+    if (this.taskLabel.text !== activeLabel) this.taskLabel.setText(activeLabel);
     this.taskLabel
-      .setText(activeLabel)
       .setPosition(barX + barWidth / 2, barY - 3)
       .setVisible(true);
 
@@ -1556,6 +1588,7 @@ class Desert extends Phaser.Scene{
     if (this.taskGraphicsActive) {
       this.taskGraphics.clear();
       this.taskGraphicsActive = false;
+      this.taskGraphicsCache = null;
     }
     this.taskLabel.setText('').setVisible(false);
     this.taskCancelLabel.setVisible(false);
