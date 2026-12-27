@@ -2,6 +2,19 @@ import Phaser from 'phaser';
 import './style.css';
 import {inventory, equipment, playerCondition} from './inventory.js';
 const TW=52,TH=26,W=60,H=48;
+const DIRECTIONS_8 = [
+ 'right','down_right','down','down_left',
+ 'left','up_left','up','up_right'
+];
+const CARDINAL_FALLBACK = [
+ 'right','right','down','left','left','up','up','right'
+];
+const RESOURCE_ACTIONS = {
+ small_rock: { kind:'gather', label:'Сбор камня', prepare:300, work:1050, recover:350 },
+ bush:      { kind:'gather', label:'Сбор куста', prepare:320, work:1100, recover:380 },
+ boulder:   { kind:'mine',   label:'Добыча камня', prepare:420, work:1250, recover:430 },
+ tree:      { kind:'chop',   label:'Рубка дерева', prepare:420, work:1250, recover:430 }
+};
 class Desert extends Phaser.Scene{
  preload(){
   this.load.setBaseURL(import.meta.env.BASE_URL);
@@ -219,6 +232,7 @@ class Desert extends Phaser.Scene{
   this.heroShadow=this.add.ellipse(start.x,start.y-3,27,7,0x17130f,0.25)
    .setDepth((start.y-3)*10+99);
   this.heroDirection='down';
+  this.heroDirection8='down';
   this.heroWalkElapsed=0;
   this.heroWalkFrame=0;
   this.hero=this.add.image(start.x,start.y,'hero_down_0')
@@ -459,11 +473,14 @@ class Desert extends Phaser.Scene{
 
     target.gathering = true;
 
+    const action = RESOURCE_ACTIONS[target.type] || RESOURCE_ACTIONS.small_rock;
     this.collection = {
       target,
+      action,
       stage: 'walking',
       elapsed: 0,
-      duration: 2000
+      actionElapsed: 0,
+      duration: action.prepare + action.work + action.recover
     };
 
     this.path = path;
@@ -693,15 +710,17 @@ class Desert extends Phaser.Scene{
       this.hero.y += dy / dist * step;
       this.hero.setDepth(this.hero.y * 10 + 100);
 
-      if (Math.abs(dx) > Math.abs(dy)) {
-        this.heroDirection = dx < 0 ? 'left' : 'right';
-      } else {
-        this.heroDirection = dy < 0 ? 'up' : 'down';
-      }
+      const angle = Math.atan2(dy, dx);
+      const sector = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
+      this.heroDirection8 = DIRECTIONS_8[sector];
+      this.heroDirection = CARDINAL_FALLBACK[sector];
 
       this.heroWalkElapsed += delta;
       const frame = 1 + Math.floor(this.heroWalkElapsed / 115) % 4;
-      const textureKey = `hero_${this.heroDirection}_${frame}`;
+      const diagonalKey = `hero_${this.heroDirection8}_${frame}`;
+      const textureKey = this.textures.exists(diagonalKey)
+        ? diagonalKey
+        : `hero_${this.heroDirection}_${frame}`;
 
       if (this.hero.texture.key !== textureKey) {
         this.hero.setTexture(textureKey);
@@ -858,22 +877,80 @@ class Desert extends Phaser.Scene{
   let progressTarget = null;
   let progressBounds = null;
 
-  // Сбор ресурсов.
+  // Действия с ресурсами: подход, разворот, подготовка, работа и восстановление.
   if (this.collection) {
     const gathering = this.collection;
+    const action = gathering.action;
 
     if (!gathering.target.active || !gathering.target.gameObject?.active) {
+      gathering.target.gathering = false;
       this.collection = null;
     } else {
       if (gathering.stage === 'walking' && this.path.length === 0) {
-        gathering.stage = 'collecting';
-        gathering.elapsed = 0;
-      }
+        const faceX = gathering.target.x - this.hero.x;
+        const faceY = gathering.target.y - this.hero.y;
+        const angle = Math.atan2(faceY, faceX);
+        const sector = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
 
-      if (gathering.stage === 'collecting') {
+        this.heroDirection8 = DIRECTIONS_8[sector];
+        this.heroDirection = CARDINAL_FALLBACK[sector];
+        gathering.stage = 'turning';
+        gathering.elapsed = 0;
+        const idleKey = `hero_${this.heroDirection}_0`;
+        if (this.hero.texture.key !== idleKey) this.hero.setTexture(idleKey);
+      } else if (gathering.stage === 'turning') {
         gathering.elapsed += delta;
-        activeLabel = 'Сбор ресурсов';
-        activeProgress = Math.min(1, gathering.elapsed / gathering.duration);
+        if (gathering.elapsed >= 180) {
+          gathering.stage = 'preparing';
+          gathering.elapsed = 0;
+        }
+      } else if (
+        gathering.stage === 'preparing' ||
+        gathering.stage === 'working' ||
+        gathering.stage === 'recovering'
+      ) {
+        gathering.elapsed += delta;
+        gathering.actionElapsed += delta;
+
+        const phaseDuration = gathering.stage === 'preparing'
+          ? action.prepare
+          : gathering.stage === 'working'
+            ? action.work
+            : action.recover;
+
+        let frame;
+        if (gathering.stage === 'preparing') {
+          frame = Math.min(2, Math.floor(gathering.elapsed / (action.prepare / 3)));
+        } else if (gathering.stage === 'working') {
+          frame = 3 + Math.min(5, Math.floor(gathering.elapsed / (action.work / 6)));
+        } else {
+          frame = 9 + Math.min(1, Math.floor(gathering.elapsed / (action.recover / 2)));
+        }
+
+        // Кадры действий подключаются по соглашению:
+        // hero_<gather|mine|chop>_<direction>_<frame>.
+        // Если комплект ещё не добавлен, оставляем штатную стойку без фальшивой анимации.
+        const actionKey8 = `hero_${action.kind}_${this.heroDirection8}_${frame}`;
+        const actionKey4 = `hero_${action.kind}_${this.heroDirection}_${frame}`;
+        const idleKey = `hero_${this.heroDirection}_0`;
+        const nextKey = this.textures.exists(actionKey8)
+          ? actionKey8
+          : this.textures.exists(actionKey4)
+            ? actionKey4
+            : idleKey;
+        if (this.hero.texture.key !== nextKey) this.hero.setTexture(nextKey);
+
+        if (gathering.elapsed >= phaseDuration) {
+          if (gathering.stage === 'preparing') {
+            gathering.stage = 'working';
+          } else if (gathering.stage === 'working') {
+            gathering.stage = 'recovering';
+          }
+          gathering.elapsed = 0;
+        }
+
+        activeLabel = action.label;
+        activeProgress = Math.min(1, gathering.actionElapsed / gathering.duration);
         progressTarget = gathering.target;
         progressBounds = gathering.target.gameObject.getBounds();
       }
@@ -957,7 +1034,7 @@ class Desert extends Phaser.Scene{
       .setAlpha(Math.min(1, this.toastRemaining / 350));
   }
 
-  if (!this.collection || this.collection.stage !== 'collecting') return;
+  if (!this.collection || this.collection.stage !== 'recovering') return;
   if (activeProgress < 1) return;
 
   const target = this.collection.target;
