@@ -118,6 +118,16 @@ Deno.serve(async (req) => {
 
     telegramId = await verifySession(String(body.session || ""), botToken);
 
+    const assertNearby = async (targetId: number) => {
+      const { data, error } = await db.from("online_players")
+        .select("telegram_id,map_id,x,y,last_seen").in("telegram_id",[telegramId,targetId]);
+      if (error) throw error;
+      const own=data?.find(p=>p.telegram_id===telegramId), target=data?.find(p=>p.telegram_id===targetId);
+      if (!own || !target || own.last_seen < new Date(Date.now()-20_000).toISOString() ||
+          target.last_seen < new Date(Date.now()-20_000).toISOString() || own.map_id!==target.map_id ||
+          Math.hypot(own.x-target.x,own.y-target.y)>180) throw new Error("PLAYER_NOT_NEARBY");
+    };
+
     if (body.action === "set_username") {
       const username = String(body.username || "");
       if (!/^[A-Za-z]{3,14}$/.test(username)) return json({ error: "Ник должен содержать 3–14 английских букв без цифр." }, 400);
@@ -195,23 +205,14 @@ Deno.serve(async (req) => {
     }
     if (body.action === "heal_player") {
       const username=String(body.username||"").trim(), part=String(body.part||"");
-      if (!/^[A-Za-z]{3,14}$/.test(username)||!["torso","leftArm","rightArm","leftLeg","rightLeg"].includes(part)) return json({error:"Некорректный запрос лечения."},400);
+      if(!/^[A-Za-z]{3,14}$/.test(username)||!["torso","leftArm","rightArm","leftLeg","rightLeg"].includes(part)) return json({error:"Некорректный запрос лечения."},400);
       const {data:target,error:te}=await db.from("profiles").select("telegram_id,username").ilike("username",username).maybeSingle(); if(te) throw te;
       if(!target||target.telegram_id===telegramId) return json({error:"Игрок не найден."},404);
-      const {data:online,error:oe}=await db.from("online_players").select("map_id,last_seen").eq("telegram_id",target.telegram_id).gt("last_seen",new Date(Date.now()-20_000).toISOString()).maybeSingle(); if(oe) throw oe;
-      if(!online||online.map_id!=="desert") return json({error:"Игрок сейчас недоступен."},404);
-      const {data:own,error:ie}=await db.from("character_states").select("inventory").eq("telegram_id",telegramId).maybeSingle(); if(ie) throw ie;
-      const ownInventory=own?.inventory??Array(10).fill(null), slotIndex=ownInventory.findIndex(s=>s?.item==="bandage"&&s.amount>0);
-      if(slotIndex<0) return json({error:"В инвентаре нет бинтов."},400);
-      const {data:targetState,error:he}=await db.from("character_states").select("health").eq("telegram_id",target.telegram_id).maybeSingle(); if(he) throw he;
-      const health=targetState?.health??{head:100,torso:100,leftArm:100,rightArm:100,leftLeg:100,rightLeg:100,consciousness:100,blood:100};
-      if(health[part]>=100) return json({error:"Эта часть тела не повреждена."},400);
-      ownInventory[slotIndex].amount--; if(ownInventory[slotIndex].amount<=0) ownInventory[slotIndex]=null;
-      health[part]=Math.min(100,health[part]+5);
-      const writes=await Promise.all([db.from("character_states").upsert({telegram_id:telegramId,inventory:ownInventory},{onConflict:"telegram_id"}),db.from("character_states").upsert({telegram_id:target.telegram_id,health},{onConflict:"telegram_id"})]);
-      const writeError=writes.find(x=>x.error)?.error; if(writeError) throw writeError;
-      return json({healed:true,username:target.username,part,value:health[part]});
+      const {data:result,error}=await db.rpc("stoicism_heal_player",{p_healer:telegramId,p_target:target.telegram_id,p_part:part});
+      if(error) throw error;
+      return json({username:target.username,...result});
     }
+
     if (body.action === "trade_list") {
       const {data,error}=await db.from("player_trades").select("id,sender_id,receiver_id,items,sender_accepted,receiver_accepted,status,created_at,expires_at").or(`sender_id.eq.${telegramId},receiver_id.eq.${telegramId}`).eq("status","pending").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(20);
       if(error) throw error;
@@ -226,6 +227,7 @@ Deno.serve(async (req) => {
       for(const [key,amount] of Object.entries(items)) if(!/^[a-z_]{2,32}$/.test(key)||!Number.isInteger(amount)||amount<1||amount>100) return json({error:"Некорректный предмет или количество."},400);
       const {data:target,error:te}=await db.from("profiles").select("telegram_id,username").ilike("username",username).maybeSingle(); if(te) throw te;
       if(!target||target.telegram_id===telegramId) return json({error:"Игрок не найден."},404);
+      await assertNearby(target.telegram_id);
       const {data:online,error:oe}=await db.from("online_players").select("map_id,last_seen").eq("telegram_id",target.telegram_id).gt("last_seen",new Date(Date.now()-20_000).toISOString()).maybeSingle(); if(oe) throw oe;
       if(!online||online.map_id!=="desert") return json({error:"Игрок сейчас недоступен."},404);
       const {data:own,error:ie}=await db.from("character_states").select("inventory").eq("telegram_id",telegramId).maybeSingle(); if(ie) throw ie;
