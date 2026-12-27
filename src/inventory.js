@@ -106,7 +106,6 @@ export const inventory = {
       equipment.leftHand = ['pickaxe'].includes(data.equipment.leftHand) ? data.equipment.leftHand : null;
       if (equipment.rightHand === 'pickaxe') equipment.leftHand = 'pickaxe';
     }
-    changed();
   },
   serialize() {
     return { inventory: this.slots.map(slot => slot ? {...slot} : null), equipment: {rightHand:equipment.rightHand,leftHand:equipment.leftHand} };
