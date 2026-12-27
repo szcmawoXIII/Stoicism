@@ -321,3 +321,6 @@
 }
 
 .health-bandage-button{min-width:30px;min-height:25px;padding:2px 6px;font-size:15px;line-height:18px}
+
+/* Horizontal vital meters above the hotbar */
+#health-hud .vitals{flex-direction:row!important}#health-hud .vital{flex-direction:row!important}#health-hud .vital-track{height:8px!important;width:auto!important}#health-hud .vital-fill{height:100%!important}
