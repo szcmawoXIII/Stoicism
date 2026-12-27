@@ -1,0 +1,182 @@
+========== МОСТ ==========
+src/main.js:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js:18:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js:99:  const bridgeY=24;
+src/main.js:100:  const bridgeCenter=Math.round(riverX(bridgeY));
+src/main.js:101:  const bridgePoint=this.iso(bridgeCenter,bridgeY);
+src/main.js:102:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js:105:   .setDepth((bridgePoint.y-22)*10+bridgeCenter*.01);
+
+========== ФАЙЛЫ МОСТОВ ==========
+public/assets/desert_wilderness/bridge/bridge_diagonal.png
+
+========== СВЯЗИ ИНТЕРФЕЙСА ==========
+src/main.js:257:    window.StoicismTasks?.cancel();
+src/main.js:262:  window.StoicismTasks = {
+src/main.js:266:      window.StoicismMenuUI?.close?.();
+src/main.js:267:      window.StoicismHealth?.closePanel?.();
+src/main.js:319:    window.StoicismTasks?.cancel();
+src/main.js:477:    window.dispatchEvent(new Event('stoicism-map-click'));
+src/main.js:771:        window.StoicismHealth?.damagePart(part, damage);
+src/health-hud.js:217:    window.StoicismTasks?.cancel();
+src/health-hud.js:234:  const started = window.StoicismTasks?.start(
+src/health-hud.js:287:window.StoicismHealth = {
+src/health-hud.js:327:window.StoicismVitals = {
+src/health-hud.js:350:window.addEventListener('stoicism-map-click', () => {
+src/menu.js:181:        window.StoicismHealth?.beginBandageSelection();
+src/menu.js:257:      const started = window.StoicismTasks?.start(
+src/menu.js:336:window.addEventListener('stoicism-inventory-change', () => {
+src/menu.js:346:window.addEventListener('stoicism-map-click', () => {
+src/menu.js:353:window.StoicismMenuUI = {
+src/inventory.js:95:  window.dispatchEvent(new Event('stoicism-inventory-change'));
+
+========== ИМПОРТЫ ==========
+src/main.js:1:import Phaser from 'phaser';
+src/main.js:2:import './style.css';
+src/main.js:3:import {inventory, equipment, playerCondition} from './inventory.js';
+src/health-hud.js:1:import { inventory, playerCondition } from './inventory.js';
+src/menu.js:1:import {inventory, itemNames, itemIcons, equipment} from './inventory.js';
+
+========== ПОВТОРЫ CSS ==========
+src/health-hud.css:154:#health-hud .vitals {
+src/health-hud.css:198:#health-hud .vitals {
+src/menu.css:77:.menu-panel {
+src/menu.css:93:.menu-panel[hidden] {
+src/menu.css:97:.menu-panel-head {
+src/menu.css:107:.menu-panel-close {
+src/menu.css:114:.menu-panel-content {
+src/menu.css:211:.menu-panel {
+src/menu.css:218:.menu-panel-content {
+src/menu.css:233:.menu-panel {
+src/menu.css:240:.menu-panel-content {
+src/menu.css:255:.menu-panel {
+src/menu.css:262:.menu-panel-content {
+src/menu.css:277:.menu-panel {
+src/menu.css:283:.menu-panel-content {
+src/menu.css:356:.menu-panel-heading {
+src/menu.css:387:.menu-panel-controls {
+src/menu.css:612:.condition-list {
+src/menu.css:618:.condition-list {
+src/style.css:38:#object-context {
+src/style.css:53:#object-context[hidden] {
+src/style.css:66:#object-context-close {
+src/style.css:74:#object-context-actions {
+src/style.css:170:#object-context {
+src/style.css:179:#object-context {
+src/style.css:186:#object-context {
+
+========== GIT ==========
+ M index.html
+ M public/assets/tiles/desert_ground.png
+ M src/health-hud.css
+ M src/health-hud.js
+ M src/main.js
+ M src/style.css
+?? .character_unpack/
+?? .water_pack_tmp/
+?? 0
+?? audit_reports/final_checks_20261227_051754.txt
+?? backup_before_bandages_20261226_123011/
+?? backup_before_bandages_20261226_123112/
+?? backup_before_fixes_20261226_132155/
+?? public/assets/desert_pack/desert_water_surfaces/
+?? public/assets/player/animated/
+?? public/assets/player/base_character/
+?? public/assets/tiles/desert_ground.png.bak_20261226_151038
+?? public/assets/tiles/desert_ground.png.bak_20261226_151826
+?? public/assets/tiles/desert_ground.png.bak_20261226_151903
+?? public/assets/tiles/desert_ground.png.bak_20261226_155809
+?? public/assets/tiles/desert_ground.png.bak_sand_bars_20261226_153328
+?? public/assets/tiles/desert_ground.png.bak_texture_20261226_160212
+?? public/assets/tiles/desert_ground_sand_v2.png
+?? public/assets/tiles/desert_ground_sand_v3.png
+?? public/assets/tiles/desert_ground_sand_v4.png
+?? public/assets/tiles/desert_ground_sand_v5.png
+?? public/assets/tiles/desert_ground_sand_v5.png.bak_20261226_163113
+?? public/assets/tiles/desert_world_blended.png
+?? src/health-hud.js.bak
+?? src/health-hud.js.bak_20261226_130909
+?? src/health-hud.js.bak_20261226_132907
+?? src/health-hud.js.bak_20261226_140209
+?? src/health-hud.js.bak_20261226_141208
+?? src/health-hud.js.bak_visual_20261226_145949
+?? src/inventory.js
+?? src/inventory.js.bak
+?? src/main.js.bak
+?? src/main.js.bak3
+?? src/main.js.bak_20261226_130909
+?? src/main.js.bak_20261226_132907
+?? src/main.js.bak_20261226_133013
+?? src/main.js.bak_20261226_133122
+?? src/main.js.bak_20261226_133518
+?? src/main.js.bak_20261226_135112
+?? src/main.js.bak_20261226_140209
+?? src/main.js.bak_20261226_141208
+?? src/main.js.bak_20261226_141306
+?? src/main.js.bak_20261226_141847
+?? src/main.js.bak_20261226_142117
+?? src/main.js.bak_20261226_143323
+?? src/main.js.bak_20261226_155809
+?? src/main.js.bak_20261226_171250
+?? src/main.js.bak_20261226_184456
+?? src/main.js.bak_animated_hero_20261227_024514
+?? src/main.js.bak_cachefix_20261226_160719
+?? src/main.js.bak_debug_20261226_145024
+?? src/main.js.bak_diamond_texture_20261226_152201
+?? src/main.js.bak_fix_right_texture_20261226_163809
+?? src/main.js.bak_ground_anchor_20261227_033647
+?? src/main.js.bak_ground_anchor_fix_20261227_033749
+?? src/main.js.bak_remove_debug_20261226_150538
+?? src/main.js.bak_sand_bars_20261226_153328
+?? src/main.js.bak_sand_v3_20261226_161730
+?? src/main.js.bak_sand_v4_20261226_161930
+?? src/main.js.bak_sand_v5_20261226_162842
+?? src/main.js.bak_shore_character_20261227_025102
+?? src/main.js.bak_shore_scale_20261227_030130
+?? src/main.js.bak_visual_20261226_145949
+?? src/main.js.bak_visual_v2_20261227_032444
+?? src/main.js.bak_water_character_20261227_023437
+?? src/main.js.bak_water_surfaces_20261227_022355
+?? src/main.js.before-gathering
+?? src/main.js.before-interaction-button
+?? src/main.js.before-resource-types
+?? src/menu.css
+?? src/menu.css.bak
+?? src/menu.css.before-header-fix
+?? src/menu.css.before-inventory
+?? src/menu.css.before-inventory-2
+?? src/menu.css.before-layer-fix
+?? src/menu.js
+?? src/menu.js.bak
+?? src/menu.js.bak2
+?? src/menu.js.bak3
+?? src/menu.js.bak_20261226_130909
+?? src/menu.js.bak_20261226_140209
+?? src/menu.js.before-header-fix
+?? src/menu.js.before-inventory
+?? src/menu.js.before-inventory-2
+?? src/menu.js.before-toggle-fix
+?? src/style.css.bak
+?? src/style.css.bak3
+?? src/style.css.bak_20261226_135112
+?? src/style.css.bak_20261226_184456
+?? src/style.css.bak_20261226_184553
+?? src/style.css.before-interaction-button
+
+========== BUILD ==========
+npm notice run stoicism@0.1.0 build
+npm notice run vite build
+vite v6.4.6 building for production...
+transforming...
+✓ 13 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.42 kB │ gzip:   0.28 kB
+dist/assets/index-Cy2XxsMm.css     14.39 kB │ gzip:   3.55 kB
+dist/assets/index-BLPVoKD6.js   1,520.00 kB │ gzip: 350.70 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 9.46s
