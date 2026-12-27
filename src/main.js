@@ -621,6 +621,23 @@ class Desert extends Phaser.Scene{
   this.damageToast = this.add.text(0,0,'',{fontFamily:'Arial',fontSize:'20px',fontStyle:'bold',color:'#ff6b62',stroke:'#171412',strokeThickness:5,align:'center'})
     .setOrigin(.5,1).setDepth(100006).setAlpha(0);
   this.damageToastRemaining = 0;
+  this.cactusMessage = this.add.text(0,0,'',{
+    fontFamily:'Arial',fontSize:'13px',fontStyle:'bold',
+    color:'#f1d8ad',stroke:'#171412',strokeThickness:4,
+    backgroundColor:'rgba(25,20,16,.88)',padding:{x:7,y:4},
+    align:'center'
+  }).setOrigin(.5,1).setDepth(100005).setAlpha(0);
+  this.cactusMessageRemaining = 0;
+  this.cactusMessageTarget = null;
+  this.cactusMessages = [
+    'Я так скучаю по тебе',
+    'Обними меня',
+    'Не проходи мимо',
+    'Ну же, подойди поближе',
+    'Я колючий, но нежный',
+    'Давай обнимемся',
+    'Останься на секундочку'
+  ];
   this.showDamageTaken = amount => {
     const damage = Math.max(1,Math.round(Number(amount)||0));
     this.damageToast.setText(`−${damage}%`).setAlpha(1);
@@ -948,8 +965,7 @@ class Desert extends Phaser.Scene{
     if (target) {
       context.hidden=true;
       if(target.category==='plant'||target.type==='plant'){
-        this.resourceToast.setText('Опасный кактус').setColor('#ed7770').setAlpha(1);
-        this.toastRemaining=1800;
+        context.hidden=true;
         return;
       }
       const required = target.type==='boulder' ? equipment.pickaxe
@@ -1263,7 +1279,7 @@ class Desert extends Phaser.Scene{
   if (wasMoving && this.cactusDamageCooldown <= 0) {
     // Проверяем только физическую близость точек опоры: большие прозрачные
     // поля спрайтов больше не вызывают урон на расстоянии.
-    const touchingCactus = this.objects.some(obj => {
+    const touchingCactus = this.objects.find(obj => {
       if (!obj.active || obj.category !== 'plant' || !obj.gameObject?.active) return false;
       const heroFootX = this.hero.x;
       const heroFootY = this.hero.y - 2;
@@ -1286,6 +1302,11 @@ class Desert extends Phaser.Scene{
       this.cameras.main.flash(190, 255, 24, 24);
       this.hero.setTint(0xff7777);
       this.time.delayedCall(190, () => { if (this.hero?.active) this.hero.clearTint(); });
+      const phrases = this.cactusMessages;
+      const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+      this.cactusMessageTarget = touchingCactus;
+      this.cactusMessage.setText(phrase).setAlpha(1);
+      this.cactusMessageRemaining = 2300;
       this.cactusDamageCooldown = 1000;
     }
   }
@@ -1529,6 +1550,17 @@ class Desert extends Phaser.Scene{
     this.damageToast.setPosition(this.hero.x,this.hero.y-this.hero.displayHeight-18)
       .setAlpha(Math.min(1,this.damageToastRemaining/450));
   }
+  if(this.cactusMessageRemaining>0){
+    this.cactusMessageRemaining=Math.max(0,this.cactusMessageRemaining-delta);
+    const cactus=this.cactusMessageTarget;
+    if(cactus?.gameObject?.active){
+      this.cactusMessage.setPosition(cactus.x,cactus.y-cactus.gameObject.displayHeight-12)
+        .setAlpha(Math.min(1,this.cactusMessageRemaining/500));
+    }else{
+      this.cactusMessage.setAlpha(0);
+      this.cactusMessageRemaining=0;
+    }
+  }
 
   if (!this.collection || this.collection.stage !== 'recovering') return;
   if (activeProgress < 1) return;
@@ -1593,4 +1625,5 @@ class Desert extends Phaser.Scene{
  }
 
 }
-new Phaser.Game({type:/Android.*Telegram/i.test(navigator.userAgent)?Phaser.CANVAS:Phaser.AUTO,parent:'game',width:window.innerWidth,height:window.innerHeight,pixelArt:true,backgroundColor:'#17191a',scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[Desert]});
+const isAndroidTelegram=/Android.*Telegram/i.test(navigator.userAgent);
+new Phaser.Game({type:isAndroidTelegram?Phaser.CANVAS:Phaser.AUTO,parent:'game',width:window.innerWidth,height:window.innerHeight,resolution:isAndroidTelegram?0.8:1,pixelArt:true,render:{antialias:false,roundPixels:true},backgroundColor:'#17191a',scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[Desert]});
