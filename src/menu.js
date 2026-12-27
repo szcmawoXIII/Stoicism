@@ -1,0 +1,359 @@
+import {inventory, itemNames, itemIcons, equipment} from './inventory.js';
+
+let currentSection = 'character';
+
+
+const menu = document.createElement('div');
+menu.id = 'game-menu';
+
+menu.innerHTML = `
+  <button class="menu-main" id="menu-toggle"
+    aria-label="Открыть меню" aria-expanded="false">☰</button>
+
+  <div class="menu-items">
+    <button class="menu-item" data-section="character">
+      <span class="menu-symbol">♙</span>Персонаж
+    </button>
+    <button class="menu-item" data-section="inventory">
+      <span class="menu-symbol">▤</span>Инвентарь
+    </button>
+    <button class="menu-item" data-section="craft">
+      <span class="menu-symbol">⚒</span>Крафт
+    </button>
+    <button class="menu-item" data-section="settings">
+      <span class="menu-symbol">⚙</span>Настройки
+    </button>
+  </div>
+`;
+
+const panel = document.createElement('div');
+panel.className = 'menu-panel';
+panel.hidden = true;
+
+panel.innerHTML = `
+  <div class="menu-panel-head">
+    <div class="menu-panel-heading">
+      <span id="menu-panel-title"></span>
+      <span id="inventory-count" hidden>0 / 10</span>
+    </div>
+    <div class="menu-panel-controls">
+      <button class="menu-panel-close" id="menu-panel-close">×</button>
+    </div>
+  </div>
+  <div class="menu-panel-content" id="menu-panel-content"></div>
+`;
+
+document.body.append(menu, panel);
+
+const toggle = document.getElementById('menu-toggle');
+const content = document.getElementById('menu-panel-content');
+const count = document.getElementById('inventory-count');
+
+const equipmentSlots = [
+  'Плащ', 'Голова', 'Шея',
+  'Правая рука', 'Тело', 'Левая рука',
+  'Кольцо 1', 'Ноги', 'Кольцо 2'
+];
+
+function renderCharacter(tab = 'equipment') {
+  content.innerHTML = `
+    <div class="character-tabs">
+      <button class="character-tab ${tab === 'equipment' ? 'active' : ''}"
+        data-tab="equipment">Снаряжение</button>
+      <button class="character-tab ${tab === 'effects' ? 'active' : ''}"
+        data-tab="effects">Эффекты</button>
+    </div>
+    <div id="character-body"></div>
+  `;
+
+  const body = document.getElementById('character-body');
+
+  if (tab === 'equipment') {
+    body.innerHTML = `
+      <div class="equipment-grid">
+        ${equipmentSlots.map((name, index) => {
+          const hand = index === 3 ? 'rightHand' :
+                       index === 5 ? 'leftHand' : null;
+          const item = hand ? equipment[hand] : null;
+
+          return `
+            <div class="equipment-slot ${hand ? 'hand-slot' : ''}"
+              ${hand ? `data-hand="${hand}"` : ''}>
+              <div class="equipment-icon">
+                ${item ? itemIcons[item] : (hand ? '◇' : '◇')}
+              </div>
+              <span>${name}</span>
+              <small>${item ? itemNames[item] : 'Пусто'}</small>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+
+    `;
+
+    body.querySelectorAll('[data-hand]').forEach(slot => {
+      slot.addEventListener('click', () => {
+        const hand = slot.dataset.hand;
+        const current = equipment[hand];
+
+        document.querySelectorAll('.equipment-popover').forEach(el => el.remove());
+
+        const popover = document.createElement('div');
+        popover.className = 'equipment-popover';
+
+        if (current) {
+          const button = document.createElement('button');
+          button.textContent = 'Снять';
+          button.addEventListener('click', () => {
+            if (inventory.unequip(hand)) renderCharacter('equipment');
+          });
+          popover.append(button);
+        } else {
+          const possible = hand === 'rightHand'
+            ? ['axe', 'pickaxe']
+            : ['pickaxe'];
+
+          const available = possible.filter(item => inventory.count(item) > 0);
+
+          if (!available.length) {
+            const info = document.createElement('span');
+            info.textContent = 'Нет предмета для экипировки';
+            popover.append(info);
+          }
+
+          for (const item of available) {
+            const button = document.createElement('button');
+            button.textContent = `Надеть: ${itemNames[item]}`;
+            button.addEventListener('click', () => {
+              if (inventory.equip(item, hand)) {
+              popover.remove();
+              renderCharacter('equipment');
+            }
+            });
+            popover.append(button);
+          }
+        }
+
+        document.body.append(popover);
+
+        const rect = slot.getBoundingClientRect();
+        popover.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 160))}px`;
+        popover.style.top = `${Math.max(8, rect.top - popover.offsetHeight - 8)}px`;
+      });
+    });
+  } else {
+    // Вкладка эффектов пока остаётся пустой.
+    body.innerHTML = '';
+  }
+
+  content.querySelectorAll('[data-tab]').forEach(button => {
+    button.addEventListener('click', () => {
+      renderCharacter(button.dataset.tab);
+    });
+  });
+}
+
+function renderInventory() {
+  content.innerHTML = '';
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'inventory-list';
+
+  inventory.slots.forEach((slot, index) => {
+    if (!slot) return;
+
+    const element = document.createElement('div');
+    element.className = 'inventory-list-item';
+    element.innerHTML = `
+      <span class="inventory-list-number">${index + 1}.</span>
+      <span class="inventory-list-icon">${itemIcons[slot.item] || '?'}</span>
+      <span class="inventory-list-name">${itemNames[slot.item] || slot.item}</span>
+      <span class="inventory-list-amount">${slot.amount} шт.</span>
+    `;
+
+    if (slot.item === 'bandage') {
+      const apply = document.createElement('button');
+      apply.className = 'inventory-use-button';
+      apply.textContent = 'Применить';
+      apply.addEventListener('click', () => {
+        document.getElementById('menu-panel-close').click();
+        window.StoicismHealth?.beginBandageSelection();
+      });
+      element.append(apply);
+    }
+
+    wrapper.append(element);
+  });
+
+  if (!inventory.usedSlots) {
+    wrapper.innerHTML = '<div class="inventory-list-empty">Инвентарь пуст</div>';
+  }
+
+  content.append(wrapper);
+  count.textContent = `${inventory.usedSlots} / 10`;
+}
+
+const recipes = [
+  {
+    id: 'rope',
+    name: 'Верёвка',
+    icon: itemIcons.rope,
+    ingredients: {straw: 4},
+    description: '4 Соломы'
+  },
+  {
+    id: 'bandage',
+    name: 'Бинт',
+    icon: itemIcons.bandage,
+    ingredients: {straw: 10},
+    description: '10 Сена'
+  },
+  {
+    id: 'pickaxe',
+    name: 'Каменная кирка',
+    icon: itemIcons.pickaxe,
+    ingredients: {stone: 3, branch: 2, rope: 2},
+    description: '3 Камня · 2 Палки · 2 Верёвки'
+  },
+  {
+    id: 'axe',
+    name: 'Топор',
+    icon: itemIcons.axe,
+    ingredients: {stone: 2, branch: 2, rope: 2},
+    description: '2 Камня · 2 Палки · 2 Верёвки'
+  }
+];
+
+function renderCraft() {
+  content.innerHTML = `
+    <div class="craft-list">
+      ${recipes.map(recipe => {
+        const enough = inventory.has(recipe.ingredients);
+        return `
+          <div class="craft-row">
+            <div class="craft-icon">${recipe.icon}</div>
+            <div class="craft-info">
+              <strong>${recipe.name}</strong>
+              <small>${recipe.description}</small>
+            </div>
+            <button class="craft-button" data-craft="${recipe.id}"
+              ${enough ? '' : 'disabled'}>Создать</button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  content.querySelectorAll('[data-craft]').forEach(button => {
+    button.addEventListener('click', () => {
+      const recipe = recipes.find(r => r.id === button.dataset.craft);
+      if (!recipe) return;
+
+      if (button.disabled) return;
+
+      button.disabled = true;
+
+      const started = window.StoicismTasks?.start(
+        `Создание: ${recipe.name}`,
+        3000,
+        () => {
+          inventory.craft(recipe.ingredients, recipe.id);
+          renderCraft();
+        },
+        () => renderCraft()
+      );
+
+      if (!started) renderCraft();
+    });
+  });
+}
+
+const sections = {
+  character: {
+    title: 'ПЕРСОНАЖ',
+    render: () => renderCharacter()
+  },
+  inventory: {
+    title: 'ИНВЕНТАРЬ',
+    render: renderInventory
+  },
+  craft: {
+    title: 'КРАФТ',
+    render: renderCraft
+  },
+  settings: {
+    title: 'НАСТРОЙКИ',
+    render: () => {
+      content.textContent = 'Здесь будут настройки игры.';
+    }
+  }
+};
+
+function openSection(name) {
+  currentSection = name;
+  const section = sections[name];
+
+  count.hidden = name !== 'inventory';
+
+  document.getElementById('menu-panel-title').textContent = section.title;
+  section.render();
+
+  panel.hidden = false;
+  menu.classList.remove('open');
+  toggle.setAttribute('aria-expanded', 'false');
+}
+
+toggle.addEventListener('click', () => {
+  const opened = menu.classList.contains('open') || !panel.hidden;
+
+  if (opened) {
+    menu.classList.remove('open');
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+  } else {
+    menu.classList.add('open');
+    toggle.setAttribute('aria-expanded', 'true');
+  }
+});
+
+menu.querySelectorAll('[data-section]').forEach(button => {
+  button.addEventListener('click', () => openSection(button.dataset.section));
+});
+
+document.getElementById('menu-panel-close').addEventListener('click', () => {
+  panel.hidden = true;
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    panel.hidden = true;
+    menu.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+});
+
+window.addEventListener('stoicism-inventory-change', () => {
+  if (currentSection === 'inventory' && !panel.hidden) renderInventory();
+  if (currentSection === 'craft' && !panel.hidden) renderCraft();
+  if (currentSection === 'character' && !panel.hidden) {
+    const activeTab = content.querySelector('.character-tab.active')?.dataset.tab || 'equipment';
+    renderCharacter(activeTab);
+  }
+});
+
+
+window.addEventListener('stoicism-map-click', () => {
+  panel.hidden = true;
+  menu.classList.remove('open');
+  toggle.setAttribute('aria-expanded', 'false');
+  document.querySelectorAll('.equipment-popover').forEach(el => el.remove());
+});
+
+window.StoicismMenuUI = {
+  close() {
+    panel.hidden = true;
+    menu.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+};

@@ -7,45 +7,86 @@
   color: #ddd;
 }
 
-.health-icon {
+.health-summary {
   position: absolute;
-  top: 12px;
+  top: 10px;
   left: 10px;
-  width: 47px;
-  height: 84px;
-  padding: 5px 3px;
-  border: 1px solid #777;
-  border-radius: 7px;
-  background: rgba(18, 18, 18, .82);
-  pointer-events: auto;
+  width: 44px;
+  height: 76px;
+  padding: 3px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  border: 1px solid #777;
+  border-radius: 7px;
+  background: rgba(18, 18, 18, .88);
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .human {
-  width: 33px;
-  height: 64px;
-  overflow: visible;
+  width: 30px;
+  height: 68px;
 }
 
-.body-part {
-  fill: #398b50;
+.vitals {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  display: flex;
+  gap: 9px;
+  pointer-events: auto;
 }
 
-.health-caption {
-  font-size: 7px;
-  letter-spacing: .5px;
-  color: #bbb;
+.vital {
+  width: 25px;
+  height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.vital-icon {
+  height: 18px;
+  color: #c4a77e;
+  font-size: 17px;
+  line-height: 18px;
+}
+
+.vital-track {
+  position: relative;
+  width: 10px;
+  height: 68px;
+  overflow: hidden;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: rgba(18, 18, 18, .9);
+  display: flex;
+  align-items: flex-end;
+}
+
+.vital-fill {
+  width: 100%;
+  height: 100%;
+  transition: height .2s ease;
+}
+
+.hunger-fill {
+  background: #bd8b3e;
+}
+
+.stamina-fill {
+  background: #559b68;
 }
 
 .health-panel {
   position: absolute;
-  top: 12px;
-  left: 82px;
-  width: min(270px, calc(100vw - 94px));
+  top: 96px;
+  left: 10px;
+  width: min(260px, calc(100vw - 20px));
+  max-height: 65vh;
+  overflow-y: auto;
   padding: 12px;
   border: 1px solid #777;
   border-radius: 8px;
@@ -62,7 +103,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
   padding-bottom: 10px;
   border-bottom: 1px solid #555;
   font-size: 10px;
@@ -75,7 +115,6 @@
   border: 0;
   font-size: 24px;
   line-height: 20px;
-  padding: 0 4px;
 }
 
 .health-row {
@@ -93,12 +132,8 @@
   font-size: 11px;
 }
 
-.status-green { color: #65b979; }
-.status-yellow { color: #d6b64f; }
-.status-red { color: #d45b54; }
-
 .health-bar {
-  height: 4px;
+  height: 5px;
   margin-top: 6px;
   background: #393939;
   border-radius: 4px;
@@ -109,37 +144,178 @@
   height: 100%;
 }
 
-.fill-green { background: #398b50; }
-.fill-yellow { background: #c4a33e; }
-.fill-red { background: #b7443e; }
-
 .health-detail {
   margin-top: 5px;
   color: #999;
   font-size: 9px;
 }
 
-.health-legend {
+/* Компактные показатели рядом со здоровьем */
+#health-hud .vitals {
+  position: absolute;
+  top: 10px;
+  left: 62px;
+  right: auto;
+  width: 44px;
+  height: 76px;
+  box-sizing: border-box;
+  padding: 4px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 10px;
-  color: #aaa;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-evenly;
+  gap: 5px;
+  border: 1px solid #777;
+  border-radius: 7px;
+  background: rgba(18, 18, 18, .88);
+}
+
+#health-hud .vital {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+#health-hud .vital-icon {
+  height: 15px;
+  font-size: 13px;
+  line-height: 15px;
+}
+
+#health-hud .vital-track {
+  flex: 1;
+  min-height: 0;
+  width: 9px;
+  height: auto;
+}
+
+/* Компактные показатели рядом со здоровьем */
+#health-hud .vitals {
+  position: absolute;
+  top: 10px;
+  left: 62px;
+  right: auto;
+  width: 44px;
+  height: 76px;
+  box-sizing: border-box;
+  padding: 4px;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-evenly;
+  gap: 5px;
+  border: 1px solid #777;
+  border-radius: 7px;
+  background: rgba(18, 18, 18, .88);
+}
+
+#health-hud .vital {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+#health-hud .vital-icon {
+  height: 15px;
+  font-size: 13px;
+  line-height: 15px;
+}
+
+#health-hud .vital-track {
+  flex: 1;
+  min-height: 0;
+  width: 9px;
+  height: auto;
+}
+
+/* Более компактное отображение состояния здоровья */
+.health-panel {
+  width: min(240px, calc(100vw - 20px));
+  padding: 9px;
+}
+
+.health-panel-head {
+  font-size: 9px;
+  padding-bottom: 7px;
+}
+
+.health-row {
+  padding: 6px 0 5px;
+}
+
+.health-row-top {
+  font-size: 10px;
+}
+
+.health-row-top strong {
+  font-size: 10px;
+}
+
+.health-bar {
+  height: 4px;
+  margin-top: 4px;
+}
+
+.health-detail {
+  margin-top: 3px;
   font-size: 8px;
 }
 
-.health-legend span {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+/* Лечебные участки бинтов на шкале здоровья */
+.health-bar {
+  position: relative;
 }
 
-.health-legend i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+.health-bandage-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  border-left: 1px solid #e9d8ad;
+  border-right: 1px solid #e9d8ad;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(230, 207, 155, .28) 0px,
+    rgba(230, 207, 155, .28) 2px,
+    rgba(30, 25, 20, .65) 2px,
+    rgba(30, 25, 20, .65) 4px
+  );
+  pointer-events: none;
 }
 
-.legend-green { background: #398b50; }
-.legend-yellow { background: #c4a33e; }
-.legend-red { background: #b7443e; }
+.health-bandage-progress {
+  height: 100%;
+  background: rgba(100, 190, 115, .85);
+  transition: width .2s linear;
+}
+
+#bandage-prompt {
+  color: #e5c995;
+  font-size: 10px;
+  padding: 4px 0;
+}
+
+.health-bandage-button {
+  margin-top: 4px;
+  padding: 4px 7px;
+  border: 1px solid #88704f;
+  border-radius: 3px;
+  background: #3a3025;
+  color: #ead5b1;
+  font-size: 10px;
+}
+
+.health-bandage-button:disabled {
+  opacity: .65;
+}

@@ -9,8 +9,12 @@ class Desert extends Phaser.Scene{
   this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
   this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
-  this.load.image('desert_ground','assets/tiles/desert_ground.png');
-  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+  this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
+  this.load.image('ocean_surface','assets/desert_pack/desert_water_surfaces/ocean.png');
+  this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
+  this.load.image('coast_surface','assets/desert_pack/desert_water_surfaces/coast.png');
+  this.load.image('shallows_surface','assets/desert_pack/desert_water_surfaces/shallows.png');
   const loadGroup=(prefix,count,folder)=>{
    for(let i=1;i<=count;i++){
     const id=String(i).padStart(2,'0');
@@ -22,8 +26,11 @@ class Desert extends Phaser.Scene{
   loadGroup('rock',15,'desert_rocks');
   loadGroup('cactus',11,'desert_cacti');
   loadGroup('bush',11,'desert_bushes');
-  for(const d of ['down','up','left','right'])
-   this.load.image('hero_'+d,`assets/player/${d}.png`);
+  for(const d of ['down','up','left','right']){
+   for(let i=0;i<5;i++){
+    this.load.image(`hero_${d}_${i}`,`assets/player/animated/hero_${d}_${i}.png`);
+   }
+  }
  }
  create(){
   this.cameras.main.setBackgroundColor('#263a38');
@@ -41,67 +48,52 @@ class Desert extends Phaser.Scene{
     this.map[y][x]=water?'water0':'sand0';
    }
   }
-  // Песчаный остров с чёткой ромбовидной береговой линией.
-  const ground = this.add.image(-312,118,'desert_ground')
+  // Базовая поверхность даёт только мягкий переход на самой кромке.
+  // Чёткие игровые материалы возвращаются отдельными слоями поверх неё.
+  this.add.image(0,0,'desert_world_blended')
    .setOrigin(0,0)
-   .setDisplaySize(2496,1248)
-   .setDepth(-1000);
+   .setDepth(-1100);
 
+  const islandCorners = [this.iso(6,0),this.iso(54,0),this.iso(54,48),this.iso(6,48)];
   const islandMaskGraphics = this.make.graphics({x:0,y:0,add:false});
-  const islandCorners = [
-    this.iso(6,0),
-    this.iso(54,0),
-    this.iso(54,48),
-    this.iso(6,48)
-  ];
-  islandMaskGraphics.fillStyle(0xffffff,1);
-  islandMaskGraphics.fillPoints(
-    islandCorners.map(p => new Phaser.Math.Vector2(p.x,p.y)), true
-  );
-  // Сплошная песчаная основа закрывает воду внутри острова.
-  const islandBase = this.add.graphics().setDepth(-1001);
-  islandBase.fillStyle(0x9a835d, 1);
-  islandBase.fillPoints(
-    islandCorners.map(p => new Phaser.Math.Vector2(p.x, p.y)), true
-  );
-
+  islandMaskGraphics.fillStyle(0xffffff,1).fillPoints(islandCorners,true);
   const islandMask = islandMaskGraphics.createGeometryMask();
-  ground.setMask(islandMask);
 
-  // Непрерывное русло. Геометрия совпадает с водными клетками карты.
-  const riverGraphics = this.add.graphics().setDepth(-950);
+  // Исходный песок поверх размытой основы — сохраняем резкость грунта.
+  this.add.image(468,118,'desert_ground')
+   .setOrigin(0,0).setDisplaySize(2496,1248).setDepth(-1000).setMask(islandMask);
 
+  // Чёткий океан закрывает размытый фон вдали от берега.
+  // Узкая переходная зона остаётся видимой между внутренним и внешним контуром.
+  const center = this.iso(30,24);
+  const outerCorners = islandCorners.map(p => new Phaser.Math.Vector2(
+   center.x+(p.x-center.x)*1.055, center.y+(p.y-center.y)*1.055
+  ));
+  const outerMaskGraphics = this.make.graphics({x:0,y:0,add:false});
+  outerMaskGraphics.fillStyle(0xffffff,1).fillPoints(outerCorners,true);
+  const outerMask = outerMaskGraphics.createGeometryMask();
+  outerMask.invertAlpha = true;
+  this.add.tileSprite(1560,742,6000,4000,'ocean_surface')
+   .setTileScale(0.28).setDepth(-1090).setMask(outerMask);
+
+  // Тот же принцип для реки: мягкая кромка остаётся из базового слоя,
+  // а центр русла получает исходные чёткие текстуры.
   const riverPolygon = (halfWidth) => {
-    const points = [];
-
-    for (let y = 0; y <= H; y += 0.5) {
-      const p = this.iso(riverX(y) - halfWidth, y);
-      points.push(new Phaser.Math.Vector2(p.x, p.y));
-    }
-
-    for (let y = H; y >= 0; y -= 0.5) {
-      const p = this.iso(riverX(y) + halfWidth, y);
-      points.push(new Phaser.Math.Vector2(p.x, p.y));
-    }
-
-    return points;
+   const points=[];
+   for(let y=0;y<=H;y+=0.5){const p=this.iso(riverX(y)-halfWidth,y);points.push(new Phaser.Math.Vector2(p.x,p.y));}
+   for(let y=H;y>=0;y-=0.5){const p=this.iso(riverX(y)+halfWidth,y);points.push(new Phaser.Math.Vector2(p.x,p.y));}
+   return points;
   };
-
-  riverGraphics.fillStyle(0x263a38, 0.98);
-  riverGraphics.fillPoints(riverPolygon(1.65), true);
-
-  // Приглушённая неоднородность поверхности.
-  riverGraphics.fillStyle(0x40524a, 0.28);
-  riverGraphics.fillPoints(riverPolygon(1.15), true);
-
-  // Небольшие блики вдоль течения.
-  riverGraphics.lineStyle(1.2, 0x91a397, 0.24);
-  for (let y = 3; y < H - 2; y += 3.7) {
-    const x = riverX(y);
-    const a = this.iso(x - 0.38, y);
-    const b = this.iso(x + 0.38, y);
-    riverGraphics.lineBetween(a.x, a.y, b.x, b.y);
-  }
+  const shallowG=this.make.graphics({x:0,y:0,add:false});
+  shallowG.fillStyle(0xffffff,1).fillPoints(riverPolygon(2.0),true);
+  const shallowMask=shallowG.createGeometryMask();
+  this.add.tileSprite(1560,742,6000,4000,'shallows_surface')
+   .setTileScale(0.22).setDepth(-980).setMask(shallowMask);
+  const riverG=this.make.graphics({x:0,y:0,add:false});
+  riverG.fillStyle(0xffffff,1).fillPoints(riverPolygon(1.55),true);
+  const riverMask=riverG.createGeometryMask();
+  this.add.tileSprite(1560,742,6000,4000,'river_surface')
+   .setTileScale(0.22).setDepth(-970).setMask(riverMask);
 
   const bridgeY=24;
   const bridgeCenter=Math.round(riverX(bridgeY));
@@ -158,7 +150,7 @@ class Desert extends Phaser.Scene{
     if(r>density)continue;
 
     const typeRoll=(hash(x,y,41)%100);
-    let type=typeRoll<40?'rock':typeRoll<60?'plant':typeRoll<98?'bush':'tree';
+    let type=typeRoll<40?'rock':typeRoll<60?'plant':typeRoll<85?'bush':'tree';
     const name=pick(variants[type],hash(x,y,83));
     // Не размещаем объект, если хотя бы часть его основания попадает в воду.
     const footprint=type==='tree'?2:1;
@@ -223,7 +215,17 @@ class Desert extends Phaser.Scene{
     });
    }
   }
-  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+  let start=this.iso(10,20);
+  this.heroShadow=this.add.ellipse(start.x,start.y-3,27,7,0x17130f,0.25)
+   .setDepth((start.y-3)*10+99);
+  this.heroDirection='down';
+  this.heroWalkElapsed=0;
+  this.heroWalkFrame=0;
+  this.hero=this.add.image(start.x,start.y,'hero_down_0')
+   .setOrigin(0.5,1)
+   .setDepth(start.y*10+100);
+  this.hero.setScale(0.78);
+  this.speed=137.18;
   this.cameras.main.startFollow(this.hero,true,.08,.08);this.cameras.main.setZoom(1.0);
   this.path=[];
 
@@ -367,7 +369,7 @@ class Desert extends Phaser.Scene{
   const interactionButton = document.createElement('button');
   interactionButton.id = 'interaction-button';
   interactionButton.type = 'button';
-  interactionButton.textContent = '◎';
+  interactionButton.innerHTML = '<svg class="interaction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V5.5a1.8 1.8 0 0 1 3.6 0V11 4.5a1.8 1.8 0 0 1 3.6 0V11 6a1.8 1.8 0 0 1 3.6 0v7-3a1.8 1.8 0 0 1 3.6 0v4.5a7 7 0 0 1-7 7h-3.5a7 7 0 0 1-6.2-3.8L2.5 12a1.8 1.8 0 0 1 3.2-1.6L7 13"/></svg>';
   interactionButton.setAttribute('aria-label', 'Взаимодействие');
   interactionButton.setAttribute('aria-pressed', 'false');
   document.body.append(interactionButton);
@@ -424,7 +426,7 @@ class Desert extends Phaser.Scene{
 
   // Поиск свободной клетки рядом с объектом.
   const findApproachPath = target => {
-    const from = this.worldToCell(this.hero.x, this.hero.y + 13);
+    const from = this.worldToCell(this.hero.x, this.hero.y);
     const candidates = [];
 
     for (let dy = -1; dy <= 1; dy++) {
@@ -566,7 +568,7 @@ class Desert extends Phaser.Scene{
 
     const cell = this.worldToCell(world.x, world.y);
     if (this.blocked(cell.x, cell.y)) return;
-    const from = this.worldToCell(this.hero.x, this.hero.y + 13);
+    const from = this.worldToCell(this.hero.x, this.hero.y);
     this.path = this.findPath(from, cell);
   });
 
@@ -677,7 +679,7 @@ class Desert extends Phaser.Scene{
     const next = this.path[0];
     const p = this.iso(next.x, next.y);
     const tx = p.x;
-    const ty = p.y - 13;
+    const ty = p.y;
     const dx = tx - this.hero.x;
     const dy = ty - this.hero.y;
     const dist = Math.hypot(dx, dy);
@@ -689,15 +691,41 @@ class Desert extends Phaser.Scene{
       const step = Math.min(dist, this.speed * dt);
       this.hero.x += dx / dist * step;
       this.hero.y += dy / dist * step;
-      this.hero.setDepth((this.hero.y + 12) * 10 + 100);
+      this.hero.setDepth(this.hero.y * 10 + 100);
 
       if (Math.abs(dx) > Math.abs(dy)) {
-        this.hero.setTexture(dx < 0 ? 'hero_left' : 'hero_right');
+        this.heroDirection = dx < 0 ? 'left' : 'right';
       } else {
-        this.hero.setTexture(dy < 0 ? 'hero_up' : 'hero_down');
+        this.heroDirection = dy < 0 ? 'up' : 'down';
       }
+
+      this.heroWalkElapsed += delta;
+      const frame = 1 + Math.floor(this.heroWalkElapsed / 115) % 4;
+      const textureKey = `hero_${this.heroDirection}_${frame}`;
+
+      if (this.hero.texture.key !== textureKey) {
+        this.hero.setTexture(textureKey);
+      }
+      this.heroWalkFrame = frame;
     }
   }
+
+  // При остановке оставляем персонажа в спокойной стойке
+  // последнего направления движения.
+  if (!this.path.length) {
+    this.heroWalkElapsed = 0;
+    this.heroWalkFrame = 0;
+    const idleKey = `hero_${this.heroDirection}_0`;
+    if (this.hero.texture.key !== idleKey) {
+      this.hero.setTexture(idleKey);
+    }
+  }
+
+  // Координата персонажа — точка опоры под ногами.
+  // Тень следует за этой точкой независимо от текущего кадра анимации.
+  this.hero.setDepth(this.hero.y*10+100);
+  this.heroShadow.setPosition(this.hero.x,this.hero.y-3);
+  this.heroShadow.setDepth((this.hero.y-3)*10+99);
 
   // Кактусы наносят урон при соприкосновении с телом персонажа.
   this.cactusDamageCooldown = Math.max(0, this.cactusDamageCooldown - delta);
@@ -939,10 +967,6 @@ class Desert extends Phaser.Scene{
     rewards.stone = 1;
   } else if (target.type === 'boulder') {
     rewards.stone = 3;
-    const branches = Math.floor(Math.random() * 3);
-    const straw = Math.floor(Math.random() * 3);
-    if (branches) rewards.branch = branches;
-    if (straw) rewards.straw = straw;
   } else if (target.type === 'tree') {
     rewards.wood = 1;
     const branches = Math.floor(Math.random() * 3);

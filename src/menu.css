@@ -1,0 +1,659 @@
+#game-menu {
+  position: fixed;
+  z-index: 10003;
+  left: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 9px;
+  font-family: Arial, sans-serif;
+  color: #ddd;
+  pointer-events: none;
+}
+
+#game-menu button {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-main {
+  width: 54px;
+  height: 54px;
+  border: 1px solid #777;
+  border-radius: 9px;
+  background: rgba(22, 20, 18, .95);
+  box-shadow: 0 3px 12px #0009;
+  font-size: 25px !important;
+  pointer-events: auto;
+}
+
+.menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  opacity: 0;
+  transform: translateY(10px);
+  visibility: hidden;
+  transition: .18s ease;
+  pointer-events: none;
+}
+
+#game-menu.open .menu-items {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.menu-item {
+  min-width: 158px;
+  height: 43px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid #68615a;
+  border-radius: 7px;
+  background: rgba(27, 24, 21, .96);
+  box-shadow: 0 3px 10px #0008;
+  text-align: left;
+  font-size: 13px !important;
+}
+
+.menu-item:active,
+.menu-main:active {
+  background: #514235;
+}
+
+.menu-symbol {
+  width: 20px;
+  text-align: center;
+  font-size: 18px;
+  color: #c4a77e;
+}
+
+.menu-panel {
+  position: fixed;
+  z-index: 10002;
+  left: 12px;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px);
+  width: min(280px, calc(100vw - 24px));
+  max-height: 65vh;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid #71675c;
+  border-radius: 9px;
+  background: rgba(25, 22, 19, .98);
+  box-shadow: 0 5px 22px #000c;
+  pointer-events: auto;
+}
+
+.menu-panel[hidden] {
+  display: none;
+}
+
+.menu-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #514940;
+  font-size: 13px;
+  letter-spacing: .5px;
+}
+
+.menu-panel-close {
+  border: 0;
+  background: none;
+  font-size: 24px !important;
+  line-height: 20px;
+}
+
+.menu-panel-content {
+  padding-top: 13px;
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.character-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 15px;
+}
+
+.character-tab {
+  flex: 1;
+  padding: 9px 4px;
+  border: 1px solid #62574b;
+  border-radius: 5px;
+  background: #211d19;
+  color: #aaa;
+  font-size: 11px;
+}
+
+.character-tab.active {
+  background: #514235;
+  border-color: #b1946d;
+  color: #eee;
+}
+
+.character-stat {
+  margin-bottom: 12px;
+}
+
+.character-stat-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  color: #ccc;
+  font-size: 11px;
+}
+
+.character-stat-head strong {
+  color: #c4a77e;
+}
+
+.character-stat-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #494139;
+}
+
+.character-stat-track > div {
+  height: 100%;
+  background: #398b50;
+}
+
+.equipment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.equipment-slot {
+  min-height: 82px;
+  padding: 7px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #62574b;
+  border-radius: 5px;
+  background: #211d19;
+  color: #ccc;
+  text-align: center;
+  font-size: 10px;
+}
+
+.equipment-icon {
+  color: #c4a77e;
+  font-size: 22px;
+}
+
+.equipment-slot small {
+  color: #777;
+  font-size: 9px;
+}
+
+.effects-empty {
+  padding: 24px 8px;
+  color: #888;
+  text-align: center;
+  font-size: 11px;
+}
+
+/* Фиксированный размер окна меню */
+.menu-panel {
+  box-sizing: border-box;
+  height: min(330px, 65vh);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.character-tabs {
+  flex-shrink: 0;
+}
+
+#character-body {
+  min-height: 220px;
+}
+
+/* Фиксированный размер окна меню */
+.menu-panel {
+  box-sizing: border-box;
+  height: min(330px, 65vh);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.character-tabs {
+  flex-shrink: 0;
+}
+
+#character-body {
+  min-height: 220px;
+}
+
+/* Фиксированный размер окна меню */
+.menu-panel {
+  box-sizing: border-box;
+  height: min(330px, 65vh);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.character-tabs {
+  flex-shrink: 0;
+}
+
+#character-body {
+  min-height: 220px;
+}
+
+/* Увеличенное окно персонажа */
+.menu-panel {
+  width: min(360px, calc(100vw - 24px));
+  height: min(400px, 78vh);
+  max-height: 78vh;
+}
+
+.menu-panel-content {
+  overflow-y: auto;
+}
+
+#character-body {
+  min-height: 0;
+}
+
+.equipment-slot {
+  min-height: 68px;
+  box-sizing: border-box;
+  padding: 5px 2px;
+}
+
+.equipment-icon {
+  font-size: 20px;
+}
+
+
+
+/* Инвентарь */
+.inventory-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 9px;
+  color: #bda17b;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.inventory-info span:last-child {
+  color: #777;
+  letter-spacing: 0;
+}
+
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.inventory-slot {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid #51483e;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #29231e, #1b1815);
+  box-sizing: border-box;
+}
+
+.inventory-slot-number {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  color: #62594f;
+  font-size: 8px;
+  line-height: 1;
+}
+
+
+/* Основной инвентарь: 2 ряда по 5 ячеек */
+.inventory-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.inventory-slot {
+  aspect-ratio: 1;
+}
+
+
+.menu-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#inventory-count {
+  color: #bda17b;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+#inventory-count[hidden] {
+  display: none;
+}
+
+/* Цвет заголовков вкладок */
+#menu-panel-title {
+  color: #e0c49b;
+  font-weight: bold;
+}
+
+.character-tab {
+  color: #c4a77e;
+}
+
+.character-tab.active {
+  color: #f0d5aa;
+}
+
+/* Кнопки справа в заголовке */
+.menu-panel-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+#inventory-view-toggle {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #62574b;
+  border-radius: 4px;
+  background: #211d19;
+  color: #e0c49b;
+  font-size: 19px;
+  line-height: 1;
+}
+
+#inventory-view-toggle[hidden] {
+  display: none;
+}
+
+/* Режим списка */
+.inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.inventory-list-item {
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 9px;
+  border: 1px solid #51483e;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #29231e, #1b1815);
+}
+
+.inventory-list-icon {
+  width: 28px;
+  font-size: 21px;
+  text-align: center;
+}
+
+.inventory-list-name {
+  flex: 1;
+  color: #e0c49b;
+  font-size: 11px;
+}
+
+.inventory-list-amount {
+  color: #fff;
+  font-size: 11px;
+}
+
+.inventory-list-number,
+.inventory-list-empty {
+  color: #777;
+  font-size: 10px;
+}
+
+.inventory-use-button {
+  flex-shrink: 0;
+  padding: 4px 7px;
+  border: 1px solid #8b7659;
+  border-radius: 3px;
+  background: #463a2d;
+  color: #f0d8b3;
+  font-size: 10px;
+}
+
+.inventory-use-button:active {
+  background: #66513a;
+}
+
+/* Рецепты */
+.craft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.craft-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 61px;
+  padding: 7px;
+  border: 1px solid #51483e;
+  border-radius: 5px;
+  background: #211d19;
+}
+
+.craft-icon {
+  width: 35px;
+  flex-shrink: 0;
+  color: #e0c49b;
+  font-size: 25px;
+  text-align: center;
+}
+
+.craft-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.craft-info strong {
+  color: #e0c49b;
+  font-size: 11px;
+}
+
+.craft-info small {
+  color: #aaa;
+  font-size: 9px;
+}
+
+.craft-button {
+  padding: 7px 8px;
+  border: 1px solid #88704f;
+  border-radius: 4px;
+  background: #443a2d;
+  color: #ead4ae;
+  font-size: 10px;
+}
+
+.craft-button:disabled {
+  border-color: #51483e;
+  background: #29231e;
+  color: #6d6257;
+}
+
+/* Контекст надетого снаряжения */
+.hand-slot {
+  position: relative;
+  cursor: pointer;
+}
+
+.equipment-popover {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 145px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #88704f;
+  border-radius: 5px;
+  background: #171412;
+  box-shadow: 0 3px 12px #000c;
+}
+
+.equipment-popover button {
+  padding: 7px;
+  border: 1px solid #62574b;
+  border-radius: 3px;
+  background: #443a2d;
+  color: #ead4ae;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.equipment-popover span {
+  padding: 5px;
+  color: #aaa;
+  font-size: 9px;
+}
+
+
+/* Компактный вертикальный инвентарь */
+.inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.inventory-list-item {
+  min-height: 27px;
+  height: 27px;
+  padding: 2px 7px;
+  gap: 7px;
+  border-radius: 3px;
+}
+
+.inventory-list-icon {
+  width: 22px;
+  font-size: 16px;
+}
+
+.inventory-list-name {
+  font-size: 10px;
+}
+
+.inventory-list-amount {
+  font-size: 10px;
+}
+
+.inventory-list-number {
+  font-size: 9px;
+  min-width: 12px;
+}
+
+.inventory-list-empty {
+  padding: 12px;
+  text-align: center;
+}
+
+/* Всплывающее меню экипировки поверх всех панелей */
+.equipment-popover {
+  position: fixed;
+  z-index: 10020;
+  transform: none;
+  bottom: auto;
+  max-width: min(160px, calc(100vw - 16px));
+}
+
+/* Состояние частей тела */
+.condition-list {
+  padding: 8px 2px;
+}
+
+
+/* Индикаторы состояния тела персонажа */
+.condition-list {
+  padding: 10px 4px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.condition-title {
+  font-size: 12px;
+  color: #d0c2a8;
+  margin-bottom: 2px;
+}
+
+.condition-row {
+  display: grid;
+  grid-template-columns: 42px 1fr 34px;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  color: #c8bdab;
+}
+
+.condition-track {
+  height: 6px;
+  background: #302b27;
+  border: 1px solid #51483e;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.condition-fill {
+  height: 100%;
+  background: #79a96b;
+  transition: width 0.2s ease;
+}
+
+.condition-row b {
+  text-align: right;
+  font-size: 10px;
+  font-weight: normal;
+  color: #e0d5c2;
+}
