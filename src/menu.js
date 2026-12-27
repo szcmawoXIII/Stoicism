@@ -46,6 +46,7 @@ const equipmentSlots = [
 ];
 
 function renderCharacter(tab = 'equipment') {
+  document.querySelectorAll('.equipment-popover').forEach(el => el.remove());
   content.innerHTML = `
     <div class="character-tabs">
       <button class="character-tab ${tab === 'equipment' ? 'active' : ''}"
