@@ -212,7 +212,7 @@ Deno.serve(async (req) => {
       if(String(admin.username).toLowerCase()!=="zloyminet") return json({error:"Недостаточно прав."},403);
       const {data:players,error}=await db.from("profiles").select("username").not("username","is",null).order("username",{ascending:true}).limit(500);
       if(error) throw error;
-      return json({players:(players||[]).filter(p=>p.username&&p.username.toLowerCase()!=="zloyminet")});
+      return json({players:(players||[]).filter(p=>p.username)});
     }
     if (body.action === "admin_grant_item" || body.action === "admin_heal_player") {
       const {data:admin,error:adminError}=await db.from("profiles").select("username").eq("telegram_id",telegramId).single();
