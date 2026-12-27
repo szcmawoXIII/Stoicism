@@ -350,6 +350,13 @@ class Desert extends Phaser.Scene{
     color: '#f0d8b2', stroke: '#171412', strokeThickness: 4,
     align: 'center'
   }).setOrigin(0.5, 1).setDepth(100005);
+  this.toolRequirementLabel = this.add.text(this.hero.x, this.hero.y - 88, '', {
+    fontFamily: 'Arial', fontSize: '12px', fontStyle: 'bold',
+    color: '#f2d6a7', stroke: '#171412', strokeThickness: 4,
+    align: 'center', backgroundColor: 'rgba(23,20,18,.72)',
+    padding: {left:6,right:6,top:3,bottom:3}
+  }).setOrigin(0.5, 1).setDepth(100006).setVisible(false);
+  this.toolRequirementRemaining=0;
 
   // Сетевое присутствие: отображаем игроков, находящихся на этой карте.
   this.remotePlayers = new Map();
@@ -636,10 +643,11 @@ class Desert extends Phaser.Scene{
     },duration);
   };
   let legacyToastText='',legacyToastKind='combat';
+  const showTopNotification=this.showTopNotification;
   this.resourceToast={
     setText(value){legacyToastText=String(value||'');return this;},
     setColor(value){legacyToastKind=value==='#ed7770'?'damage':value==='#8fe18b'?'loot':'combat';return this;},
-    setAlpha(value){if(value>0)this.showTopNotification(legacyToastText,legacyToastKind,1800);return this;},
+    setAlpha(value){if(value>0)showTopNotification(legacyToastText,legacyToastKind,1800);return this;},
     setPosition(){return this;}
   };
   this.toastRemaining=0;
@@ -1035,9 +1043,15 @@ class Desert extends Phaser.Scene{
         : target.type==='tree' ? equipment.axe
         : equipment.hands>=2;
       if(!required){
-        const reason=target.type==='boulder'?'Нужна кирка':target.type==='tree'?'Нужен топор':'Нужны свободные руки';
-        this.resourceToast.setText(reason).setColor('#ed7770').setAlpha(1);
-        this.toastRemaining=1800;
+        if(target.type==='boulder'||target.type==='tree'){
+          const message=target.type==='boulder'?'Для добычи нужна кирка':'Для добычи нужен топор';
+          this.toolRequirementLabel.setText(message).setAlpha(1).setVisible(true);
+          this.toolRequirementRemaining=2100;
+          this.toolRequirementLabel.setPosition(this.hero.x,this.hero.y-this.hero.displayHeight-12);
+        }else{
+          this.resourceToast.setText('Нужны свободные руки').setColor('#ed7770').setAlpha(1);
+          this.toastRemaining=1800;
+        }
         return;
       }
       beginGathering(target);
@@ -1250,6 +1264,17 @@ class Desert extends Phaser.Scene{
     if (Math.abs(this.playerNameLabel.x - labelX) > 0.01 || Math.abs(this.playerNameLabel.y - labelY) > 0.01) this.playerNameLabel.setPosition(labelX, labelY);
     const labelDepth = this.hero.y * 10 + 102;
     if (Math.abs(this.playerNameLabel.depth - labelDepth) > 0.01) this.playerNameLabel.setDepth(labelDepth);
+    if(this.toolRequirementLabel){
+      const messageY=this.hero.y-this.hero.displayHeight-12;
+      if(Math.abs(this.toolRequirementLabel.x-this.hero.x)>0.5||Math.abs(this.toolRequirementLabel.y-messageY)>0.5)this.toolRequirementLabel.setPosition(this.hero.x,messageY);
+      const messageDepth=this.hero.depth+3;
+      if(Math.abs(this.toolRequirementLabel.depth-messageDepth)>1)this.toolRequirementLabel.setDepth(messageDepth);
+      if(this.toolRequirementRemaining>0){
+        this.toolRequirementRemaining=Math.max(0,this.toolRequirementRemaining-delta);
+        this.toolRequirementLabel.setAlpha(Math.min(1,this.toolRequirementRemaining/350));
+        if(this.toolRequirementRemaining<=0)this.toolRequirementLabel.setVisible(false);
+      }
+    }
   }
   if(this.staffSprite){
     const staffX = this.hero.x + 17, staffY = this.hero.y - 22;
