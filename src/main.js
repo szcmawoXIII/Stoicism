@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import './style.css';
-import {inventory, equipment, playerCondition} from './inventory.js';
+import {inventory, equipment, playerCondition, itemNames, itemIcons} from './inventory.js';
+inventory.restore(window.StoicismSession?.character);
 const TW=52,TH=26,W=60,H=48;
 const DIRECTIONS_8 = [
  'right','down_right','down','down_left',
@@ -294,10 +295,14 @@ class Desert extends Phaser.Scene{
             walkElapsed: 0, lastUpdate: performance.now() };
           this.remotePlayers.set(player.username, remote);
         }
+        remote.fromX = remote.x;
+        remote.fromY = remote.y;
         remote.targetX = player.x;
         remote.targetY = player.y;
         remote.direction = player.direction || 'down';
-        remote.lastUpdate = performance.now();
+        remote.segmentStarted = performance.now();
+        remote.segmentDuration = 850;
+        remote.lastUpdate = remote.segmentStarted;
       }
       for (const [name, remote] of this.remotePlayers) {
         if (!visible.has(name)) {
@@ -314,6 +319,20 @@ class Desert extends Phaser.Scene{
     }
   };
   this.syncPresence();
+
+  this.characterSaveTimer = null;
+  window.StoicismCharacterSave = () => {
+    const session = window.StoicismSession;
+    const healthState = window.StoicismHealth?.getPersistedState?.();
+    if (!session?.api || !healthState) return;
+    clearTimeout(this.characterSaveTimer);
+    this.characterSaveTimer = setTimeout(() => {
+      session.api('character_save', { ...inventory.serialize(), ...healthState })
+        .catch(error => console.warn('Не удалось сохранить персонажа:', error));
+    }, 450);
+  };
+  window.addEventListener('stoicism-inventory-change', window.StoicismCharacterSave);
+  window.addEventListener('stoicism-character-change', window.StoicismCharacterSave);
 
   this.saveElapsed = 0;
   this.persistPosition = () => {
@@ -588,6 +607,72 @@ class Desert extends Phaser.Scene{
     context.hidden = true;
   };
 
+
+  const playerItemLabel = item => itemNames[item] || item;
+  const positionContext = (clickX, clickY) => {
+    context.hidden = false; context.style.left='0px'; context.style.top='0px';
+    const bounds=context.getBoundingClientRect();
+    context.style.left=`${Math.max(8,Math.min(clickX-bounds.width/2,window.innerWidth-bounds.width-8))}px`;
+    context.style.top=`${Math.max(8,Math.min(clickY-bounds.height/2,window.innerHeight-bounds.height-8))}px`;
+  };
+  const playerButton = (label, callback) => {
+    const button=document.createElement('button');button.type='button';button.className='resource-action';button.textContent=label;button.addEventListener('click',callback);actions.append(button);return button;
+  };
+  const showPlayerMenu = (username, clickX, clickY) => {
+    document.getElementById('object-context-title').textContent=username;
+    document.getElementById('object-context-description').textContent='Игрок';
+    actions.replaceChildren();
+    playerButton('Осмотреть',async()=>{
+      try{
+        const p=(await window.StoicismSession.api('inspect_player',{username})).player;
+        const rows=[['Правая рука',p.equipment?.rightHand],['Левая рука',p.equipment?.leftHand]].map(([n,v])=>`<div class="remote-info-row"><span>${n}</span><b>${v?playerItemLabel(v):'Пусто'}</b></div>`).join('');
+        const items=(p.inventory||[]).filter(Boolean).map(s=>`<div class="remote-info-row"><span>${itemIcons[s.item]||'◇'} ${playerItemLabel(s.item)}</span><b>${s.amount}</b></div>`).join('');
+        document.getElementById('object-context-description').innerHTML='<b>Снаряжение</b>'+rows+'<b>Инвентарь</b>'+(items||'<div>Пусто</div>');
+        actions.replaceChildren();playerButton('Назад',()=>showPlayerMenu(username,clickX,clickY));positionContext(clickX,clickY);
+      }catch(e){document.getElementById('object-context-description').textContent=e.message;}
+    });
+    playerButton('Здоровье',async()=>{
+      const refresh=async()=>{
+        try{
+          const p=(await window.StoicismSession.api('inspect_health',{username})).player;
+          const names={head:'Голова',torso:'Тело',leftArm:'Левая рука',rightArm:'Правая рука',leftLeg:'Левая нога',rightLeg:'Правая нога',consciousness:'Сознание',blood:'Кровь'};
+          document.getElementById('object-context-description').innerHTML=Object.entries(names).map(([k,n])=>`<div class="remote-health-row"><span>${n}</span><b>${p.health?.[k]??100}%</b></div>`).join('');
+          actions.replaceChildren();
+          for(const key of ['torso','leftArm','rightArm','leftLeg','rightLeg'])if((p.health?.[key]??100)<100)playerButton('Перевязать: '+names[key]+' (1 бинт)',async()=>{try{await window.StoicismSession.api('heal_player',{username,part:key});await refresh();}catch(e){document.getElementById('object-context-description').textContent=e.message;}});
+          playerButton('Назад',()=>showPlayerMenu(username,clickX,clickY));positionContext(clickX,clickY);
+        }catch(e){document.getElementById('object-context-description').textContent=e.message;}
+      };await refresh();
+    });
+    playerButton('Обмен',async()=>{
+      const slots=inventory.slots.map((s,index)=>s?{...s,index}:null).filter(Boolean);
+      const desc=document.getElementById('object-context-description');desc.replaceChildren();
+      const heading=document.createElement('b');heading.textContent='Что передать';desc.append(heading);
+      actions.replaceChildren();const inputs=[];
+      for(const slot of slots){const row=document.createElement('label');row.className='trade-item-row';const name=document.createElement('span');name.textContent=(itemIcons[slot.item]||'◇')+' '+playerItemLabel(slot.item)+' ('+slot.amount+')';const input=document.createElement('input');input.type='number';input.min='0';input.max=String(slot.amount);input.value='0';input.inputMode='numeric';row.append(name,input);desc.append(row);inputs.push({slot,input});}
+      playerButton('Отправить предложение',async()=>{const items={};for(const {slot,input} of inputs){const n=Math.max(0,Math.min(slot.amount,Number(input.value)||0));if(n)items[slot.item]=(items[slot.item]||0)+n;}if(!Object.keys(items).length){desc.textContent='Выбери хотя бы один предмет.';return;}try{await window.StoicismSession.api('trade_create',{username,items});desc.textContent='Предложение отправлено. Обмен завершится после согласия обоих игроков.';actions.replaceChildren();}catch(e){desc.textContent=e.message;}});
+      playerButton('Назад',()=>showPlayerMenu(username,clickX,clickY));positionContext(clickX,clickY);
+    });
+    positionContext(clickX,clickY);
+  };
+  const tradeInbox=document.createElement('div');tradeInbox.id='trade-inbox';tradeInbox.hidden=true;document.body.append(tradeInbox);
+  let tradePollBusy=false;
+  const refreshTrades=async()=>{
+    if(tradePollBusy||!window.StoicismSession?.api)return;tradePollBusy=true;
+    try{
+      const result=await window.StoicismSession.api('trade_list');tradeInbox.replaceChildren();
+      for(const trade of result.trades||[]){
+        const card=document.createElement('div');card.className='trade-offer';
+        const title=document.createElement('b');title.textContent=(trade.incoming?'Предложение от ':'Обмен с ')+trade.username;card.append(title);
+        const detail=document.createElement('div');detail.textContent=Object.entries(trade.items||{}).map(([k,n])=>playerItemLabel(k)+' × '+n).join(', ');card.append(detail);
+        const status=document.createElement('small');status.textContent=trade.myAccepted?'Вы подтвердили':'Ожидает вашего согласия';card.append(status);
+        if(!trade.myAccepted){const accept=document.createElement('button');accept.textContent=trade.incoming?'Принять':'Подтвердить обмен';accept.addEventListener('click',async()=>{try{await window.StoicismSession.api('trade_respond',{tradeId:trade.id,accept:true});await refreshTrades();window.StoicismCharacterSave?.();}catch(e){status.textContent=e.message;}});card.append(accept);}
+        const cancel=document.createElement('button');cancel.textContent='Отклонить';cancel.addEventListener('click',async()=>{try{await window.StoicismSession.api('trade_respond',{tradeId:trade.id,accept:false});await refreshTrades();}catch(e){status.textContent=e.message;}});card.append(cancel);tradeInbox.append(card);
+      }
+      tradeInbox.hidden=tradeInbox.childElementCount===0;
+    }catch(e){console.warn('Не удалось обновить обмены',e);}finally{tradePollBusy=false;}
+  };
+  refreshTrades();this.tradePollElapsed=0;
+
   this.input.on('pointerdown', p => {
     const world = this.cameras.main.getWorldPoint(p.x, p.y);
 
@@ -596,6 +681,14 @@ class Desert extends Phaser.Scene{
     if (this.collection || this.worldTask) return;
 
     if (this.interactionMode) {
+      const remoteTarget=[...(this.remotePlayers||new Map()).entries()].map(([username,remote])=>({username,remote})).filter(({remote})=>remote.sprite?.getBounds().contains(world.x,world.y)).sort((a,b)=>b.remote.sprite.depth-a.remote.sprite.depth)[0];
+      if(remoteTarget){
+        const distance=Math.hypot(remoteTarget.remote.x-this.hero.x,remoteTarget.remote.y-this.hero.y);
+        this.interactionMode=false;interactionButton.classList.remove('active');interactionButton.setAttribute('aria-pressed','false');
+        if(distance>180){document.getElementById('object-context-title').textContent=remoteTarget.username;document.getElementById('object-context-description').textContent='Подойди ближе, чтобы взаимодействовать.';actions.replaceChildren();positionContext(p.x,p.y);}
+        else showPlayerMenu(remoteTarget.username,p.x,p.y);
+        return;
+      }
       const target = this.objects
         .filter(o => o.active && o.gameObject?.active &&
           o.gameObject.getBounds().contains(world.x, world.y))
@@ -854,12 +947,12 @@ class Desert extends Phaser.Scene{
 
   // Плавно подтягиваем удалённых персонажей к последним серверным координатам.
   for (const remote of this.remotePlayers?.values() || []) {
-    const dx = remote.targetX - remote.x;
-    const dy = remote.targetY - remote.y;
-    const distance = Math.hypot(dx, dy);
-    const blend = Math.min(1, Math.max(0.12, delta / 110));
-    remote.x += dx * blend;
-    remote.y += dy * blend;
+    const elapsed = performance.now() - (remote.segmentStarted || performance.now());
+    const t = Math.max(0, Math.min(1, elapsed / (remote.segmentDuration || 850)));
+    const eased = t * t * (3 - 2 * t);
+    remote.x = (remote.fromX ?? remote.x) + (remote.targetX - (remote.fromX ?? remote.x)) * eased;
+    remote.y = (remote.fromY ?? remote.y) + (remote.targetY - (remote.fromY ?? remote.y)) * eased;
+    const distance = Math.hypot(remote.targetX - remote.x, remote.targetY - remote.y);
     remote.sprite.setPosition(remote.x, remote.y);
     remote.sprite.setDepth(remote.y * 10 + 100);
     remote.shadow.setPosition(remote.x, remote.y - 3);
@@ -879,7 +972,9 @@ class Desert extends Phaser.Scene{
   }
 
   this.presenceElapsed = (this.presenceElapsed || 0) + delta;
-  if (this.presenceElapsed >= 2000) {
+  this.tradePollElapsed = (this.tradePollElapsed || 0) + delta;
+  if(this.tradePollElapsed>=2500){this.tradePollElapsed=0;refreshTrades?.();}
+  if (this.presenceElapsed >= 700) {
     this.presenceElapsed = 0;
     this.syncPresence?.();
   }
