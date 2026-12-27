@@ -319,3 +319,5 @@
 .health-bandage-button:disabled {
   opacity: .65;
 }
+
+.health-bandage-button{min-width:30px;min-height:25px;padding:2px 6px;font-size:15px;line-height:18px}
