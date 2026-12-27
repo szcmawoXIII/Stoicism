@@ -328,11 +328,21 @@ class Desert extends Phaser.Scene{
     clearTimeout(this.characterSaveTimer);
     this.characterSaveTimer = setTimeout(() => {
       session.api('character_save', { ...inventory.serialize(), ...healthState })
+        .then(result => { if (result.updated_at) session.characterUpdatedAt = result.updated_at; })
         .catch(error => console.warn('Не удалось сохранить персонажа:', error));
     }, 450);
   };
   window.addEventListener('stoicism-inventory-change', window.StoicismCharacterSave);
   window.addEventListener('stoicism-character-change', window.StoicismCharacterSave);
+  const persistCharacterNow = () => {
+    const session=window.StoicismSession, healthState=window.StoicismHealth?.getPersistedState?.();
+    if(!session?.api||!healthState)return;
+    clearTimeout(this.characterSaveTimer);
+    fetch(session.apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'character_save',session:session.session,...inventory.serialize(),...healthState}),keepalive:true})
+      .catch(error=>console.warn('Не удалось сохранить персонажа при выходе:',error));
+  };
+  this.events.once('shutdown',persistCharacterNow);
+  window.addEventListener('pagehide',persistCharacterNow);
 
   this.saveElapsed = 0;
   this.persistPosition = () => {
@@ -659,7 +669,17 @@ class Desert extends Phaser.Scene{
   const refreshTrades=async()=>{
     if(tradePollBusy||!window.StoicismSession?.api)return;tradePollBusy=true;
     try{
-      const result=await window.StoicismSession.api('trade_list');tradeInbox.replaceChildren();
+      const result=await window.StoicismSession.api('trade_list');
+      const session=window.StoicismSession;
+      if(!this.characterSaveTimer && !session.characterRefreshBusy){
+        session.characterRefreshBusy=true;
+        try{const latest=(await session.api('character_load')).character;
+          if(latest?.updated_at && latest.updated_at!==session.characterUpdatedAt){
+            inventory.restore(latest);window.StoicismHealth?.loadPersistedState(latest);session.characterUpdatedAt=latest.updated_at;
+          }
+        }finally{session.characterRefreshBusy=false;}
+      }
+      tradeInbox.replaceChildren();
       for(const trade of result.trades||[]){
         const card=document.createElement('div');card.className='trade-offer';
         const title=document.createElement('b');title.textContent=(trade.incoming?'Предложение от ':'Обмен с ')+trade.username;card.append(title);
