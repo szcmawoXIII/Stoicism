@@ -635,6 +635,13 @@ class Desert extends Phaser.Scene{
       topNotice.style.transform='translateX(-50%) translateY(-8px)';
     },duration);
   };
+  let legacyToastText='',legacyToastKind='combat';
+  this.resourceToast={
+    setText(value){legacyToastText=String(value||'');return this;},
+    setColor(value){legacyToastKind=value==='#ed7770'?'damage':value==='#8fe18b'?'loot':'combat';return this;},
+    setAlpha(value){if(value>0)this.showTopNotification(legacyToastText,legacyToastKind,1800);return this;},
+    setPosition(){return this;}
+  };
   this.toastRemaining=0;
   const damageGlow=document.createElement('div');
   damageGlow.setAttribute('aria-hidden','true');
@@ -658,28 +665,21 @@ class Desert extends Phaser.Scene{
 
   // Canvas renderer не поддерживает Phaser tint. Готовим красные версии кадров
   // и показываем отдельный спрайт поверх героя только на время получения урона.
-  this.damageTextureKeys=new Set();
-  this.prepareDamageTextures=()=>{
-    for(const key of ['down','up','left','right']){
-      for(let frame=0;frame<5;frame++){
-        const sourceKey=`hero_${key}_${frame}`;
-        const tintedKey=`__damage_${sourceKey}`;
-        if(this.textures.exists(tintedKey)||!this.textures.exists(sourceKey))continue;
-        const sourceTexture=this.textures.get(sourceKey);
-        const sourceFrame=sourceTexture.get();
-        const sourceImage=sourceTexture.getSourceImage();
-        const width=sourceFrame.cutWidth||sourceFrame.width;
-        const height=sourceFrame.cutHeight||sourceFrame.height;
-        const canvasTexture=this.textures.createCanvas(tintedKey,width,height);
-        const ctx=canvasTexture.getContext();
-        ctx.drawImage(sourceImage,sourceFrame.cutX||0,sourceFrame.cutY||0,width,height,0,0,width,height);
-        ctx.globalCompositeOperation='source-atop';
-        ctx.fillStyle='rgba(255,35,35,.78)';
-        ctx.fillRect(0,0,width,height);
-        canvasTexture.refresh();
-        this.damageTextureKeys.add(sourceKey);
-      }
-    }
+  this.prepareDamageTextures=(sourceKey=this.hero.texture.key)=>{
+    const tintedKey=`__damage_${sourceKey}`;
+    if(this.textures.exists(tintedKey)||!this.textures.exists(sourceKey))return;
+    const sourceTexture=this.textures.get(sourceKey);
+    const sourceFrame=sourceTexture.get();
+    const sourceImage=sourceTexture.getSourceImage();
+    const width=sourceFrame.cutWidth||sourceFrame.width;
+    const height=sourceFrame.cutHeight||sourceFrame.height;
+    const canvasTexture=this.textures.createCanvas(tintedKey,width,height);
+    const ctx=canvasTexture.getContext();
+    ctx.drawImage(sourceImage,sourceFrame.cutX||0,sourceFrame.cutY||0,width,height,0,0,width,height);
+    ctx.globalCompositeOperation='source-atop';
+    ctx.fillStyle='rgba(255,35,35,.78)';
+    ctx.fillRect(0,0,width,height);
+    canvasTexture.refresh();
   };
   this.damageHeroOverlay=this.add.image(this.hero.x,this.hero.y,'hero_down_0')
     .setOrigin(.5,1).setScale(this.hero.scaleX,this.hero.scaleY)
@@ -707,8 +707,8 @@ class Desert extends Phaser.Scene{
     const damage=Math.max(1,Math.round(Number(amount)||0));
     this.showTopNotification(`${source} 🗡️ ${ownUsername} −${damage}%`,'damage',1900);
     this.flashDamageFeedback?.();
-    this.prepareDamageTextures();
     const currentKey=this.hero.texture.key;
+    this.prepareDamageTextures(currentKey);
     const tintedKey=`__damage_${currentKey}`;
     if(this.textures.exists(tintedKey)){
       this.damageHeroOverlay.setTexture(tintedKey)
@@ -1618,7 +1618,9 @@ class Desert extends Phaser.Scene{
   // Красный силуэт повторяет текущий кадр и положение героя на Canvas renderer.
   if(this.damageHeroRemaining>0&&this.damageHeroOverlay?.active&&this.hero?.active){
     this.damageHeroRemaining=Math.max(0,this.damageHeroRemaining-delta);
-    const tintedKey=`__damage_${this.hero.texture.key}`;
+    const currentKey=this.hero.texture.key;
+    const tintedKey=`__damage_${currentKey}`;
+    if(!this.textures.exists(tintedKey))this.prepareDamageTextures(currentKey);
     if(this.textures.exists(tintedKey))this.damageHeroOverlay.setTexture(tintedKey);
     this.damageHeroOverlay.setPosition(this.hero.x,this.hero.y)
       .setOrigin(this.hero.originX,this.hero.originY)
