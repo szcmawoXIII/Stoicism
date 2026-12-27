@@ -438,7 +438,8 @@ class Desert extends Phaser.Scene{
     actions.append(button);
   };
 
-  // Поиск свободной клетки рядом с объектом.
+  // Ищем свободную клетку со всех восьми сторон ресурса.
+  // Если герой уже стоит рядом, разрешаем начать действие без лишнего шага.
   const findApproachPath = target => {
     const from = this.worldToCell(this.hero.x, this.hero.y);
     const candidates = [];
@@ -449,16 +450,21 @@ class Desert extends Phaser.Scene{
 
         const x = target.cellX + dx;
         const y = target.cellY + dy;
-
         if (this.blocked(x, y)) continue;
 
-        const path = this.findPath(from, {x, y});
-        if (path.length) candidates.push(path);
+        const alreadyThere = x === from.x && y === from.y;
+        const path = alreadyThere ? [] : this.findPath(from, {x, y});
+        if (!alreadyThere && !path.length) continue;
+
+        const sideDistance = Math.hypot(x - from.x, y - from.y);
+        candidates.push({path, routeLength: path.length, sideDistance});
       }
     }
 
-    candidates.sort((a, b) => a.length - b.length);
-    return candidates[0] || [];
+    candidates.sort((a, b) =>
+      a.routeLength - b.routeLength || a.sideDistance - b.sideDistance
+    );
+    return candidates[0]?.path || [];
   };
 
   const beginGathering = target => {
@@ -874,8 +880,6 @@ class Desert extends Phaser.Scene{
   let activeLabel = '';
   let activeProgress = 0;
   let canCancel = false;
-  let progressTarget = null;
-  let progressBounds = null;
 
   // Действия с ресурсами: подход, разворот, подготовка, работа и восстановление.
   if (this.collection) {
@@ -953,8 +957,6 @@ class Desert extends Phaser.Scene{
 
         activeLabel = action.label;
         activeProgress = Math.min(1, gathering.actionElapsed / gathering.duration);
-        progressTarget = gathering.target;
-        progressBounds = gathering.target.gameObject.getBounds();
       }
     }
   }
@@ -966,8 +968,6 @@ class Desert extends Phaser.Scene{
     activeLabel = action.label;
     activeProgress = Math.min(1, action.elapsed / action.duration);
     canCancel = true;
-    progressTarget = null;
-    progressBounds = null;
 
     if (activeProgress >= 1) {
       this.worldTask = null;
@@ -984,16 +984,10 @@ class Desert extends Phaser.Scene{
     const barHeight = 5;
     const radius = 2.5;
 
-    let barX;
-    let barY;
-
-    if (progressTarget && progressBounds) {
-      barX = progressTarget.x - barWidth / 2;
-      barY = progressBounds.top - 14;
-    } else {
-      barX = this.hero.x - barWidth / 2;
-      barY = this.hero.y - this.hero.displayHeight * 0.8 - 15;
-    }
+    // Все длительные действия показывают прогресс под ногами героя:
+    // крафт, лечение, сбор и будущие действия используют одну точку привязки.
+    const barX = this.hero.x - barWidth / 2;
+    const barY = this.hero.y + 8;
 
     const graphics = this.taskGraphics;
 
