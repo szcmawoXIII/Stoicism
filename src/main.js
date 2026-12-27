@@ -47,6 +47,82 @@ class Desert extends Phaser.Scene{
   }
  }
  create(){
+  // Краш-репорт: сбор ошибок идёт в фоне, интерфейс появляется только при сбое.
+  const crashLog = window.StoicismCrashLog || (window.StoicismCrashLog = []);
+  const makeCrashReport = () => ({
+   game: 'Stoicism',
+   timestamp: new Date().toISOString(),
+   page: location.href,
+   userAgent: navigator.userAgent,
+   screen: {width:screen.width,height:screen.height,devicePixelRatio:devicePixelRatio},
+   viewport: {width:innerWidth,height:innerHeight},
+   errors: crashLog.slice(-20)
+  });
+  this.reportGameError = (source, error) => {
+   const entry = {
+    source,
+    message: error?.stack || error?.message || String(error),
+    at: new Date().toISOString()
+   };
+   crashLog.push(entry);
+   if (crashLog.length > 20) crashLog.splice(0, crashLog.length - 20);
+   console.error('[Stoicism crash report]', source, error);
+   window.StoicismLastGameError = entry;
+   let panel = document.getElementById('stoicism-crash-report');
+   if (!panel) {
+    panel = document.createElement('section');
+    panel.id = 'stoicism-crash-report';
+    Object.assign(panel.style, {
+     position:'fixed', left:'10px', right:'10px', bottom:'10px', zIndex:'2147483647',
+     padding:'12px', background:'rgba(25,18,18,.97)', color:'#fff',
+     border:'1px solid #a66', borderRadius:'10px', font:'14px/1.4 sans-serif',
+     boxShadow:'0 4px 24px rgba(0,0,0,.5)', display:'grid', gap:'8px'
+    });
+    const heading = document.createElement('strong');
+    heading.textContent = 'Игра столкнулась с ошибкой';
+    const detail = document.createElement('div');
+    detail.textContent = 'Скопируй краш-репорт и отправь его разработчику.';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = 'Скопировать краш-репорт';
+    copy.style.cssText = 'padding:11px;border:0;border-radius:7px;background:#d5c2a2;color:#211b16;font-weight:700';
+    copy.addEventListener('click', async () => {
+     const report = JSON.stringify(makeCrashReport(), null, 2);
+     try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(report);
+      else {
+       const area = document.createElement('textarea');
+       area.value = report; area.style.position = 'fixed'; area.style.opacity = '0';
+       document.body.append(area); area.select();
+       const copied = document.execCommand('copy'); area.remove();
+       if (!copied) throw new Error('Clipboard unavailable');
+      }
+      copy.textContent = 'Отчёт скопирован';
+     } catch (_) {
+      const area = document.createElement('textarea');
+      area.value = report; area.style.cssText = 'width:100%;min-height:120px';
+      panel.append(area); area.focus(); area.select();
+      copy.textContent = 'Выдели текст и скопируй';
+     }
+    });
+    const close = document.createElement('button');
+    close.type = 'button'; close.textContent = 'Закрыть';
+    close.style.cssText = 'padding:9px;border:1px solid #777;border-radius:7px;background:transparent;color:#fff';
+    close.addEventListener('click', () => panel.remove());
+    panel.append(heading, detail, copy, close);
+    document.body.append(panel);
+   }
+  };
+  window.StoicismReportGameError = this.reportGameError;
+  if (!window.__stoicismErrorHooksInstalled) {
+   window.__stoicismErrorHooksInstalled = true;
+   window.addEventListener('error', event => {
+    window.StoicismReportGameError?.('window.error', event.error || event.message);
+   });
+   window.addEventListener('unhandledrejection', event => {
+    window.StoicismReportGameError?.('unhandledrejection', event.reason);
+   });
+  }
   this.cameras.main.setBackgroundColor('#263a38');
   this.map=[]; this.objects=[];
   const riverX=y=>24+3.5*Math.sin(y*.18);
@@ -903,7 +979,16 @@ class Desert extends Phaser.Scene{
   return smooth;
  }
 
- update(_, delta) {
+ update(time, delta) {
+  try {
+   this.updateFrame(time, delta);
+  } catch (error) {
+   this.reportGameError?.('Ошибка игрового цикла', error);
+   this.scene.pause();
+  }
+ }
+
+ updateFrame(_, delta) {
   const task = this.collection;
 
   // Запоминаем, двигался ли персонаж в этом кадре.
