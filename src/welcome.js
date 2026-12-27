@@ -30,6 +30,7 @@ function showError(message) {
 }
 
 async function startGame(profile, save) {
+  let startupPhase = 'подготовка игрового сеанса';
   const telegram = window.Telegram?.WebApp;
   telegram?.ready();
   telegram?.expand();
@@ -40,16 +41,22 @@ async function startGame(profile, save) {
   screen.hidden = true;
   document.body.classList.add('game-active');
   try {
+    startupPhase = 'загрузка игрового движка';
     await import('./main.js');
+    startupPhase = 'загрузка интерфейса здоровья';
     await import('./health-hud.js');
+    startupPhase = 'восстановление состояния персонажа';
     window.StoicismHealth?.loadPersistedState(window.StoicismSession.character);
     window.StoicismCharacterSave?.();
+    startupPhase = 'загрузка меню';
     await import('./menu.js');
   } catch (error) {
     console.error('Не удалось запустить Stoicism:', error);
     document.body.classList.remove('game-active');
     screen.hidden = false;
-    showError('Не удалось загрузить игру. Попробуйте ещё раз.');
+    const reason = String(error?.message || error || 'неизвестная ошибка').slice(0, 240);
+    window.StoicismLastStartupError = { phase: startupPhase, message: reason, at: new Date().toISOString() };
+    showError(`Ошибка запуска (${startupPhase}): ${reason}`);
     enterButton.disabled = false;
     nicknameSubmit.disabled = false;
   }
