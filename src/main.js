@@ -262,6 +262,59 @@ class Desert extends Phaser.Scene{
     align: 'center'
   }).setOrigin(0.5, 1).setDepth(100005);
 
+  // Сетевое присутствие: отображаем игроков, находящихся на этой карте.
+  this.remotePlayers = new Map();
+  this.presenceElapsed = 0;
+  this.presenceBusy = false;
+  this.syncPresence = async () => {
+    const session = window.StoicismSession;
+    if (!session?.api || this.presenceBusy || !this.hero?.active) return;
+    this.presenceBusy = true;
+    try {
+      const result = await session.api('sync', {
+        map_id: 'desert', x: this.hero.x, y: this.hero.y,
+        direction: this.heroDirection8
+      });
+      const visible = new Set();
+      for (const player of (result.players || [])) {
+        if (!player.username || !Number.isFinite(player.x) || !Number.isFinite(player.y)) continue;
+        visible.add(player.username);
+        let remote = this.remotePlayers.get(player.username);
+        if (!remote) {
+          const shadow = this.add.ellipse(player.x, player.y - 3, 27, 7, 0x17130f, 0.25);
+          const sprite = this.add.image(player.x, player.y, 'hero_down_0')
+            .setOrigin(0.5, 1).setScale(0.78);
+          const label = this.add.text(player.x, player.y - sprite.displayHeight - 10, player.username, {
+            fontFamily: 'Arial', fontSize: '13px', fontStyle: 'bold',
+            color: '#b9d9f2', stroke: '#171412', strokeThickness: 4,
+            align: 'center'
+          }).setOrigin(0.5, 1);
+          remote = { shadow, sprite, label, x: player.x, y: player.y,
+            targetX: player.x, targetY: player.y, direction: player.direction || 'down',
+            walkElapsed: 0, lastUpdate: performance.now() };
+          this.remotePlayers.set(player.username, remote);
+        }
+        remote.targetX = player.x;
+        remote.targetY = player.y;
+        remote.direction = player.direction || 'down';
+        remote.lastUpdate = performance.now();
+      }
+      for (const [name, remote] of this.remotePlayers) {
+        if (!visible.has(name)) {
+          remote.shadow.destroy();
+          remote.sprite.destroy();
+          remote.label.destroy();
+          this.remotePlayers.delete(name);
+        }
+      }
+    } catch (error) {
+      console.warn('Не удалось обновить список игроков:', error);
+    } finally {
+      this.presenceBusy = false;
+    }
+  };
+  this.syncPresence();
+
   this.saveElapsed = 0;
   this.persistPosition = () => {
     const session = window.StoicismSession;
@@ -797,6 +850,38 @@ class Desert extends Phaser.Scene{
   if (this.playerNameLabel) {
     this.playerNameLabel.setPosition(this.hero.x, this.hero.y - this.hero.displayHeight - 10);
     this.playerNameLabel.setDepth(this.hero.y * 10 + 102);
+  }
+
+  // Плавно подтягиваем удалённых персонажей к последним серверным координатам.
+  for (const remote of this.remotePlayers?.values() || []) {
+    const dx = remote.targetX - remote.x;
+    const dy = remote.targetY - remote.y;
+    const distance = Math.hypot(dx, dy);
+    const blend = Math.min(1, Math.max(0.12, delta / 110));
+    remote.x += dx * blend;
+    remote.y += dy * blend;
+    remote.sprite.setPosition(remote.x, remote.y);
+    remote.sprite.setDepth(remote.y * 10 + 100);
+    remote.shadow.setPosition(remote.x, remote.y - 3);
+    remote.shadow.setDepth((remote.y - 3) * 10 + 99);
+    remote.label.setPosition(remote.x, remote.y - remote.sprite.displayHeight - 10);
+    remote.label.setDepth(remote.y * 10 + 102);
+    const cardinal = ({
+      up: 'up', up_right: 'right', right: 'right', down_right: 'down',
+      down: 'down', down_left: 'left', left: 'left', up_left: 'up'
+    })[remote.direction] || 'down';
+    const moving = distance > 2;
+    const frame = moving ? 1 + Math.floor(performance.now() / 115) % 4 : 0;
+    const diagonal = moving ? remote.direction : cardinal;
+    const key = this.textures.exists(`hero_${diagonal}_${frame}`)
+      ? `hero_${diagonal}_${frame}` : `hero_${cardinal}_${frame}`;
+    if (remote.sprite.texture.key !== key) remote.sprite.setTexture(key);
+  }
+
+  this.presenceElapsed = (this.presenceElapsed || 0) + delta;
+  if (this.presenceElapsed >= 2000) {
+    this.presenceElapsed = 0;
+    this.syncPresence?.();
   }
 
   this.saveElapsed = (this.saveElapsed || 0) + delta;
