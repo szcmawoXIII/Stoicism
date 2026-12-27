@@ -1,0 +1,95 @@
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #171412;
+}
+
+#welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-color: #171412;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  isolation: isolate;
+}
+
+#welcome-screen[hidden] {
+  display: none !important;
+}
+
+.welcome-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(8, 8, 8, .12) 0%, rgba(8, 8, 8, .08) 42%, rgba(8, 8, 8, .62) 100%),
+    radial-gradient(ellipse at center, transparent 25%, rgba(0, 0, 0, .28) 100%);
+}
+
+.welcome-enter {
+  position: relative;
+  min-width: 184px;
+  min-height: 56px;
+  padding: 0 34px;
+  border: 1px solid rgba(218, 185, 133, .88);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(48, 39, 29, .94), rgba(22, 19, 16, .97));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .48), inset 0 0 0 1px rgba(255, 235, 195, .08);
+  color: #f0d8b2;
+  font: 600 17px/1 Arial, sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.welcome-enter:active {
+  transform: translateY(1px) scale(.985);
+  background: linear-gradient(180deg, rgba(75, 57, 38, .98), rgba(34, 27, 20, .98));
+}
+
+.welcome-enter:focus-visible {
+  outline: 2px solid #f0d8b2;
+  outline-offset: 4px;
+}
+
+.welcome-enter:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.welcome-error {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  margin: 0;
+  color: #f0b4a8;
+  font: 13px/1.4 Arial, sans-serif;
+  text-align: center;
+  text-shadow: 0 2px 5px #000;
+}
+
+.welcome-error[hidden] {
+  display: none;
+}
+
+#game {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+body.game-active #game {
+  display: block;
+}

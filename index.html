@@ -3,14 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#171412">
   <title>Stoicism</title>
   <link rel="stylesheet" href="/src/health-hud.css">
   <link rel="stylesheet" href="/src/menu.css">
 </head>
 <body>
+  <main id="welcome-screen" class="welcome-screen" aria-label="Приветственный экран">
+    <div class="welcome-shade" aria-hidden="true"></div>
+    <button id="welcome-enter" class="welcome-enter" type="button">Войти</button>
+    <p id="welcome-error" class="welcome-error" role="alert" hidden>Не удалось загрузить игру. Попробуйте ещё раз.</p>
+  </main>
+
   <div id="game"></div>
-  <script type="module" src="/src/main.js"></script>
-  <script type="module" src="/src/health-hud.js"></script>
-  <script type="module" src="/src/menu.js"></script>
+  <script type="module" src="/src/welcome.js"></script>
 </body>
 </html>
