@@ -52,7 +52,7 @@ class Desert extends Phaser.Scene{
   const makeCrashReport = () => ({
    game: 'Stoicism',
    timestamp: new Date().toISOString(),
-   page: location.href,
+   page: location.origin + location.pathname,
    userAgent: navigator.userAgent,
    screen: {width:screen.width,height:screen.height,devicePixelRatio:devicePixelRatio},
    viewport: {width:innerWidth,height:innerHeight},
@@ -461,6 +461,23 @@ class Desert extends Phaser.Scene{
     lastProgressAt: performance.now(), command: null, reported: false,
     lastPathLength: 0
   };
+  // Любая смена маршрута синхронно обновляет команду watchdog.
+  // Это не позволяет отслеживать старую цель после сбора ресурса или преследования игрока.
+  this.setMovementPath = (path, target = null, source = 'manual') => {
+    this.path = Array.isArray(path) ? path : [];
+    const watch = this.movementWatch;
+    if (!watch) return this.path;
+    if (this.path.length && target && Number.isFinite(target.x) && Number.isFinite(target.y)) {
+      watch.command = { target: {x:target.x,y:target.y}, cell: this.path[this.path.length-1],
+        issuedAt: performance.now(), pathLength: this.path.length, source };
+      watch.reported = false;
+      watch.lastProgressAt = performance.now();
+    } else {
+      watch.command = null;
+      watch.reported = false;
+    }
+    return this.path;
+  };
   window.StoicismMovementDiagnostics = () => ({
     hero: { x: this.hero?.x, y: this.hero?.y, active: this.hero?.active, texture: this.hero?.texture?.key },
     pathLength: this.path?.length ?? null,
@@ -651,7 +668,7 @@ class Desert extends Phaser.Scene{
   const interactButton=playerControls.querySelector('#player-interact-button');
   attackButton.addEventListener('click',()=>{
     if(this.combatTarget){
-      this.combatTarget=null;this.path=[];
+      this.combatTarget=null;this.setMovementPath([],null,'combat-cancel');
       this.selectingAttack=false;attackButton.classList.remove('active');
       return;
     }
@@ -744,7 +761,8 @@ class Desert extends Phaser.Scene{
       duration: action.prepare + action.work + action.recover
     };
 
-    this.path = path;
+    const endpoint = path.length ? this.iso(path[path.length-1].x,path[path.length-1].y) : null;
+    this.setMovementPath(path,endpoint,'collection');
     context.hidden = true;
   };
 
@@ -925,13 +943,8 @@ class Desert extends Phaser.Scene{
       return;
     }
     const from = this.worldToCell(this.hero.x, this.hero.y);
-    this.path = this.findPath(from, cell);
-    this.movementWatch.command = this.path.length ? {
-      target: this.iso(cell.x, cell.y), cell,
-      issuedAt: performance.now(), pathLength: this.path.length
-    } : null;
-    this.movementWatch.reported = false;
-    this.movementWatch.lastProgressAt = performance.now();
+    const path = this.findPath(from, cell);
+    this.setMovementPath(path, path.length ? this.iso(cell.x,cell.y) : null, 'manual');
   });
 
  }
@@ -1180,7 +1193,13 @@ class Desert extends Phaser.Scene{
         if(path.length)candidates.push(path);
       }
       candidates.sort((a,b)=>a.length-b.length);
-      if(candidates.length)this.path=candidates[0];
+      if(candidates.length){
+        const route=candidates[0];
+        const endpoint=this.iso(route[route.length-1].x,route[route.length-1].y);
+        this.setMovementPath(route,endpoint,'combat');
+      }else{
+        this.setMovementPath([],null,'combat-unreachable');
+      }
     }
     if(distance<=62&&this.combatAttackElapsed>=1350&&window.StoicismSession?.api){
       this.combatAttackElapsed=0;
