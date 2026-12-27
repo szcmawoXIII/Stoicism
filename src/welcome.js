@@ -30,17 +30,17 @@ function showError(message) {
 }
 
 async function startGame(profile, save) {
-  let startupPhase = 'подготовка игрового сеанса';
-  const telegram = window.Telegram?.WebApp;
-  telegram?.ready();
-  telegram?.expand();
-  const characterResult = await api('character_load');
-  window.StoicismSession = { apiUrl: API_URL, session: authSession, profile, save, character: characterResult.character, characterUpdatedAt: characterResult.character?.updated_at || null, api };
+  let startupPhase = 'загрузка состояния персонажа с сервера';
   enterButton.disabled = true;
   nicknameSubmit.disabled = true;
-  screen.hidden = true;
-  document.body.classList.add('game-active');
   try {
+    const telegram = window.Telegram?.WebApp;
+    telegram?.ready();
+    telegram?.expand();
+    const characterResult = await api('character_load');
+    window.StoicismSession = { apiUrl: API_URL, session: authSession, profile, save, character: characterResult.character, characterUpdatedAt: characterResult.character?.updated_at || null, api };
+    screen.hidden = true;
+    document.body.classList.add('game-active');
     startupPhase = 'загрузка игрового движка';
     await import('./main.js');
     startupPhase = 'загрузка интерфейса здоровья';
@@ -56,7 +56,8 @@ async function startGame(profile, save) {
     screen.hidden = false;
     const reason = String(error?.message || error || 'неизвестная ошибка').slice(0, 240);
     window.StoicismLastStartupError = { phase: startupPhase, message: reason, at: new Date().toISOString() };
-    showError(`Ошибка запуска (${startupPhase}): ${reason}`);
+    console.error('Этап запуска Stoicism:', window.StoicismLastStartupError);
+    showError(`Сбой: ${startupPhase}. Причина: ${reason}`);
     enterButton.disabled = false;
     nicknameSubmit.disabled = false;
   }
