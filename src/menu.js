@@ -183,6 +183,15 @@ function renderInventory() {
       element.append(apply);
     }
 
+    const destroy = document.createElement('button');
+    destroy.className = 'inventory-destroy-button';
+    destroy.textContent = 'Уничтожить';
+    destroy.addEventListener('click', () => {
+      const itemName = itemNames[slot.item] || slot.item;
+      if (!window.confirm(`Уничтожить «${itemName}» × ${slot.amount}?`)) return;
+      inventory.discard(index);
+    });
+    element.append(destroy);
     wrapper.append(element);
   });
 
