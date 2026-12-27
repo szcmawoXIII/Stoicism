@@ -7,23 +7,13 @@ const menu = document.createElement('div');
 menu.id = 'game-menu';
 
 menu.innerHTML = `
-  <button class="menu-main" id="menu-toggle"
-    aria-label="Открыть меню" aria-expanded="false">☰</button>
-
-  <div class="menu-items">
-    <button class="menu-item" data-section="character">
-      <span class="menu-symbol">♙</span>Персонаж
-    </button>
-    <button class="menu-item" data-section="inventory">
-      <span class="menu-symbol">▤</span>Инвентарь
-    </button>
-    <button class="menu-item" data-section="craft">
-      <span class="menu-symbol">⚒</span>Крафт
-    </button>
-    <button class="menu-item" data-section="settings">
-      <span class="menu-symbol">⚙</span>Настройки
-    </button>
-  </div>
+  <button class="hotbar-button" data-section="character" aria-label="Персонаж" title="Персонаж">♙</button>
+  <button class="hotbar-button" data-section="inventory" aria-label="Инвентарь" title="Инвентарь">▤</button>
+  <button class="hotbar-button" data-section="craft" aria-label="Крафт" title="Крафт">⚒</button>
+  <button class="hotbar-button" id="hotbar-health" aria-label="Здоровье" title="Здоровье">♥</button>
+  <button class="hotbar-button" id="hotbar-attack" aria-label="Ударить" title="Ударить">👊</button>
+  <button class="hotbar-button" id="hotbar-interact" aria-label="Взаимодействие" title="Взаимодействие">🤝</button>
+  <button class="hotbar-button" data-section="settings" aria-label="Настройки" title="Настройки">⚙</button>
 `;
 
 const panel = document.createElement('div');
@@ -45,7 +35,7 @@ panel.innerHTML = `
 
 document.body.append(menu, panel);
 
-const toggle = document.getElementById('menu-toggle');
+const toggle = menu;
 const content = document.getElementById('menu-panel-content');
 const count = document.getElementById('inventory-count');
 
@@ -56,6 +46,7 @@ const equipmentSlots = [
 ];
 
 function renderCharacter(tab = 'equipment') {
+  document.querySelectorAll('.equipment-popover').forEach(el => el.remove());
   content.innerHTML = `
     <div class="character-tabs">
       <button class="character-tab ${tab === 'equipment' ? 'active' : ''}"
@@ -106,7 +97,7 @@ function renderCharacter(tab = 'equipment') {
           const button = document.createElement('button');
           button.textContent = 'Снять';
           button.addEventListener('click', () => {
-            if (inventory.unequip(hand)) renderCharacter('equipment');
+            if (inventory.unequip(hand)) { popover.remove(); renderCharacter('equipment'); }
           });
           popover.append(button);
         } else {
@@ -288,9 +279,9 @@ function renderCraft() {
         3000,
         () => {
           inventory.craft(recipe.ingredients, recipe.id);
-          renderCraft();
+          openSection('craft');
         },
-        () => renderCraft()
+        () => openSection('craft')
       );
 
       if (!started) renderCraft();
@@ -300,7 +291,7 @@ function renderCraft() {
 
 function renderSettings() {
   const username=String(window.StoicismSession?.profile?.username||'');
-  if(username.toLowerCase()!=='zloiminet'){
+  if(username.toLowerCase()!=='zloyminet'){
     content.textContent='Настройки игры.';
     return;
   }
@@ -371,17 +362,14 @@ function openSection(name) {
   toggle.setAttribute('aria-expanded', 'false');
 }
 
-toggle.addEventListener('click', () => {
-  const opened = menu.classList.contains('open') || !panel.hidden;
-
-  if (opened) {
-    menu.classList.remove('open');
-    panel.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
-  } else {
-    menu.classList.add('open');
-    toggle.setAttribute('aria-expanded', 'true');
-  }
+document.getElementById('hotbar-attack').addEventListener('click',()=>{
+  window.dispatchEvent(new Event('stoicism-toggle-attack'));
+});
+document.getElementById('hotbar-interact').addEventListener('click',()=>{
+  window.dispatchEvent(new Event('stoicism-toggle-interaction'));
+});
+document.getElementById('hotbar-health').addEventListener('click',()=>{
+  document.getElementById('health-open')?.click();
 });
 
 menu.querySelectorAll('[data-section]').forEach(button => {

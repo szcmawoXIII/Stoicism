@@ -668,3 +668,64 @@
 .admin-tools input,.admin-tools select{min-width:0;width:58%;padding:8px;border:1px solid #756247;border-radius:4px;background:#211d19;color:#f0dfbd}
 .admin-tools button{padding:9px;border:1px solid #80694d;border-radius:5px;background:#443a2d;color:#f0d9b6}
 #admin-result{min-height:18px;color:#c8d5a8;font-size:11px}
+
+
+/* Нижняя панель действий вместо раскрывающегося меню */
+#game-menu{
+  position:fixed;
+  z-index:10070;
+  left:50%;
+  right:auto;
+  bottom:max(8px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:calc(100vw - 12px);
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:5px;
+  border:1px solid #75634e;
+  border-radius:10px;
+  background:rgba(20,18,16,.96);
+  box-shadow:0 4px 16px #000b;
+  pointer-events:auto;
+}
+#game-menu .hotbar-button{
+  flex:0 1 42px;
+  width:clamp(34px,10vw,42px);
+  height:42px;
+  min-width:0;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:1px solid #675744;
+  border-radius:7px;
+  background:linear-gradient(145deg,#352c22,#211c17);
+  color:#e3c89f;
+  font:20px/1 Arial,sans-serif;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+#game-menu .hotbar-button:active,
+#game-menu .hotbar-button.active{
+  border-color:#d5b17b;
+  background:#594632;
+  color:#ffe0ad;
+  box-shadow:0 0 8px #c69b6255;
+}
+#game-menu .hotbar-button:focus-visible{
+  outline:2px solid #d5b17b;
+  outline-offset:2px;
+}
+.menu-panel{
+  left:50%;
+  bottom:calc(max(8px,env(safe-area-inset-bottom)) + 58px);
+  transform:translateX(-50%);
+  z-index:10069;
+}
+@media(max-width:380px){
+  #game-menu{gap:3px;padding:4px}
+  #game-menu .hotbar-button{width:clamp(32px,9.4vw,38px);height:39px;font-size:18px}
+}
