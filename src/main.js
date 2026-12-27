@@ -57,8 +57,7 @@ class Desert extends Phaser.Scene{
    userAgent: navigator.userAgent,
    screen: {width:screen.width,height:screen.height,devicePixelRatio:devicePixelRatio},
    viewport: {width:innerWidth,height:innerHeight},
-   errors: crashLog.slice(-20),
-   movement: window.StoicismMovementDiagnostics?.() || null
+   errors: crashLog.slice(-20)
   });
   this.reportGameError = (source, error) => {
    const entry = {
@@ -81,7 +80,7 @@ class Desert extends Phaser.Scene{
      boxShadow:'0 4px 24px rgba(0,0,0,.5)', display:'grid', gap:'8px'
     });
     const heading = document.createElement('strong');
-    heading.textContent = source === 'movement-stall-watchdog' ? 'Обнаружено зависание движения' : 'Игра столкнулась с ошибкой';
+    heading.textContent = 'Игра столкнулась с ошибкой';
     const detail = document.createElement('div');
     detail.textContent = 'Скопируй отчёт и отправь его разработчику.';
     const copy = document.createElement('button');
@@ -464,59 +463,11 @@ class Desert extends Phaser.Scene{
   this.speed=137.18;
   this.cameras.main.startFollow(this.hero,true,.08,.08);this.cameras.main.setZoom(1.0);
   this.path=[];
-  this.movementWatch = {
-    lastX: this.hero.x, lastY: this.hero.y,
-    lastProgressAt: performance.now(), command: null, reported: false,
-    lastPathLength: 0
-  };
-  // Любая смена маршрута синхронно обновляет команду watchdog.
-  // Это не позволяет отслеживать старую цель после сбора ресурса или преследования игрока.
-  this.setMovementPath = (path, target = null, source = 'manual') => {
+  // Единая точка смены маршрута без фоновой диагностики.
+  this.setMovementPath = path => {
     this.path = Array.isArray(path) ? path : [];
-    const watch = this.movementWatch;
-    if (!watch) return this.path;
-    if (this.path.length && target && Number.isFinite(target.x) && Number.isFinite(target.y)) {
-      watch.command = { target: {x:target.x,y:target.y}, cell: this.path[this.path.length-1],
-        issuedAt: performance.now(), pathLength: this.path.length, source };
-      watch.reported = false;
-      watch.lastProgressAt = performance.now();
-    } else {
-      watch.command = null;
-      watch.reported = false;
-    }
     return this.path;
   };
-  window.StoicismMovementDiagnostics = () => ({
-    hero: { x: this.hero?.x, y: this.hero?.y, active: this.hero?.active, texture: this.hero?.texture?.key },
-    pathLength: this.path?.length ?? null,
-    nextPathPoint: this.path?.[0] || null,
-    speed: this.speed,
-    direction: this.heroDirection8,
-    collection: this.collection ? { stage: this.collection.stage, elapsed: this.collection.elapsed, target: this.collection.target?.id } : null,
-    worldTask: this.worldTask ? { label: this.worldTask.label, elapsed: this.worldTask.elapsed } : null,
-    input: { pointerDown: !!this.input?.activePointer?.isDown, interactionMode: !!this.interactionMode },
-    command: this.movementWatch?.command || null,
-    sceneActive: this.scene?.isActive?.() ?? null,
-    lastProgressAt: this.movementWatch?.lastProgressAt || null,
-    sampledAt: new Date().toISOString()
-  });
-  // Независимый watchdog продолжает работать, даже если Phaser перестал вызывать update().
-  this.movementWatchdogTimer = window.setInterval(() => {
-    const watch = this.movementWatch;
-    const command = watch?.command;
-    if (!command || watch.reported || !this.hero?.active) return;
-    const now = performance.now();
-    const remaining = Math.hypot(command.target.x - this.hero.x, command.target.y - this.hero.y);
-    if (remaining < 45) { watch.command = null; return; }
-    if (this.path?.length > 0 && now - watch.lastProgressAt > 2800) {
-      watch.reported = true;
-      this.reportGameError?.('movement-stall-watchdog', new Error('Персонаж не меняет координаты при активном маршруте; watchdog вне игрового цикла'));
-    } else if (this.path?.length === 0 && now - command.issuedAt > 1100) {
-      watch.reported = true;
-      this.reportGameError?.('movement-stall-watchdog', new Error('Маршрут исчез до достижения выбранной точки; watchdog вне игрового цикла'));
-    }
-  }, 500);
-  this.events.once('shutdown', () => window.clearInterval(this.movementWatchdogTimer));
 
   // Состояние сбора и общая система длительных действий.
   this.collection = null;
@@ -1153,29 +1104,7 @@ class Desert extends Phaser.Scene{
  update(time, delta) {
   try {
    this.updateFrame(time, delta);
-   const watch = this.movementWatch;
-   if (watch && this.hero?.active) {
-    const now = performance.now();
-    const moved = Math.hypot(this.hero.x - watch.lastX, this.hero.y - watch.lastY);
-    if (moved > 0.8) {
-      watch.lastX = this.hero.x;
-      watch.lastY = this.hero.y;
-      watch.lastProgressAt = now;
-    }
-    const command = watch.command;
-    if (command && !watch.reported) {
-      const remaining = Math.hypot(command.target.x - this.hero.x, command.target.y - this.hero.y);
-      if (remaining < 45) {
-        watch.command = null;
-      } else if (this.path.length > 0 && now - watch.lastProgressAt > 2800) {
-        watch.reported = true;
-        this.reportGameError?.('movement-stall-watchdog', new Error('Персонаж не меняет координаты при активном маршруте'));
-      } else if (this.path.length === 0 && now - command.issuedAt > 1100) {
-        watch.reported = true;
-        this.reportGameError?.('movement-stall-watchdog', new Error('Маршрут исчез до достижения выбранной точки'));
-      }
-    }
-   }
+
   } catch (error) {
    this.reportGameError?.('Ошибка игрового цикла', error);
    this.scene.pause();
