@@ -938,6 +938,7 @@ class Desert extends Phaser.Scene{
     this.combatTarget=null;
     this.selectingAttack=false;
     this.selectingInteraction=false;
+    this.setMovementPath([],null,'manual-override');
     syncActionButtons();
     const target = this.objects
       .filter(o => o.active && o.gameObject?.active &&
@@ -947,14 +948,17 @@ class Desert extends Phaser.Scene{
     if (target) {
       context.hidden=true;
       if(target.category==='plant'||target.type==='plant'){
-        this.showResourceToast({Кактус:'Опасное растение'},false);
+        this.resourceToast.setText('Опасный кактус').setColor('#ed7770').setAlpha(1);
+        this.toastRemaining=1800;
         return;
       }
       const required = target.type==='boulder' ? equipment.pickaxe
         : target.type==='tree' ? equipment.axe
         : equipment.hands>=2;
       if(!required){
-        this.showResourceToast({},false);
+        const reason=target.type==='boulder'?'Нужна кирка':target.type==='tree'?'Нужен топор':'Нужны свободные руки';
+        this.resourceToast.setText(reason).setColor('#ed7770').setAlpha(1);
+        this.toastRemaining=1800;
         return;
       }
       beginGathering(target);
