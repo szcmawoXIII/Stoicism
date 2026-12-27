@@ -1542,7 +1542,6 @@ class Desert extends Phaser.Scene{
   }
 
   if (activeLabel) {
-    this.taskGraphics.clear();
     this.taskGraphicsActive = true;
     const barWidth = 42;
     const barHeight = 5;
@@ -1577,8 +1576,8 @@ class Desert extends Phaser.Scene{
       this.taskGraphicsCache = drawKey;
     }
 
+    if (this.taskLabel.text !== activeLabel) this.taskLabel.setText(activeLabel);
     this.taskLabel
-      .setText(activeLabel)
       .setPosition(barX + barWidth / 2, barY - 3)
       .setVisible(true);
 
