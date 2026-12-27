@@ -185,9 +185,9 @@ Deno.serve(async (req) => {
       const bandageKeys = ["torso","leftArm","rightArm","leftLeg","rightLeg"];
       const validBandages = bandages && bandageKeys.every(k => Array.isArray(bandages[k]) && bandages[k].length <= 20 && bandages[k].every(z => z && Number.isInteger(z.start) && Number.isInteger(z.end) && Number.isInteger(z.ticks) && Number.isInteger(z.maxTicks) && Number.isFinite(z.nextTickAt) && z.start >= 0 && z.end <= 100 && z.end > z.start && z.ticks >= 0 && z.maxTicks >= 1 && z.ticks <= z.maxTicks));
       if (!validInventory || !validEquipment || !validHealth || !validBandages) return json({ error: "Invalid character state" }, 400);
-      const { error } = await db.from("character_states").upsert({ telegram_id:telegramId, inventory, equipment, health, bandages, updated_at:new Date().toISOString() }, { onConflict:"telegram_id" });
+      const { data, error } = await db.from("character_states").upsert({ telegram_id:telegramId, inventory, equipment, health, bandages, updated_at:new Date().toISOString() }, { onConflict:"telegram_id" }).select("updated_at").single();
       if (error) throw error;
-      return json({ saved:true });
+      return json({ saved:true, updated_at:data.updated_at });
     }
     if (body.action === "inspect_player" || body.action === "inspect_health") {
       const username = String(body.username || "").trim();
@@ -264,8 +264,8 @@ Deno.serve(async (req) => {
     return json({ error: "Unknown action" }, 400);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Request failed";
-    const status = /session|signature|initData|Telegram user/i.test(message) ? 401 : 500;
+    const status = /session|signature|initData|Telegram user/i.test(message) ? 401 : /PLAYER_NOT_NEARBY|NO_BANDAGES|NO_INJURY|TRADE_ITEMS_UNAVAILABLE|TRADE_RECEIVER_INVENTORY_FULL|TRADE_EXPIRED/i.test(message) ? 400 : 500;
     if (status === 500) console.error("Stoicism API error:", message);
-    return json({ error: status === 401 ? "Telegram authorization failed. Reopen the game from Telegram." : "Server error" }, status);
+    return json({ error: status === 401 ? "Telegram authorization failed. Reopen the game from Telegram." : status === 400 ? "Игрок слишком далеко, нет бинтов или обмен уже недоступен." : "Server error" }, status);
   }
 });
