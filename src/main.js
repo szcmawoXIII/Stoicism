@@ -464,6 +464,23 @@ class Desert extends Phaser.Scene{
     lastProgressAt: this.movementWatch?.lastProgressAt || null,
     sampledAt: new Date().toISOString()
   });
+  // Независимый watchdog продолжает работать, даже если Phaser перестал вызывать update().
+  this.movementWatchdogTimer = window.setInterval(() => {
+    const watch = this.movementWatch;
+    const command = watch?.command;
+    if (!command || watch.reported || !this.hero?.active) return;
+    const now = performance.now();
+    const remaining = Math.hypot(command.target.x - this.hero.x, command.target.y - this.hero.y);
+    if (remaining < 45) { watch.command = null; return; }
+    if (this.path?.length > 0 && now - watch.lastProgressAt > 2800) {
+      watch.reported = true;
+      this.reportGameError?.('movement-stall-watchdog', new Error('Персонаж не меняет координаты при активном маршруте; watchdog вне игрового цикла'));
+    } else if (this.path?.length === 0 && now - command.issuedAt > 1100) {
+      watch.reported = true;
+      this.reportGameError?.('movement-stall-watchdog', new Error('Маршрут исчез до достижения выбранной точки; watchdog вне игрового цикла'));
+    }
+  }, 500);
+  this.events.once('shutdown', () => window.clearInterval(this.movementWatchdogTimer));
 
   // Состояние сбора и общая система длительных действий.
   this.collection = null;
