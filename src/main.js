@@ -1463,8 +1463,12 @@ class Desert extends Phaser.Scene{
     }
   }
 
-  this.taskHud.hidden = true;
-  this.taskCancelButton.hidden = true;
+  this.taskHud.hidden = !this.worldTask;
+  this.taskCancelButton.hidden = !this.worldTask;
+  if(this.worldTask){
+    this.taskHudLabel.textContent=this.worldTask.label;
+    this.taskHudFill.style.width=`${Math.round(activeProgress*100)}%`;
+  }
 
   if (activeLabel) {
     const barWidth = 42;
