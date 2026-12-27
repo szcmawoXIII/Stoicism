@@ -324,9 +324,10 @@ class Desert extends Phaser.Scene{
   window.StoicismCharacterSave = () => {
     const session = window.StoicismSession;
     const healthState = window.StoicismHealth?.getPersistedState?.();
-    if (!session?.api || !healthState) return;
+    if (!session?.api || !healthState || session.isApplyingRemoteCharacter) return;
     clearTimeout(this.characterSaveTimer);
     this.characterSaveTimer = setTimeout(() => {
+      this.characterSaveTimer = null;
       session.api('character_save', { ...inventory.serialize(), ...healthState })
         .then(result => { if (result.updated_at) session.characterUpdatedAt = result.updated_at; })
         .catch(error => console.warn('Не удалось сохранить персонажа:', error));
@@ -338,6 +339,7 @@ class Desert extends Phaser.Scene{
     const session=window.StoicismSession, healthState=window.StoicismHealth?.getPersistedState?.();
     if(!session?.api||!healthState)return;
     clearTimeout(this.characterSaveTimer);
+    this.characterSaveTimer = null;
     fetch(session.apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'character_save',session:session.session,...inventory.serialize(),...healthState}),keepalive:true})
       .catch(error=>console.warn('Не удалось сохранить персонажа при выходе:',error));
   };
@@ -675,7 +677,9 @@ class Desert extends Phaser.Scene{
         session.characterRefreshBusy=true;
         try{const latest=(await session.api('character_load')).character;
           if(latest?.updated_at && latest.updated_at!==session.characterUpdatedAt){
+            session.isApplyingRemoteCharacter=true;
             inventory.restore(latest);window.StoicismHealth?.loadPersistedState(latest);session.characterUpdatedAt=latest.updated_at;
+            session.isApplyingRemoteCharacter=false;
           }
         }finally{session.characterRefreshBusy=false;}
       }
