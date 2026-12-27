@@ -241,7 +241,7 @@ class Desert extends Phaser.Scene{
     if(r>density)continue;
 
     const typeRoll=(hash(x,y,41)%100);
-    let type=typeRoll<40?'rock':typeRoll<60?'plant':typeRoll<85?'bush':'tree';
+    let type=typeRoll<20?'rock':typeRoll<40?'plant':typeRoll<85?'bush':'tree';
     const name=pick(variants[type],hash(x,y,83));
     // Не размещаем объект, если хотя бы часть его основания попадает в воду.
     const footprint=type==='tree'?2:1;
@@ -378,7 +378,7 @@ class Desert extends Phaser.Scene{
         remote.targetY = player.y;
         remote.direction = player.direction || 'down';
         remote.segmentStarted = performance.now();
-        remote.segmentDuration = 850;
+        remote.segmentDuration = 1900;
         remote.lastUpdate = remote.segmentStarted;
       }
       for (const [name, remote] of this.remotePlayers) {
@@ -617,14 +617,6 @@ class Desert extends Phaser.Scene{
   document.getElementById('interaction-button')?.remove();
   document.getElementById('object-context')?.remove();
 
-  const interactionButton = document.createElement('button');
-  interactionButton.id = 'interaction-button';
-  interactionButton.type = 'button';
-  interactionButton.innerHTML = '<svg class="interaction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V5.5a1.8 1.8 0 0 1 3.6 0V11 4.5a1.8 1.8 0 0 1 3.6 0V11 6a1.8 1.8 0 0 1 3.6 0v7-3a1.8 1.8 0 0 1 3.6 0v4.5a7 7 0 0 1-7 7h-3.5a7 7 0 0 1-6.2-3.8L2.5 12a1.8 1.8 0 0 1 3.2-1.6L7 13"/></svg>';
-  interactionButton.setAttribute('aria-label', 'Взаимодействие');
-  interactionButton.setAttribute('aria-pressed', 'false');
-  document.body.append(interactionButton);
-
   const context = document.createElement('div');
   context.id = 'object-context';
   context.hidden = true;
@@ -637,16 +629,6 @@ class Desert extends Phaser.Scene{
     <div id="object-context-actions"></div>
   `;
   document.body.append(context);
-
-  this.interactionMode = false;
-
-  interactionButton.addEventListener('click', () => {
-    if (this.collection) return;
-    this.interactionMode = !this.interactionMode;
-    interactionButton.classList.toggle('active', this.interactionMode);
-    interactionButton.setAttribute('aria-pressed', String(this.interactionMode));
-    context.hidden = true;
-  });
 
   document.getElementById('object-context-close').addEventListener('click', () => {
     context.hidden = true;
@@ -811,108 +793,78 @@ class Desert extends Phaser.Scene{
 
   this.input.on('pointerdown', p => {
     const world = this.cameras.main.getWorldPoint(p.x, p.y);
-
     window.dispatchEvent(new Event('stoicism-map-click'));
-
     if (this.collection || this.worldTask) return;
 
-    if (this.interactionMode) {
-      const remoteTarget=[...(this.remotePlayers||new Map()).entries()].map(([username,remote])=>({username,remote})).filter(({remote})=>remote.sprite?.getBounds().contains(world.x,world.y)).sort((a,b)=>b.remote.sprite.depth-a.remote.sprite.depth)[0];
-      if(remoteTarget){
-        const distance=Math.hypot(remoteTarget.remote.x-this.hero.x,remoteTarget.remote.y-this.hero.y);
-        this.interactionMode=false;interactionButton.classList.remove('active');interactionButton.setAttribute('aria-pressed','false');
-        if(distance>180){document.getElementById('object-context-title').textContent=remoteTarget.username;document.getElementById('object-context-description').textContent='Подойди ближе, чтобы взаимодействовать.';actions.replaceChildren();positionContext(p.x,p.y);}
-        else showPlayerMenu(remoteTarget.username,p.x,p.y);
-        return;
-      }
-      const target = this.objects
-        .filter(o => o.active && o.gameObject?.active &&
-          o.gameObject.getBounds().contains(world.x, world.y))
-        .sort((a, b) => b.gameObject.depth - a.gameObject.depth)[0];
+    const sourceEvent = p.event;
+    const clickX = Number.isFinite(sourceEvent?.clientX)
+      ? sourceEvent.clientX
+      : (sourceEvent?.changedTouches?.[0]?.clientX ?? p.x);
+    const clickY = Number.isFinite(sourceEvent?.clientY)
+      ? sourceEvent.clientY
+      : (sourceEvent?.changedTouches?.[0]?.clientY ?? p.y);
 
-      if (target) {
-        this.interactionMode = false;
-        interactionButton.classList.remove('active');
-        interactionButton.setAttribute('aria-pressed', 'false');
+    // Игроки и объекты выбираются прямым нажатием, без отдельного режима.
+    const remoteTarget = [...(this.remotePlayers || new Map()).entries()]
+      .map(([username, remote]) => ({username, remote}))
+      .filter(({remote}) => remote.sprite?.getBounds().contains(world.x, world.y))
+      .sort((a, b) => b.remote.sprite.depth - a.remote.sprite.depth)[0];
 
-        document.getElementById('object-context-title').textContent =
-          `${objectNames[target.type] || 'Объект'} (${target.sprite})`;
-
-        document.getElementById('object-context-description').textContent = '';
+    if (remoteTarget) {
+      const distance = Math.hypot(
+        remoteTarget.remote.x - this.hero.x,
+        remoteTarget.remote.y - this.hero.y
+      );
+      if (distance > 180) {
+        document.getElementById('object-context-title').textContent = remoteTarget.username;
+        document.getElementById('object-context-description').textContent =
+          'Подойди ближе, чтобы взаимодействовать.';
         actions.replaceChildren();
-
-        if (target.type === 'small_rock') {
-          showAction(
-            'Собрать',
-            equipment.hands >= 2,
-            'нужны обе руки',
-            () => beginGathering(target)
-          );
-
-        } else if (target.type === 'bush') {
-          showAction(
-            'Собрать',
-            equipment.hands >= 2,
-            'нужны обе руки',
-            () => beginGathering(target)
-          );
-
-        } else if (target.type === 'boulder') {
-          showAction('Добыть', equipment.pickaxe, 'нужна кирка', () => beginGathering(target));
-
-        } else if (target.type === 'tree') {
-          showAction('Добыть', equipment.axe, 'нужен топор', () => beginGathering(target));
-
-        } else if (target.category === 'plant' || target.type === 'plant') {
-          document.getElementById('object-context-description').textContent =
-            'Я скучаю по тебе. Обними меня.';
-
-        } else {
-          const info = document.createElement('div');
-          info.className = 'resource-no-action';
-          info.textContent = 'Пока нельзя взаимодействовать с этим объектом.';
-          actions.append(info);
-        }
-
-        context.hidden = false;
-
-        // Меню располагается непосредственно на месте нажатия.
-        context.style.left = '0px';
-        context.style.top = '0px';
-        context.style.right = 'auto';
-        context.style.bottom = 'auto';
-
-        // Берём визуальные размеры с учётом CSS-масштабирования.
-        const menuBounds = context.getBoundingClientRect();
-
-        const sourceEvent = p.event;
-        const clickX = Number.isFinite(sourceEvent?.clientX)
-          ? sourceEvent.clientX
-          : (sourceEvent?.changedTouches?.[0]?.clientX ?? p.x);
-        const clickY = Number.isFinite(sourceEvent?.clientY)
-          ? sourceEvent.clientY
-          : (sourceEvent?.changedTouches?.[0]?.clientY ?? p.y);
-
-        let left = clickX - menuBounds.width / 2;
-        let top = clickY - menuBounds.height / 2;
-
-        left = Math.max(8, Math.min(left, window.innerWidth - menuBounds.width - 8));
-        top = Math.max(8, Math.min(top, window.innerHeight - menuBounds.height - 8));
-
-        context.style.left = `${left}px`;
-        context.style.top = `${top}px`;
-        return;
+        positionContext(clickX, clickY);
+      } else {
+        showPlayerMenu(remoteTarget.username, clickX, clickY);
       }
-
-      // Нажатие мимо объекта отменяет режим взаимодействия.
-      this.interactionMode = false;
-      interactionButton.classList.remove('active');
-      interactionButton.setAttribute('aria-pressed', 'false');
+      return;
     }
 
-    // Любое нажатие на землю закрывает контекстное меню.
-    context.hidden = true;
+    const target = this.objects
+      .filter(o => o.active && o.gameObject?.active &&
+        o.gameObject.getBounds().contains(world.x, world.y))
+      .sort((a, b) => b.gameObject.depth - a.gameObject.depth)[0];
 
+    if (target) {
+      document.getElementById('object-context-title').textContent =
+        `${objectNames[target.type] || 'Объект'} (${target.sprite})`;
+      document.getElementById('object-context-description').textContent = '';
+      actions.replaceChildren();
+
+      if (target.type === 'small_rock') {
+        showAction('Собрать', equipment.hands >= 2, 'нужны обе руки',
+          () => beginGathering(target));
+      } else if (target.type === 'bush') {
+        showAction('Собрать', equipment.hands >= 2, 'нужны обе руки',
+          () => beginGathering(target));
+      } else if (target.type === 'boulder') {
+        showAction('Добыть', equipment.pickaxe, 'нужна кирка',
+          () => beginGathering(target));
+      } else if (target.type === 'tree') {
+        showAction('Добыть', equipment.axe, 'нужен топор',
+          () => beginGathering(target));
+      } else if (target.category === 'plant' || target.type === 'plant') {
+        document.getElementById('object-context-description').textContent =
+          'Опасный кактус. Не приближайся вплотную.';
+      } else {
+        const info = document.createElement('div');
+        info.className = 'resource-no-action';
+        info.textContent = 'Пока нельзя взаимодействовать с этим объектом.';
+        actions.append(info);
+      }
+
+      positionContext(clickX, clickY);
+      return;
+    }
+
+    context.hidden = true;
     const cell = this.worldToCell(world.x, world.y);
     if (this.blocked(cell.x, cell.y)) {
       this.movementWatch.command = null;
@@ -1125,7 +1077,7 @@ class Desert extends Phaser.Scene{
   // Плавно подтягиваем удалённых персонажей к последним серверным координатам.
   for (const remote of this.remotePlayers?.values() || []) {
     const elapsed = performance.now() - (remote.segmentStarted || performance.now());
-    const t = Math.max(0, Math.min(1, elapsed / (remote.segmentDuration || 850)));
+    const t = Math.max(0, Math.min(1, elapsed / (remote.segmentDuration || 1900)));
     const eased = t * t * (3 - 2 * t);
     remote.x = (remote.fromX ?? remote.x) + (remote.targetX - (remote.fromX ?? remote.x)) * eased;
     remote.y = (remote.fromY ?? remote.y) + (remote.targetY - (remote.fromY ?? remote.y)) * eased;
@@ -1166,33 +1118,16 @@ class Desert extends Phaser.Scene{
   this.cactusDamageCooldown = Math.max(0, this.cactusDamageCooldown - delta);
 
   if (wasMoving && this.cactusDamageCooldown <= 0) {
-    const heroBounds = this.hero.getBounds();
-
-    const heroContactBounds = new Phaser.Geom.Rectangle(
-      heroBounds.left + heroBounds.width * 0.18,
-      heroBounds.top + heroBounds.height * 0.12,
-      heroBounds.width * 0.64,
-      heroBounds.height * 0.82
-    );
-
+    // Проверяем только физическую близость точек опоры: большие прозрачные
+    // поля спрайтов больше не вызывают урон на расстоянии.
     const touchingCactus = this.objects.some(obj => {
-      if (!obj.active || obj.category !== 'plant' || !obj.gameObject?.active) {
-        return false;
-      }
-
-      const bounds = obj.gameObject.getBounds();
-
-      const cactusBody = new Phaser.Geom.Rectangle(
-        bounds.left + bounds.width * 0.20,
-        bounds.top + bounds.height * 0.35,
-        bounds.width * 0.60,
-        bounds.height * 0.65
-      );
-
-      return Phaser.Geom.Intersects.RectangleToRectangle(
-        heroContactBounds,
-        cactusBody
-      );
+      if (!obj.active || obj.category !== 'plant' || !obj.gameObject?.active) return false;
+      const heroFootX = this.hero.x;
+      const heroFootY = this.hero.y - 2;
+      const cactusBaseX = obj.x;
+      const cactusBaseY = obj.y;
+      const contactRadius = 15 + Math.min(9, obj.gameObject.displayWidth * 0.10);
+      return Math.hypot(heroFootX - cactusBaseX, heroFootY - cactusBaseY) <= contactRadius;
     });
 
     if (touchingCactus) {
@@ -1205,6 +1140,9 @@ class Desert extends Phaser.Scene{
         window.StoicismHealth?.damagePart(part, damage);
       }
 
+      this.cameras.main.flash(190, 255, 24, 24);
+      this.hero.setTint(0xff7777);
+      this.time.delayedCall(190, () => { if (this.hero?.active) this.hero.clearTint(); });
       this.cactusDamageCooldown = 1000;
     }
   }
