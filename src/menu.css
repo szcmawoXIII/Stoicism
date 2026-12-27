@@ -731,14 +731,14 @@
 }
 
 
-/* HUD aligned with the hotbar */
+/* Health indicator leads the hotbar; vital meters span its full width. */
 #game-menu .health-summary{position:static;flex:0 0 42px;width:42px;height:42px;padding:3px;display:flex;align-items:center;justify-content:center;border:1px solid #75634e;border-radius:7px;background:linear-gradient(145deg,#352c22,#211c17);box-shadow:none;pointer-events:auto}
 #game-menu .health-summary .human{width:22px;height:34px}
 #game-menu .health-summary:active,#game-menu .health-summary.active{border-color:#d5b17b;background:#594632}
-#health-hud .vitals{top:auto;left:auto;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 51px);width:94px;height:34px;padding:3px 6px;flex-direction:row;align-items:center;justify-content:space-around;gap:9px;border:1px solid #75634e;border-radius:7px;background:rgba(20,18,16,.94)}
-#health-hud .vital{height:100%;flex-direction:row;align-items:center;gap:4px}
-#health-hud .vital-icon{height:auto;font-size:13px;line-height:1}
-#health-hud .vital-track{flex:1;width:auto;height:8px;min-width:22px;border-radius:4px}
+#health-hud .vitals{position:fixed;top:auto;left:50%;right:auto;transform:translateX(-50%);bottom:calc(max(8px,env(safe-area-inset-bottom)) + 64px);width:min(440px,calc(100vw - 12px));height:30px;box-sizing:border-box;padding:4px 9px;display:flex;flex-direction:row;align-items:center;gap:12px;border:1px solid #75634e;border-radius:7px;background:rgba(20,18,16,.96);pointer-events:none}
+#health-hud .vital{flex:1 1 0;min-width:0;width:auto;height:100%;display:flex;flex-direction:row;align-items:center;gap:6px}
+#health-hud .vital-icon{flex:0 0 15px;height:auto;font-size:13px;line-height:1;text-align:center}
+#health-hud .vital-track{flex:1;min-width:0;width:auto;height:8px;border-radius:4px}
 #health-hud .vital-fill{height:100%;width:100%;transition:width .2s ease}
 #health-hud .health-panel{left:auto;right:8px;top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 102px)}
-@media(max-width:380px){#game-menu{gap:2px;padding:3px}#game-menu .hotbar-button{width:clamp(30px,8.8vw,36px);height:39px;font-size:17px}#game-menu .health-summary{flex-basis:36px;width:36px;height:39px}#health-hud .vitals{right:5px;width:88px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 47px)}#health-hud .health-panel{right:5px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 94px)}}
+@media(max-width:380px){#game-menu{gap:2px;padding:3px}#game-menu .hotbar-button{width:clamp(30px,8.8vw,36px);height:39px;font-size:17px}#game-menu .health-summary{flex-basis:36px;width:36px;height:39px}#health-hud .vitals{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 62px);width:calc(100vw - 12px);gap:8px;padding:4px 7px}#health-hud .health-panel{right:5px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 94px)}}
