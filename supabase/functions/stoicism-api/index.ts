@@ -195,6 +195,7 @@ Deno.serve(async (req) => {
       const { data: target, error: targetError } = await db.from("profiles").select("telegram_id,username").ilike("username",username).maybeSingle();
       if (targetError) throw targetError;
       if (!target || target.telegram_id === telegramId) return json({error:"Игрок не найден."},404);
+      await assertNearby(target.telegram_id);
       const { data: online, error: onlineError } = await db.from("online_players").select("map_id,last_seen").eq("telegram_id",target.telegram_id).gt("last_seen",new Date(Date.now()-20_000).toISOString()).maybeSingle();
       if (onlineError) throw onlineError;
       if (!online || online.map_id !== "desert") return json({error:"Игрок сейчас недоступен."},404);
