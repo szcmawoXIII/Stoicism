@@ -147,6 +147,13 @@ export const inventory = {
     return true;
   },
 
+  discard(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.slots.length || !this.slots[index]) return false;
+    this.slots[index] = null;
+    changed();
+    return true;
+  },
+
   removeMany(items) {
     const copy = this.slots.map(slot => slot ? {...slot} : null);
 
