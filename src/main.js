@@ -695,6 +695,7 @@ class Desert extends Phaser.Scene{
       tradeInbox.hidden=tradeInbox.childElementCount===0;
     }catch(e){console.warn('Не удалось обновить обмены',e);}finally{tradePollBusy=false;}
   };
+  this.refreshTrades = refreshTrades;
   refreshTrades();this.tradePollElapsed=0;
 
   this.input.on('pointerdown', p => {
@@ -997,7 +998,7 @@ class Desert extends Phaser.Scene{
 
   this.presenceElapsed = (this.presenceElapsed || 0) + delta;
   this.tradePollElapsed = (this.tradePollElapsed || 0) + delta;
-  if(this.tradePollElapsed>=10000){this.tradePollElapsed=0;refreshTrades?.();}
+  if(this.tradePollElapsed>=10000){this.tradePollElapsed=0;this.refreshTrades?.();}
   if (this.presenceElapsed >= 2000) {
     this.presenceElapsed = 0;
     this.syncPresence?.();
