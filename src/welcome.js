@@ -34,7 +34,7 @@ async function startGame(profile, save) {
   telegram?.ready();
   telegram?.expand();
   const characterResult = await api('character_load');
-  window.StoicismSession = { apiUrl: API_URL, session: authSession, profile, save, character: characterResult.character, api };
+  window.StoicismSession = { apiUrl: API_URL, session: authSession, profile, save, character: characterResult.character, characterUpdatedAt: characterResult.character?.updated_at || null, api };
   enterButton.disabled = true;
   nicknameSubmit.disabled = true;
   screen.hidden = true;
