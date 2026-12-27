@@ -464,7 +464,7 @@ class Desert extends Phaser.Scene{
     candidates.sort((a, b) =>
       a.routeLength - b.routeLength || a.sideDistance - b.sideDistance
     );
-    return candidates[0]?.path || [];
+    return candidates.length ? candidates[0].path : null;
   };
 
   const beginGathering = target => {
@@ -472,7 +472,7 @@ class Desert extends Phaser.Scene{
 
     const path = findApproachPath(target);
 
-    if (!path.length) {
+    if (path === null) {
       this.showResourceToast({}, false);
       return;
     }
