@@ -184,7 +184,9 @@ Deno.serve(async (req) => {
         [null,"satchel"].includes(equipment.back ?? null) &&
         ((equipment.rightHand === "lehas_staff") === (equipment.leftHand === "lehas_staff")) &&
         ((equipment.rightHand === "pickaxe") === (equipment.leftHand === "pickaxe"));
-      const expectedSlots = equipment?.back === "satchel" ? 15 : 10;
+      const ownsPersonalStaff = (Array.isArray(inventory) && inventory.some((slot:any)=>slot?.item==="lehas_staff")) ||
+        equipment?.rightHand === "lehas_staff";
+      const expectedSlots = 10 + (ownsPersonalStaff ? 1 : 0) + (equipment?.back === "satchel" ? 5 : 0);
       const validInventory = Array.isArray(inventory) && inventory.length === expectedSlots &&
         inventory.every(slot => slot === null || (slot && typeof slot.item === "string" &&
           /^[a-z_]{2,32}$/.test(slot.item) && Number.isInteger(slot.amount) && slot.amount >= 1 && slot.amount <= 10));
@@ -230,7 +232,8 @@ Deno.serve(async (req) => {
       const allowed=new Set(["stone","branch","straw","rope","wood","bandage","axe","pickaxe","satchel"]);
       if(!allowed.has(item)||!Number.isInteger(amount)||amount<1||amount>50) return json({error:"Недопустимый предмет или количество."},400);
       const slots=[...(state?.inventory||Array(10).fill(null))];
-      const capacity=state?.equipment?.back==="satchel"?15:10;
+      const ownsStaff=(slots||[]).some((slot:any)=>slot?.item==="lehas_staff")||state?.equipment?.rightHand==="lehas_staff";
+      const capacity=10+(ownsStaff?1:0)+(state?.equipment?.back==="satchel"?5:0);
       while(slots.length<capacity) slots.push(null);
       let left=amount;
       for(const slot of slots){if(slot?.item===item&&slot.amount<10){const n=Math.min(left,10-slot.amount);slot.amount+=n;left-=n;if(!left)break;}}
