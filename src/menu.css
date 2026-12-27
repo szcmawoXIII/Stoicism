@@ -802,3 +802,11 @@
 .menu-panel {
   transform:translate(-50%,-20%);
 }
+
+
+/* Prevent the temporary pre-hotbar health layout from flashing during startup. */
+body.ui-booting #health-hud > #health-open,
+body.ui-booting #health-hud > #vitals,
+body.ui-booting #game-menu {
+  visibility:hidden !important;
+}

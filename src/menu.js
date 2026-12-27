@@ -449,3 +449,6 @@ window.StoicismMenuUI = {
     toggle.setAttribute('aria-expanded', 'false');
   }
 };
+
+// Reveal the final hotbar only after health controls have been moved into it.
+document.body.classList.remove('ui-booting');
