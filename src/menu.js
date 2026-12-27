@@ -369,9 +369,6 @@ document.getElementById('hotbar-attack').addEventListener('click',()=>{
 document.getElementById('hotbar-interact').addEventListener('click',()=>{
   window.dispatchEvent(new Event('stoicism-toggle-interaction'));
 });
-document.getElementById('hotbar-health').addEventListener('click',()=>{
-  document.getElementById('health-open')?.click();
-});
 
 menu.querySelectorAll('[data-section]').forEach(button => {
   button.addEventListener('click', () => openSection(button.dataset.section));
