@@ -885,6 +885,8 @@ class Desert extends Phaser.Scene{
     if (!gathering.target.active || !gathering.target.gameObject?.active) {
       gathering.target.gathering = false;
       this.collection = null;
+      const idleKey = `hero_${this.heroDirection}_0`;
+      if (this.textures.exists(idleKey)) this.hero.setTexture(idleKey);
     } else {
       if (gathering.stage === 'walking' && this.path.length === 0) {
         const faceX = gathering.target.x - this.hero.x;
@@ -1065,6 +1067,8 @@ class Desert extends Phaser.Scene{
 
   if (!inventory.addMany(rewards)) {
     target.gathering = false;
+    const idleKey = `hero_${this.heroDirection}_0`;
+    if (this.textures.exists(idleKey)) this.hero.setTexture(idleKey);
     this.showResourceToast({}, false);
     this.collection = null;
     return;
@@ -1076,6 +1080,8 @@ class Desert extends Phaser.Scene{
   target.gameObject = null;
   target.respawnTimer = 30000;
 
+  const idleKey = `hero_${this.heroDirection}_0`;
+  if (this.textures.exists(idleKey)) this.hero.setTexture(idleKey);
   this.showResourceToast(rewards, true);
   this.collection = null;
  }
