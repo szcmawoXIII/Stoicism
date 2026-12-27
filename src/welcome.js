@@ -39,6 +39,7 @@ async function startGame(profile, save) {
     telegram?.expand();
     const characterResult = await api('character_load');
     window.StoicismSession = { apiUrl: API_URL, session: authSession, profile, save, character: characterResult.character, characterUpdatedAt: characterResult.character?.updated_at || null, api };
+    document.body.classList.add('ui-booting');
     screen.hidden = true;
     document.body.classList.add('game-active');
     startupPhase = 'загрузка игрового движка';
@@ -52,7 +53,7 @@ async function startGame(profile, save) {
     await import('./menu.js');
   } catch (error) {
     console.error('Не удалось запустить Stoicism:', error);
-    document.body.classList.remove('game-active');
+    document.body.classList.remove('game-active', 'ui-booting');
     screen.hidden = false;
     const reason = String(error?.message || error || 'неизвестная ошибка').slice(0, 240);
     window.StoicismLastStartupError = { phase: startupPhase, message: reason, at: new Date().toISOString() };
