@@ -136,6 +136,31 @@ Deno.serve(async (req) => {
       return json({ save: data ?? null });
     }
 
+    if (body.action === "sync") {
+      const { x, y, map_id = "desert", direction = "down" } = body;
+      if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 100_000 || Math.abs(y) > 100_000 ||
+          map_id !== "desert" || !directions.has(direction)) {
+        return json({ error: "Invalid presence data" }, 400);
+      }
+      const { data: profile, error: profileError } = await db.from("profiles")
+        .select("username").eq("telegram_id", telegramId).single();
+      if (profileError) throw profileError;
+      const { error: presenceError } = await db.from("online_players").upsert({
+        telegram_id: telegramId, username: profile.username, map_id, x, y, direction,
+        last_seen: new Date().toISOString()
+      }, { onConflict: "telegram_id" });
+      if (presenceError) throw presenceError;
+      const cutoff = new Date(Date.now() - 20_000).toISOString();
+      const { data: players, error: playersError } = await db.from("online_players")
+        .select("username,x,y,direction,last_seen")
+        .eq("map_id", map_id).neq("telegram_id", telegramId).gt("last_seen", cutoff);
+      if (playersError) throw playersError;
+      // Удаляем давно забытые записи, чтобы таблица не разрасталась.
+      await db.from("online_players").delete()
+        .lt("last_seen", new Date(Date.now() - 86_400_000).toISOString());
+      return json({ players: players ?? [] });
+    }
+
     if (body.action === "save") {
       const { x, y, map_id = "desert", direction = "down" } = body;
       if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 100_000 || Math.abs(y) > 100_000 ||
