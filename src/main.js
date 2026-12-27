@@ -795,7 +795,7 @@ class Desert extends Phaser.Scene{
       };await refresh();
     });
     playerButton('Обмен',async()=>{
-      const slots=inventory.slots.map((s,index)=>s?{...s,index}:null).filter(Boolean);
+      const slots=inventory.slots.map((s,index)=>s?{...s,index}:null).filter(s=>s&&s.item!=='lehas_staff');
       const desc=document.getElementById('object-context-description');desc.replaceChildren();
       const heading=document.createElement('b');heading.textContent='Что передать';desc.append(heading);
       actions.replaceChildren();const inputs=[];
