@@ -261,3 +261,17 @@
 .remote-info-row,.remote-health-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #514538}
 .trade-item-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
 .trade-item-row input{width:62px;min-width:62px;padding:6px;border:1px solid #80694d;border-radius:4px;background:#211d19;color:#fff}
+
+
+/* Уничтожение предметов в инвентаре */
+.inventory-destroy-button {
+  margin-left: 6px;
+  padding: 6px 9px;
+  border: 1px solid #8a5148;
+  border-radius: 5px;
+  background: #382321;
+  color: #e4b0a8;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.inventory-destroy-button:active { background: #5a302b; }
