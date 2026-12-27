@@ -136,8 +136,8 @@ body.game-active #game {
 }
 .welcome-content > * { pointer-events:auto; }
 #welcome-enter {
-  transform:translateY(20vh);
+  transform:translateY(30vh);
 }
 #welcome-enter:active {
-  transform:translateY(calc(20vh + 1px)) scale(.985);
+  transform:translateY(calc(30vh + 1px)) scale(.985);
 }
