@@ -315,6 +315,7 @@ window.StoicismHealth = {
     state.torso = playerCondition.body;
 
     render();
+    notifyCharacterChanged();
   },
 
   damagePart(key, amount) {
