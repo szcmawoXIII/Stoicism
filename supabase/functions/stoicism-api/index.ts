@@ -331,7 +331,7 @@ Deno.serve(async (req) => {
     return json({ error: "Unknown action" }, 400);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Request failed";
-    const status = /session|signature|initData|Telegram user/i.test(message) ? 401 : /PLAYER_NOT_NEARBY|NO_BANDAGES|NO_INJURY|TRADE_ITEMS_UNAVAILABLE|TRADE_RECEIVER_INVENTORY_FULL|TRADE_EXPIRED/i.test(message) ? 400 : 500;
+    const status = /session|signature|initData|Telegram user/i.test(message) ? 401 : /PLAYER_NOT_NEARBY|NO_BANDAGES|NO_INJURY|TRADE_ITEMS_UNAVAILABLE|TRADE_RECEIVER_INVENTORY_FULL|TRADE_EXPIRED|ATTACK_COOLDOWN|INVALID_ATTACK/i.test(message) ? 400 : 500;
     if (status === 500) console.error("Stoicism API error:", message);
     return json({ error: status === 401 ? "Telegram authorization failed. Reopen the game from Telegram." : status === 400 ? "Игрок слишком далеко, нет бинтов или обмен уже недоступен." : "Server error" }, status);
   }
