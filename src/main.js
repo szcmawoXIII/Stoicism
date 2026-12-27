@@ -997,8 +997,8 @@ class Desert extends Phaser.Scene{
 
   this.presenceElapsed = (this.presenceElapsed || 0) + delta;
   this.tradePollElapsed = (this.tradePollElapsed || 0) + delta;
-  if(this.tradePollElapsed>=2500){this.tradePollElapsed=0;refreshTrades?.();}
-  if (this.presenceElapsed >= 700) {
+  if(this.tradePollElapsed>=10000){this.tradePollElapsed=0;refreshTrades?.();}
+  if (this.presenceElapsed >= 2000) {
     this.presenceElapsed = 0;
     this.syncPresence?.();
   }
