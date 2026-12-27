@@ -861,7 +861,8 @@ class Desert extends Phaser.Scene{
         this.combatTarget=remoteTarget.username;
         this.combatRepathElapsed=1000;this.combatAttackElapsed=0;
         this.selectingAttack=false;attackButton.classList.remove('active');
-        this.showResourceToast({['Цель: '+remoteTarget.username]:0},true);
+        this.resourceToast.setText('Цель: '+remoteTarget.username).setColor('#f0c27b').setAlpha(1);
+        this.toastRemaining=1500;
         context.hidden=true;
       }else if(this.selectingInteraction){
         this.selectingInteraction=false;interactButton.classList.remove('active');
@@ -1155,7 +1156,8 @@ class Desert extends Phaser.Scene{
   // Преследование выбранного игрока и серверная атака с кулдауном.
   if(this.combatTarget){
     const target=this.remotePlayers?.get(this.combatTarget);
-    if(!target){this.combatTarget=null;return;}
+    if(!target){this.combatTarget=null;}
+    else {
     this.combatRepathElapsed=(this.combatRepathElapsed||0)+delta;
     this.combatAttackElapsed=(this.combatAttackElapsed||0)+delta;
     const distance=Math.hypot(target.x-this.hero.x,target.y-this.hero.y);
@@ -1181,6 +1183,7 @@ class Desert extends Phaser.Scene{
       window.StoicismSession.api('attack_player',{username:this.combatTarget,part})
         .then(result=>{this.showResourceToast({['Удар: '+({torso:'тело',leftArm:'левая рука',rightArm:'правая рука',leftLeg:'левая нога',rightLeg:'правая нога'}[result.part])]:result.damage},true);})
         .catch(error=>{if(/PLAYER_NOT_NEARBY/.test(error.message||''))console.warn('Цель атаки вне досягаемости');});
+    }
     }
   }
 
