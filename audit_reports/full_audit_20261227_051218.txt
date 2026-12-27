@@ -1,0 +1,1720 @@
+========== ПОЛНЫЙ АУДИТ STOICISM ==========
+Дата: Sun Dec 27 05:12:18 MSK 2026
+
+========== 1. РЕЗЕРВНЫЙ АРХИВ ==========
+Архив создан.
+15578616ac5563ff81f6c94625e7ff95f453b600aed6b596f50847cd38dc879f  /data/data/com.termux/files/home/stoicism-backups/full_audit_20261227_051218/stoicism_full.tar.gz
+-rw-------. 1 u0_a297 u0_a297 422M Dec 27 05:12 /data/data/com.termux/files/home/stoicism-backups/full_audit_20261227_051218/stoicism_full.tar.gz
+
+========== 2. GIT ==========
+ M index.html
+ M public/assets/tiles/desert_ground.png
+ M src/health-hud.css
+ M src/health-hud.js
+ M src/main.js
+ M src/style.css
+?? .character_unpack/
+?? .water_pack_tmp/
+?? 0
+?? audit_reports/
+?? backup_before_bandages_20261226_123011/
+?? backup_before_bandages_20261226_123112/
+?? backup_before_fixes_20261226_132155/
+?? public/assets/desert_pack/desert_water_surfaces/
+?? public/assets/player/animated/
+?? public/assets/player/base_character/
+?? public/assets/tiles/desert_ground.png.bak_20261226_151038
+?? public/assets/tiles/desert_ground.png.bak_20261226_151826
+?? public/assets/tiles/desert_ground.png.bak_20261226_151903
+?? public/assets/tiles/desert_ground.png.bak_20261226_155809
+?? public/assets/tiles/desert_ground.png.bak_sand_bars_20261226_153328
+?? public/assets/tiles/desert_ground.png.bak_texture_20261226_160212
+?? public/assets/tiles/desert_ground_sand_v2.png
+?? public/assets/tiles/desert_ground_sand_v3.png
+?? public/assets/tiles/desert_ground_sand_v4.png
+?? public/assets/tiles/desert_ground_sand_v5.png
+?? public/assets/tiles/desert_ground_sand_v5.png.bak_20261226_163113
+?? public/assets/tiles/desert_world_blended.png
+?? src/health-hud.js.bak
+?? src/health-hud.js.bak_20261226_130909
+?? src/health-hud.js.bak_20261226_132907
+?? src/health-hud.js.bak_20261226_140209
+?? src/health-hud.js.bak_20261226_141208
+?? src/health-hud.js.bak_visual_20261226_145949
+?? src/inventory.js
+?? src/inventory.js.bak
+?? src/main.js.bak
+?? src/main.js.bak3
+?? src/main.js.bak_20261226_130909
+?? src/main.js.bak_20261226_132907
+?? src/main.js.bak_20261226_133013
+?? src/main.js.bak_20261226_133122
+?? src/main.js.bak_20261226_133518
+?? src/main.js.bak_20261226_135112
+?? src/main.js.bak_20261226_140209
+?? src/main.js.bak_20261226_141208
+?? src/main.js.bak_20261226_141306
+?? src/main.js.bak_20261226_141847
+?? src/main.js.bak_20261226_142117
+?? src/main.js.bak_20261226_143323
+?? src/main.js.bak_20261226_155809
+?? src/main.js.bak_20261226_171250
+?? src/main.js.bak_20261226_184456
+?? src/main.js.bak_animated_hero_20261227_024514
+?? src/main.js.bak_cachefix_20261226_160719
+?? src/main.js.bak_debug_20261226_145024
+?? src/main.js.bak_diamond_texture_20261226_152201
+?? src/main.js.bak_fix_right_texture_20261226_163809
+?? src/main.js.bak_ground_anchor_20261227_033647
+?? src/main.js.bak_ground_anchor_fix_20261227_033749
+?? src/main.js.bak_remove_debug_20261226_150538
+?? src/main.js.bak_sand_bars_20261226_153328
+?? src/main.js.bak_sand_v3_20261226_161730
+?? src/main.js.bak_sand_v4_20261226_161930
+?? src/main.js.bak_sand_v5_20261226_162842
+?? src/main.js.bak_shore_character_20261227_025102
+?? src/main.js.bak_shore_scale_20261227_030130
+?? src/main.js.bak_visual_20261226_145949
+?? src/main.js.bak_visual_v2_20261227_032444
+?? src/main.js.bak_water_character_20261227_023437
+?? src/main.js.bak_water_surfaces_20261227_022355
+?? src/main.js.before-gathering
+?? src/main.js.before-interaction-button
+?? src/main.js.before-resource-types
+?? src/menu.css
+?? src/menu.css.bak
+?? src/menu.css.before-header-fix
+?? src/menu.css.before-inventory
+?? src/menu.css.before-inventory-2
+?? src/menu.css.before-layer-fix
+?? src/menu.js
+?? src/menu.js.bak
+?? src/menu.js.bak2
+?? src/menu.js.bak3
+?? src/menu.js.bak_20261226_130909
+?? src/menu.js.bak_20261226_140209
+?? src/menu.js.before-header-fix
+?? src/menu.js.before-inventory
+?? src/menu.js.before-inventory-2
+?? src/menu.js.before-toggle-fix
+?? src/style.css.bak
+?? src/style.css.bak3
+?? src/style.css.bak_20261226_135112
+?? src/style.css.bak_20261226_184456
+?? src/style.css.bak_20261226_184553
+?? src/style.css.before-interaction-button
+* main                af4a294 [origin/main] Add project context for ChatGPT
+  remotes/origin/main af4a294 Add project context for ChatGPT
+af4a294 (HEAD -> main, origin/main) Add project context for ChatGPT
+8f5e754 Restore original desert ground texture
+71ac837 Fix desert ground and task progress bars
+d6eacfd Align desert ground texture with island diamond
+d3b227b Include game textures in production build
+
+========== 3. СТРУКТУРА ==========
+src/health-hud.css
+src/health-hud.css.before_bandage_logic_20261226_123801
+src/health-hud.css.before_compact_health
+src/health-hud.css.before_layout_fix
+src/health-hud.css.before_redesign
+src/health-hud.css.before_vitals
+src/health-hud.js
+src/health-hud.js.bak
+src/health-hud.js.bak_20261226_130909
+src/health-hud.js.bak_20261226_132907
+src/health-hud.js.bak_20261226_140209
+src/health-hud.js.bak_20261226_141208
+src/health-hud.js.bak_visual_20261226_145949
+src/health-hud.js.before_bandage_logic_20261226_123801
+src/health-hud.js.before_redesign
+src/health-hud.js.before_vitals
+src/inventory.js
+src/inventory.js.backup-1798272686
+src/inventory.js.backup-gather-1798271933
+src/inventory.js.bak
+src/inventory.js.before_bandages_20261226_123648
+src/main.js
+src/main.js.backup
+src/main.js.backup-1798271400
+src/main.js.backup-1798272686
+src/main.js.backup-gather-1798271933
+src/main.js.backup_before_bridge_fix
+src/main.js.backup_continuous
+src/main.js.backup_desert_scene_20261226_030152
+src/main.js.backup_desert_scene_v2_20261226_030405
+src/main.js.backup_desert_scene_v2_20261226_030441
+src/main.js.backup_desert_scene_v2_20261226_030553
+src/main.js.backup_river_objects
+src/main.js.backup_river_v3
+src/main.js.backup_terrain
+src/main.js.backup_terrain_v2
+src/main.js.bak
+src/main.js.bak3
+src/main.js.bak_20261226_130909
+src/main.js.bak_20261226_132907
+src/main.js.bak_20261226_133013
+src/main.js.bak_20261226_133122
+src/main.js.bak_20261226_133518
+src/main.js.bak_20261226_135112
+src/main.js.bak_20261226_140209
+src/main.js.bak_20261226_141208
+src/main.js.bak_20261226_141306
+src/main.js.bak_20261226_141847
+src/main.js.bak_20261226_142117
+src/main.js.bak_20261226_143323
+src/main.js.bak_20261226_155809
+src/main.js.bak_20261226_171250
+src/main.js.bak_20261226_184456
+src/main.js.bak_animated_hero_20261227_024514
+src/main.js.bak_cachefix_20261226_160719
+src/main.js.bak_debug_20261226_145024
+src/main.js.bak_diamond_texture_20261226_152201
+src/main.js.bak_fix_right_texture_20261226_163809
+src/main.js.bak_ground_anchor_20261227_033647
+src/main.js.bak_ground_anchor_fix_20261227_033749
+src/main.js.bak_remove_debug_20261226_150538
+src/main.js.bak_sand_bars_20261226_153328
+src/main.js.bak_sand_v3_20261226_161730
+src/main.js.bak_sand_v4_20261226_161930
+src/main.js.bak_sand_v5_20261226_162842
+src/main.js.bak_shore_character_20261227_025102
+src/main.js.bak_shore_scale_20261227_030130
+src/main.js.bak_visual_20261226_145949
+src/main.js.bak_visual_v2_20261227_032444
+src/main.js.bak_water_character_20261227_023437
+src/main.js.bak_water_surfaces_20261227_022355
+src/main.js.before-gathering
+src/main.js.before-interaction-button
+src/main.js.before-resource-types
+src/main.js.before_desert_25d_pack
+src/main.js.before_desert_25d_pack_20261226_015032
+src/main.js.before_desert_water_depth_20261226_021110
+src/main.js.before_new_textures_20261226_034821
+src/main.js.before_object_resize
+src/main.js.before_pages_20261226_084842
+src/main.js.before_remove_title
+src/main.js.before_respawn_20261226_123423
+src/main.js.before_smooth_path
+src/main.js.before_water_bush_finish_20261226_035409
+src/main.js.before_water_depth_20261226_015800
+src/main.js.before_water_flip
+src/main.js.before_water_objects_fix_20261226_020239
+src/main.js.before_water_rotation
+src/main.js.before_wilderness
+src/main.js.broken_20261226_033831
+src/main.js.v2-backup
+src/main.js.v3-backup
+src/menu.css
+src/menu.css.backup
+src/menu.css.backup-1798272686
+src/menu.css.bak
+src/menu.css.before-header-fix
+src/menu.css.before-inventory
+src/menu.css.before-inventory-2
+src/menu.css.before-layer-fix
+src/menu.css.before_bandages_20261226_123648
+src/menu.css.before_character
+src/menu.css.before_equipment_grid
+src/menu.css.before_layout_fix
+src/menu.js
+src/menu.js.backup
+src/menu.js.backup-1798271400
+src/menu.js.backup-1798272686
+src/menu.js.backup-gather-1798271933
+src/menu.js.bak
+src/menu.js.bak2
+src/menu.js.bak3
+src/menu.js.bak_20261226_130909
+src/menu.js.bak_20261226_140209
+src/menu.js.before-header-fix
+src/menu.js.before-inventory
+src/menu.js.before-inventory-2
+src/menu.js.before-toggle-fix
+src/menu.js.before_bandages_20261226_123648
+src/menu.js.before_character
+src/menu.js.before_effects
+src/menu.js.before_equipment_grid
+src/style.css
+src/style.css.backup-1798271400
+src/style.css.backup-1798272686
+src/style.css.backup-gather-1798271933
+src/style.css.bak
+src/style.css.bak3
+src/style.css.bak_20261226_135112
+src/style.css.bak_20261226_184456
+src/style.css.bak_20261226_184553
+src/style.css.before-interaction-button
+src/style.css.before_health_hud
+public/assets/desert_pack/desert_bushes/README.txt
+public/assets/desert_pack/desert_bushes/bush_01.png
+public/assets/desert_pack/desert_bushes/bush_02.png
+public/assets/desert_pack/desert_bushes/bush_03.png
+public/assets/desert_pack/desert_bushes/bush_04.png
+public/assets/desert_pack/desert_bushes/bush_05.png
+public/assets/desert_pack/desert_bushes/bush_06.png
+public/assets/desert_pack/desert_bushes/bush_07.png
+public/assets/desert_pack/desert_bushes/bush_08.png
+public/assets/desert_pack/desert_bushes/bush_09.png
+public/assets/desert_pack/desert_bushes/bush_10.png
+public/assets/desert_pack/desert_bushes/bush_11.png
+public/assets/desert_pack/desert_bushes/manifest.json
+public/assets/desert_pack/desert_cacti/README.txt
+public/assets/desert_pack/desert_cacti/cactus_01.png
+public/assets/desert_pack/desert_cacti/cactus_02.png
+public/assets/desert_pack/desert_cacti/cactus_03.png
+public/assets/desert_pack/desert_cacti/cactus_04.png
+public/assets/desert_pack/desert_cacti/cactus_05.png
+public/assets/desert_pack/desert_cacti/cactus_06.png
+public/assets/desert_pack/desert_cacti/cactus_07.png
+public/assets/desert_pack/desert_cacti/cactus_08.png
+public/assets/desert_pack/desert_cacti/cactus_09.png
+public/assets/desert_pack/desert_cacti/cactus_10.png
+public/assets/desert_pack/desert_cacti/cactus_11.png
+public/assets/desert_pack/desert_cacti/manifest.json
+public/assets/desert_pack/desert_rocks/README.txt
+public/assets/desert_pack/desert_rocks/manifest.json
+public/assets/desert_pack/desert_rocks/rock_01.png
+public/assets/desert_pack/desert_rocks/rock_02.png
+public/assets/desert_pack/desert_rocks/rock_03.png
+public/assets/desert_pack/desert_rocks/rock_04.png
+public/assets/desert_pack/desert_rocks/rock_05.png
+public/assets/desert_pack/desert_rocks/rock_06.png
+public/assets/desert_pack/desert_rocks/rock_07.png
+public/assets/desert_pack/desert_rocks/rock_08.png
+public/assets/desert_pack/desert_rocks/rock_09.png
+public/assets/desert_pack/desert_rocks/rock_10.png
+public/assets/desert_pack/desert_rocks/rock_11.png
+public/assets/desert_pack/desert_rocks/rock_12.png
+public/assets/desert_pack/desert_rocks/rock_13.png
+public/assets/desert_pack/desert_rocks/rock_14.png
+public/assets/desert_pack/desert_rocks/rock_15.png
+public/assets/desert_pack/desert_trees/README.txt
+public/assets/desert_pack/desert_trees/manifest.json
+public/assets/desert_pack/desert_trees/tree_01.png
+public/assets/desert_pack/desert_trees/tree_02.png
+public/assets/desert_pack/desert_trees/tree_03.png
+public/assets/desert_pack/desert_trees/tree_04.png
+public/assets/desert_pack/desert_trees/tree_05.png
+public/assets/desert_pack/desert_trees/tree_06.png
+public/assets/desert_pack/desert_trees/tree_07.png
+public/assets/desert_pack/desert_water_rivers/README.txt
+public/assets/desert_pack/desert_water_rivers/manifest.json
+public/assets/desert_pack/desert_water_rivers/water_01.png
+public/assets/desert_pack/desert_water_rivers/water_02.png
+public/assets/desert_pack/desert_water_rivers/water_03.png
+public/assets/desert_pack/desert_water_rivers/water_04.png
+public/assets/desert_pack/desert_water_rivers/water_05.png
+public/assets/desert_pack/desert_water_rivers/water_06.png
+public/assets/desert_pack/desert_water_surfaces/coast.png
+public/assets/desert_pack/desert_water_surfaces/lake.png
+public/assets/desert_pack/desert_water_surfaces/oasis.png
+public/assets/desert_pack/desert_water_surfaces/ocean.png
+public/assets/desert_pack/desert_water_surfaces/river.png
+public/assets/desert_pack/desert_water_surfaces/shallows.png
+public/assets/desert_sand_textures/dry_cracked_01.png
+public/assets/desert_sand_textures/rocky_dry_01.png
+public/assets/desert_sand_textures/sand_gravel_01.png
+public/assets/desert_sand_textures/sand_ripple_02.png
+public/assets/desert_sand_textures/sand_sparse_01.png
+public/assets/desert_sand_textures/sand_stony_01.png
+public/assets/desert_sand_textures/sand_wind_01.png
+public/assets/desert_sand_textures/sand_wind_02.png
+public/assets/desert_terrain_seamless/01_base_sand_ripple_soft.png
+public/assets/desert_terrain_seamless/02_base_sand_ripple_waves.png
+public/assets/desert_terrain_seamless/03_base_sand_wind_swept.png
+public/assets/desert_terrain_seamless/04_transition_sand_sparse_stones.png
+public/assets/desert_terrain_seamless/05_transition_sand_wind_grain.png
+public/assets/desert_terrain_seamless/06_rare_dry_cracked_ground.png
+public/assets/desert_terrain_seamless/07_rare_rocky_dry_ground.png
+public/assets/desert_terrain_seamless/08_rare_gravel_ground.png
+public/assets/desert_wilderness/bridge/bridge_diagonal.png
+public/assets/desert_wilderness/objects/agave.png
+public/assets/desert_wilderness/objects/cactus_barrel_flowering.png
+public/assets/desert_wilderness/objects/cactus_flowering.png
+public/assets/desert_wilderness/objects/cactus_prickly_pear.png
+public/assets/desert_wilderness/objects/cactus_round.png
+public/assets/desert_wilderness/objects/cactus_saguaro.png
+public/assets/desert_wilderness/objects/cactus_saguaro_flowering.png
+public/assets/desert_wilderness/objects/cactus_slim.png
+public/assets/desert_wilderness/objects/cactus_tall.png
+public/assets/desert_wilderness/objects/dead_stump.png
+public/assets/desert_wilderness/objects/dead_tree_bent.png
+public/assets/desert_wilderness/objects/dead_tree_tall.png
+public/assets/desert_wilderness/objects/dead_tree_twisted.png
+public/assets/desert_wilderness/objects/dead_tree_wide.png
+public/assets/desert_wilderness/objects/desert_agave.png
+public/assets/desert_wilderness/objects/dry_bush.png
+public/assets/desert_wilderness/objects/dry_grass.png
+public/assets/desert_wilderness/objects/dry_grass_tuft.png
+public/assets/desert_wilderness/objects/dry_thorn_bush.png
+public/assets/desert_wilderness/objects/flowering_bush.png
+public/assets/desert_wilderness/objects/green_bush.png
+public/assets/desert_wilderness/objects/rock_boulder.png
+public/assets/desert_wilderness/objects/rock_boulder_large.png
+public/assets/desert_wilderness/objects/rock_boulder_round.png
+public/assets/desert_wilderness/objects/rock_cluster.png
+public/assets/desert_wilderness/objects/rock_cluster_small.png
+public/assets/desert_wilderness/objects/rock_flat.png
+public/assets/desert_wilderness/objects/rock_slab.png
+public/assets/desert_wilderness/objects/rock_spire.png
+public/assets/desert_wilderness/objects/rock_spire_cluster.png
+public/assets/desert_wilderness/objects/rock_tall.png
+public/assets/desert_wilderness/objects/thorn_bush.png
+public/assets/desert_wilderness/objects/yellow_flower.png
+public/assets/desert_wilderness/objects/yellow_flowering_bush.png
+public/assets/desert_wilderness/objects_backup/agave.png
+public/assets/desert_wilderness/objects_backup/cactus_flowering.png
+public/assets/desert_wilderness/objects_backup/cactus_round.png
+public/assets/desert_wilderness/objects_backup/cactus_slim.png
+public/assets/desert_wilderness/objects_backup/cactus_tall.png
+public/assets/desert_wilderness/objects_backup/dead_stump.png
+public/assets/desert_wilderness/objects_backup/dead_tree_bent.png
+public/assets/desert_wilderness/objects_backup/dead_tree_tall.png
+public/assets/desert_wilderness/objects_backup/dead_tree_wide.png
+public/assets/desert_wilderness/objects_backup/desert_agave.png
+public/assets/desert_wilderness/objects_backup/dry_bush.png
+public/assets/desert_wilderness/objects_backup/dry_grass.png
+public/assets/desert_wilderness/objects_backup/flowering_bush.png
+public/assets/desert_wilderness/objects_backup/green_bush.png
+public/assets/desert_wilderness/objects_backup/rock_boulder_large.png
+public/assets/desert_wilderness/objects_backup/rock_boulder_round.png
+public/assets/desert_wilderness/objects_backup/rock_cluster.png
+public/assets/desert_wilderness/objects_backup/rock_cluster_small.png
+public/assets/desert_wilderness/objects_backup/rock_flat.png
+public/assets/desert_wilderness/objects_backup/rock_slab.png
+public/assets/desert_wilderness/objects_backup/rock_spire.png
+public/assets/desert_wilderness/objects_backup/rock_tall.png
+public/assets/desert_wilderness/objects_backup/thorn_bush.png
+public/assets/desert_wilderness/objects_backup/yellow_flower.png
+public/assets/desert_wilderness/objects_before_halo_fix/agave.png
+public/assets/desert_wilderness/objects_before_halo_fix/cactus_flowering.png
+public/assets/desert_wilderness/objects_before_halo_fix/cactus_round.png
+public/assets/desert_wilderness/objects_before_halo_fix/cactus_slim.png
+public/assets/desert_wilderness/objects_before_halo_fix/cactus_tall.png
+public/assets/desert_wilderness/objects_before_halo_fix/dead_stump.png
+public/assets/desert_wilderness/objects_before_halo_fix/dead_tree_bent.png
+public/assets/desert_wilderness/objects_before_halo_fix/dead_tree_tall.png
+public/assets/desert_wilderness/objects_before_halo_fix/dead_tree_wide.png
+public/assets/desert_wilderness/objects_before_halo_fix/desert_agave.png
+public/assets/desert_wilderness/objects_before_halo_fix/dry_bush.png
+public/assets/desert_wilderness/objects_before_halo_fix/dry_grass.png
+public/assets/desert_wilderness/objects_before_halo_fix/flowering_bush.png
+public/assets/desert_wilderness/objects_before_halo_fix/green_bush.png
+public/assets/desert_wilderness/objects_before_halo_fix/rock_boulder_large.png
+public/assets/desert_wilderness/objects_before_halo_fix/rock_boulder_round.png
+public/assets/desert_wilderness/objects_before_halo_fix/rock_cluster.png
+public/assets/desert_wilderness/objects_before_halo_fix/rock_cluster_small.png
+public/assets/desert_wilderness/objects_before_halo_fix/rock_flat.png
+public/assets/desert_wilderness/objects_before_halo_fix/rock_slab.png
+public/assets/desert_wilderness/objects_before_halo_fix/rock_spire.png
+public/assets/desert_wilderness/objects_before_halo_fix/rock_tall.png
+public/assets/desert_wilderness/objects_before_halo_fix/thorn_bush.png
+public/assets/desert_wilderness/objects_before_halo_fix/yellow_flower.png
+public/assets/desert_wilderness/water/rocky_sand_bank.png
+public/assets/desert_wilderness/water/water_pool.png
+public/assets/desert_wilderness/water/water_shore_cove.png
+public/assets/player/animated/hero_down_0.png
+public/assets/player/animated/hero_down_1.png
+public/assets/player/animated/hero_down_2.png
+public/assets/player/animated/hero_down_3.png
+public/assets/player/animated/hero_down_4.png
+public/assets/player/animated/hero_left_0.png
+public/assets/player/animated/hero_left_1.png
+public/assets/player/animated/hero_left_2.png
+public/assets/player/animated/hero_left_3.png
+public/assets/player/animated/hero_left_4.png
+public/assets/player/animated/hero_right_0.png
+public/assets/player/animated/hero_right_1.png
+public/assets/player/animated/hero_right_2.png
+public/assets/player/animated/hero_right_3.png
+public/assets/player/animated/hero_right_4.png
+public/assets/player/animated/hero_up_0.png
+public/assets/player/animated/hero_up_1.png
+public/assets/player/animated/hero_up_2.png
+public/assets/player/animated/hero_up_3.png
+public/assets/player/animated/hero_up_4.png
+public/assets/player/base_character/hero_down.png
+public/assets/player/base_character/hero_down_game.png
+public/assets/player/base_character/hero_left.png
+public/assets/player/base_character/hero_left_game.png
+public/assets/player/base_character/hero_right.png
+public/assets/player/base_character/hero_right_game.png
+public/assets/player/base_character/hero_up.png
+public/assets/player/base_character/hero_up_game.png
+public/assets/player/down.png
+public/assets/player/left.png
+public/assets/player/right.png
+public/assets/player/up.png
+public/assets/tiles/desert_ground.png
+public/assets/tiles/desert_ground.png.bak_20261226_151038
+public/assets/tiles/desert_ground.png.bak_20261226_151826
+public/assets/tiles/desert_ground.png.bak_20261226_151903
+public/assets/tiles/desert_ground.png.bak_20261226_155809
+public/assets/tiles/desert_ground.png.bak_sand_bars_20261226_153328
+public/assets/tiles/desert_ground.png.bak_texture_20261226_160212
+public/assets/tiles/desert_ground_sand_v2.png
+public/assets/tiles/desert_ground_sand_v3.png
+public/assets/tiles/desert_ground_sand_v4.png
+public/assets/tiles/desert_ground_sand_v5.png
+public/assets/tiles/desert_ground_sand_v5.png.bak_20261226_163113
+public/assets/tiles/desert_ground_water.png
+public/assets/tiles/desert_world_blended.png
+
+========== 4. ЗАВИСИМОСТИ ==========
+{
+  "name": "stoicism",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "deploy": "npm run build && gh-pages -d dist"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0",
+    "vite": "^6.0.0"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0",
+    "localtunnel": "^2.0.2"
+  }
+}
+stoicism@0.1.0 /data/data/com.termux/files/home/projects/stoicism
+├── gh-pages@6.3.0
+├── localtunnel@2.0.2
+├── phaser@3.90.0
+└── vite@6.4.6
+
+
+========== 5. ИМПОРТЫ ==========
+src/main.js:1:import Phaser from 'phaser';
+src/main.js:2:import './style.css';
+src/main.js:3:import {inventory, equipment, playerCondition} from './inventory.js';
+src/health-hud.js:1:import { inventory, playerCondition } from './inventory.js';
+src/menu.js:1:import {inventory, itemNames, itemIcons, equipment} from './inventory.js';
+
+========== 6. ЗАГРУЗКА РЕСУРСОВ ==========
+src/main.js:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js:13:  this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
+src/main.js:14:  this.load.image('ocean_surface','assets/desert_pack/desert_water_surfaces/ocean.png');
+src/main.js:15:  this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
+src/main.js:16:  this.load.image('coast_surface','assets/desert_pack/desert_water_surfaces/coast.png');
+src/main.js:17:  this.load.image('shallows_surface','assets/desert_pack/desert_water_surfaces/shallows.png');
+src/main.js:18:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js:22:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js:32:    this.load.image(`hero_${d}_${i}`,`assets/player/animated/hero_${d}_${i}.png`);
+src/main.js:54:  this.add.image(0,0,'desert_world_blended')
+src/main.js:64:  this.add.image(468,118,'desert_ground')
+src/main.js:77:  this.add.tileSprite(1560,742,6000,4000,'ocean_surface')
+src/main.js:91:  this.add.tileSprite(1560,742,6000,4000,'shallows_surface')
+src/main.js:96:  this.add.tileSprite(1560,742,6000,4000,'river_surface')
+src/main.js:102:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js:187:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js:225:  this.hero=this.add.image(start.x,start.y,'hero_down_0')
+src/main.js:837:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.backup:12:    this.load.image('bridge_whole', '/assets/tiles/bridge_whole.png');
+src/main.js.backup:20:        this.load.image(id, `/assets/desert_pack/${folder}/${id}.png`);
+src/main.js.backup:24:      this.load.image(`hero_${d}`, `/assets/player/${d}.png`);
+src/main.js.backup:190:    this.bridge = this.add.image(p.x, p.y, 'bridge_whole')
+src/main.js.backup:271:        const obj = this.add.image(p.x, p.y + 4, key)
+src/main.js.backup:312:    this.hero = this.add.image(
+src/main.js.v2-backup:5: preload(){ for(const n of ['sand0','sand1','sand2','sand3','gravel0','gravel1','gravel2','gravel3','rocky0','rocky1','rocky2','rocky3','cracked0','cracked1','dry0','dry1','rock0','water0','bridge','rock','cactus','dead_tree','campfire']) this.load.image(n,`/assets/tiles/${n}.png`); for(const d of ['down','up','left','right'])this.load.image('hero_'+d,`/assets/player/${d}.png`); }
+src/main.js.v2-backup:15:    const p=this.iso(x,y); const tile=this.add.image(p.x,p.y,t).setOrigin(.5,.5).setDisplaySize(TW,TH).setDepth(y*10+x*.01);
+src/main.js.v2-backup:19:  for(let x=riverX(10)-1;x<=riverX(10)+1;x++){const p=this.iso(x,10);this.add.image(p.x,p.y-3,'bridge').setDisplaySize(TW,TH).setDepth(1000+x);}
+src/main.js.v2-backup:21:  for(let i=0;i<65;i++){let x=Phaser.Math.Between(1,W-2),y=Phaser.Math.Between(1,H-2);if(Math.abs(x-riverX(y))<2)continue;let n=Phaser.Utils.Array.GetRandom(['rock','rock','cactus','dead_tree']);let p=this.iso(x,y);this.add.image(p.x,p.y-11,n).setDepth(y*10+5).setScale(n==='dead_tree'?1.05:.9);}
+src/main.js.v2-backup:22:  let start=this.iso(5,10);this.hero=this.add.image(start.x,start.y-15,'hero_down').setDepth(10000);this.hero.setScale(1.05);this.target=null;this.speed=152;
+src/main.js.v3-backup:5: preload(){ for(const n of ['sand0','sand1','sand2','sand3','gravel0','gravel1','gravel2','gravel3','rocky0','rocky1','rocky2','rocky3','cracked0','cracked1','dry0','dry1','rock0','water0','bridge','rock','cactus','dead_tree','campfire']) this.load.image(n,`/assets/tiles/${n}.png`); for(const d of ['down','up','left','right'])this.load.image('hero_'+d,`/assets/player/${d}.png`); }
+src/main.js.v3-backup:18:    this.add.image(p.x,p.y,t).setOrigin(.5,.5).setDisplaySize(TW+1,TH+1).setDepth(y*100+x*.01);
+src/main.js.v3-backup:21:  for(let x=riverX(bridgeY)-1;x<=riverX(bridgeY)+1;x++){const p=this.iso(x,bridgeY);this.add.image(p.x,p.y-2,'bridge').setDisplaySize(TW+1,TH+1).setDepth(bridgeY*100+500+x);}
+src/main.js.v3-backup:22:  for(let i=0;i<150;i++){let x=Phaser.Math.Between(1,W-2),y=Phaser.Math.Between(1,H-2);if(Math.abs(x-riverX(y))<2)continue;let n=Phaser.Utils.Array.GetRandom(['rock','rock','cactus','dead_tree']);let p=this.iso(x,y);this.add.image(p.x,p.y-9,n).setDepth(y*100+50).setScale(n==='dead_tree'?.9:.78);}
+src/main.js.v3-backup:23:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=144.4;
+src/main.js.before_smooth_path:5: preload(){ for(const n of ['sand0','sand1','sand2','sand3','gravel0','gravel1','gravel2','gravel3','rocky0','rocky1','rocky2','rocky3','cracked0','cracked1','dry0','dry1','rock0','water0','bridge','rock','cactus','dead_tree','campfire']) this.load.image(n,`/assets/tiles/${n}.png`); for(const d of ['down','up','left','right'])this.load.image('hero_'+d,`/assets/player/${d}.png`); }
+src/main.js.before_smooth_path:18:    this.add.image(p.x,p.y,t).setOrigin(.5,.5).setDisplaySize(TW+1,TH+1).setDepth(y*100+x*.01);
+src/main.js.before_smooth_path:21:  for(let x=riverX(bridgeY)-1;x<=riverX(bridgeY)+1;x++){const p=this.iso(x,bridgeY);this.add.image(p.x,p.y-2,'bridge').setDisplaySize(TW+1,TH+1).setDepth(bridgeY*100+500+x);}
+src/main.js.before_smooth_path:22:  for(let i=0;i<150;i++){let x=Phaser.Math.Between(1,W-2),y=Phaser.Math.Between(1,H-2);if(Math.abs(x-riverX(y))<2)continue;let n=Phaser.Utils.Array.GetRandom(['rock','rock','cactus','dead_tree']);let p=this.iso(x,y);this.add.image(p.x,p.y-9,n).setDepth(y*100+50).setScale(n==='dead_tree'?.9:.78);}
+src/main.js.before_smooth_path:23:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_wilderness:5: preload(){ for(const n of ['sand0','sand1','sand2','sand3','gravel0','gravel1','gravel2','gravel3','rocky0','rocky1','rocky2','rocky3','cracked0','cracked1','dry0','dry1','rock0','water0','bridge','rock','cactus','dead_tree','campfire']) this.load.image(n,`/assets/tiles/${n}.png`); for(const d of ['down','up','left','right'])this.load.image('hero_'+d,`/assets/player/${d}.png`); }
+src/main.js.before_wilderness:18:    this.add.image(p.x,p.y,t).setOrigin(.5,.5).setDisplaySize(TW+1,TH+1).setDepth(y*100+x*.01);
+src/main.js.before_wilderness:21:  for(let x=riverX(bridgeY)-1;x<=riverX(bridgeY)+1;x++){const p=this.iso(x,bridgeY);this.add.image(p.x,p.y-2,'bridge').setDisplaySize(TW+1,TH+1).setDepth(bridgeY*100+500+x);}
+src/main.js.before_wilderness:22:  for(let i=0;i<150;i++){let x=Phaser.Math.Between(1,W-2),y=Phaser.Math.Between(1,H-2);if(Math.abs(x-riverX(y))<2)continue;let n=Phaser.Utils.Array.GetRandom(['rock','rock','cactus','dead_tree']);let p=this.iso(x,y);this.add.image(p.x,p.y-9,n).setDepth(y*100+50).setScale(n==='dead_tree'?.9:.78);}
+src/main.js.before_wilderness:23:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_object_resize:7:   this.load.image(n,`/assets/tiles/${n}.png`);
+src/main.js.before_object_resize:9:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.before_object_resize:11:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_object_resize:25:    this.add.image(p.x,p.y,t).setOrigin(.5,.5).setDisplaySize(TW+1,TH+1).setDepth(y*100+x*.01);
+src/main.js.before_object_resize:28:  for(let x=riverX(bridgeY)-1;x<=riverX(bridgeY)+1;x++){const p=this.iso(x,bridgeY);this.add.image(p.x,p.y-2,'bridge').setDisplaySize(TW+1,TH+1).setDepth(bridgeY*100+500+x);}
+src/main.js.before_object_resize:84:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.before_object_resize:93:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup_terrain:7:   this.load.image(n,`/assets/tiles/${n}.png`);
+src/main.js.backup_terrain:9:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.backup_terrain:11:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.backup_terrain:25:    this.add.image(p.x,p.y,t).setOrigin(.5,.5).setDisplaySize(TW+1,TH+1).setDepth(y*100+x*.01);
+src/main.js.backup_terrain:28:  for(let x=riverX(bridgeY)-1;x<=riverX(bridgeY)+1;x++){const p=this.iso(x,bridgeY);this.add.image(p.x,p.y-2,'bridge').setDisplaySize(TW+1,TH+1).setDepth(bridgeY*100+500+x);}
+src/main.js.backup_terrain:84:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.backup_terrain:93:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup_terrain_v2:7:   this.load.image(n,`/assets/tiles/${n}.png`);
+src/main.js.backup_terrain_v2:9:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.backup_terrain_v2:11:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.backup_terrain_v2:25:    this.add.image(p.x,p.y,t).setOrigin(.5,.5).setDisplaySize(TW+1,TH+1).setDepth(y*100+x*.01);
+src/main.js.backup_terrain_v2:28:  for(let x=riverX(bridgeY)-1;x<=riverX(bridgeY)+1;x++){const p=this.iso(x,bridgeY);this.add.image(p.x,p.y-2,'bridge').setDisplaySize(TW+1,TH+1).setDepth(bridgeY*100+500+x);}
+src/main.js.backup_terrain_v2:84:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.backup_terrain_v2:93:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup_continuous:7:   this.load.image(n,`/assets/tiles/${n}.png`);
+src/main.js.backup_continuous:8:  for(let i=0;i<48;i++)this.load.image('terrain_sand_'+String(i).padStart(2,'0'),`/assets/tiles/terrain_sand_${String(i).padStart(2,'0')}.png`);
+src/main.js.backup_continuous:12:    this.load.image(n,`/assets/tiles/${n}.png`);
+src/main.js.backup_continuous:16:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.backup_continuous:18:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.backup_continuous:87:    this.add.image(p.x,p.y,t)
+src/main.js.backup_continuous:94:  for(let x=riverX(bridgeY)-1;x<=riverX(bridgeY)+1;x++){const p=this.iso(x,bridgeY);this.add.image(p.x,p.y-2,'bridge').setDisplaySize(TW+1,TH+1).setDepth(bridgeY*100+500+x);}
+src/main.js.backup_continuous:150:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.backup_continuous:159:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup_river_objects:7:   this.load.image(n,`/assets/tiles/${n}.png`);
+src/main.js.backup_river_objects:8:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.backup_river_objects:10:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.backup_river_objects:12:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.backup_river_objects:28:  this.add.image(312,27,'desert_ground')
+src/main.js.backup_river_objects:33:  for(let x=riverX(bridgeY)-1;x<=riverX(bridgeY)+1;x++){const p=this.iso(x,bridgeY);this.add.image(p.x,p.y-2,'bridge').setDisplaySize(TW+1,TH+1).setDepth(bridgeY*100+500+x);}
+src/main.js.backup_river_objects:89:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.backup_river_objects:98:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup_river_v3:7:   this.load.image(n,`/assets/tiles/${n}.png`);
+src/main.js.backup_river_v3:8:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.backup_river_v3:10:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.backup_river_v3:12:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.backup_river_v3:28:  this.add.image(312,27,'desert_ground')
+src/main.js.backup_river_v3:36:   this.add.image(p.x,p.y-2,'bridge')
+src/main.js.backup_river_v3:101:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.backup_river_v3:110:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup_before_bridge_fix:7:   this.load.image(n,`/assets/tiles/${n}.png`);
+src/main.js.backup_before_bridge_fix:8:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.backup_before_bridge_fix:10:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.backup_before_bridge_fix:12:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.backup_before_bridge_fix:28:  this.add.image(312,27,'desert_ground')
+src/main.js.backup_before_bridge_fix:36:   this.add.image(p.x,p.y-2,'bridge')
+src/main.js.backup_before_bridge_fix:101:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.backup_before_bridge_fix:110:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_desert_25d_pack:7:   this.load.image(n,`/assets/tiles/${n}.png`);
+src/main.js.before_desert_25d_pack:8:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_desert_25d_pack:9:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_desert_25d_pack:11:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.before_desert_25d_pack:13:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_desert_25d_pack:29:  this.add.image(312,27,'desert_ground')
+src/main.js.before_desert_25d_pack:36:  this.add.image(bridgePos.x,bridgePos.y,'bridge_whole')
+src/main.js.before_desert_25d_pack:101:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.before_desert_25d_pack:110:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_desert_25d_pack_20261226_015032:7:   this.load.image(n,`/assets/tiles/${n}.png`);
+src/main.js.before_desert_25d_pack_20261226_015032:8:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_desert_25d_pack_20261226_015032:9:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_desert_25d_pack_20261226_015032:11:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.before_desert_25d_pack_20261226_015032:13:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_desert_25d_pack_20261226_015032:29:  this.add.image(312,27,'desert_ground')
+src/main.js.before_desert_25d_pack_20261226_015032:36:  this.add.image(bridgePos.x,bridgePos.y,'bridge_whole')
+src/main.js.before_desert_25d_pack_20261226_015032:101:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.before_desert_25d_pack_20261226_015032:110:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_water_depth_20261226_015800:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before_water_depth_20261226_015800:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.before_water_depth_20261226_015800:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before_water_depth_20261226_015800:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before_water_depth_20261226_015800:10:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_water_depth_20261226_015800:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_water_depth_20261226_015800:13:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.before_water_depth_20261226_015800:15:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_water_depth_20261226_015800:31:  this.add.image(312,27,'desert_ground')
+src/main.js.before_water_depth_20261226_015800:38:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before_water_depth_20261226_015800:105:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.before_water_depth_20261226_015800:114:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth(10000);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_water_objects_fix_20261226_020239:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before_water_objects_fix_20261226_020239:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.before_water_objects_fix_20261226_020239:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before_water_objects_fix_20261226_020239:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before_water_objects_fix_20261226_020239:10:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_water_objects_fix_20261226_020239:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_water_objects_fix_20261226_020239:13:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.before_water_objects_fix_20261226_020239:15:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_water_objects_fix_20261226_020239:32:  this.add.image(312,27,'desert_ground')
+src/main.js.before_water_objects_fix_20261226_020239:39:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before_water_objects_fix_20261226_020239:109:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.before_water_objects_fix_20261226_020239:118:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_desert_water_depth_20261226_021110:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before_desert_water_depth_20261226_021110:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.before_desert_water_depth_20261226_021110:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before_desert_water_depth_20261226_021110:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before_desert_water_depth_20261226_021110:10:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_desert_water_depth_20261226_021110:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_desert_water_depth_20261226_021110:13:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.before_desert_water_depth_20261226_021110:15:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_desert_water_depth_20261226_021110:32:  this.add.image(312,27,'desert_ground')
+src/main.js.before_desert_water_depth_20261226_021110:39:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before_desert_water_depth_20261226_021110:122:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.before_desert_water_depth_20261226_021110:131:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup_desert_scene_20261226_030152:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.backup_desert_scene_20261226_030152:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.backup_desert_scene_20261226_030152:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.backup_desert_scene_20261226_030152:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.backup_desert_scene_20261226_030152:10:  this.load.image('desert_ground','/assets/tiles/desert_ground_water.png');
+src/main.js.backup_desert_scene_20261226_030152:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.backup_desert_scene_20261226_030152:13:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.backup_desert_scene_20261226_030152:15:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.backup_desert_scene_20261226_030152:34:  this.add.image(312,27,'desert_ground')
+src/main.js.backup_desert_scene_20261226_030152:41:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.backup_desert_scene_20261226_030152:124:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.backup_desert_scene_20261226_030152:133:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup_desert_scene_v2_20261226_030405:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.backup_desert_scene_v2_20261226_030405:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.backup_desert_scene_v2_20261226_030405:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.backup_desert_scene_v2_20261226_030405:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.backup_desert_scene_v2_20261226_030405:10:  this.load.image('desert_ground','/assets/tiles/desert_ground_water.png');
+src/main.js.backup_desert_scene_v2_20261226_030405:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.backup_desert_scene_v2_20261226_030405:13:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.backup_desert_scene_v2_20261226_030405:15:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.backup_desert_scene_v2_20261226_030405:34:  this.add.image(312,27,'desert_ground')
+src/main.js.backup_desert_scene_v2_20261226_030405:41:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.backup_desert_scene_v2_20261226_030405:124:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.backup_desert_scene_v2_20261226_030405:133:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup_desert_scene_v2_20261226_030441:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.backup_desert_scene_v2_20261226_030441:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.backup_desert_scene_v2_20261226_030441:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.backup_desert_scene_v2_20261226_030441:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.backup_desert_scene_v2_20261226_030441:10:  this.load.image('desert_ground','/assets/tiles/desert_ground_water.png');
+src/main.js.backup_desert_scene_v2_20261226_030441:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.backup_desert_scene_v2_20261226_030441:13:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.backup_desert_scene_v2_20261226_030441:15:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.backup_desert_scene_v2_20261226_030441:34:  this.add.image(312,27,'desert_ground')
+src/main.js.backup_desert_scene_v2_20261226_030441:41:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.backup_desert_scene_v2_20261226_030441:124:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.backup_desert_scene_v2_20261226_030441:133:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup_desert_scene_v2_20261226_030553:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.backup_desert_scene_v2_20261226_030553:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.backup_desert_scene_v2_20261226_030553:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.backup_desert_scene_v2_20261226_030553:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.backup_desert_scene_v2_20261226_030553:10:  this.load.image('desert_ground','/assets/tiles/desert_ground_water.png');
+src/main.js.backup_desert_scene_v2_20261226_030553:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.backup_desert_scene_v2_20261226_030553:13:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.backup_desert_scene_v2_20261226_030553:15:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.backup_desert_scene_v2_20261226_030553:34:  this.add.image(312,27,'desert_ground')
+src/main.js.backup_desert_scene_v2_20261226_030553:41:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.backup_desert_scene_v2_20261226_030553:124:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.backup_desert_scene_v2_20261226_030553:133:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.broken_20261226_033831:12:    this.load.image('bridge_whole', '/assets/tiles/bridge_whole.png');
+src/main.js.broken_20261226_033831:20:        this.load.image(id, `/assets/desert_pack/${folder}/${id}.png`);
+src/main.js.broken_20261226_033831:24:      this.load.image(`hero_${d}`, `/assets/player/${d}.png`);
+src/main.js.broken_20261226_033831:190:    this.bridge = this.add.image(p.x, p.y, 'bridge_whole')
+src/main.js.broken_20261226_033831:271:        const obj = this.add.image(p.x, p.y + 4, key)
+src/main.js.broken_20261226_033831:312:    this.hero = this.add.image(
+src/main.js.before_new_textures_20261226_034821:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before_new_textures_20261226_034821:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.before_new_textures_20261226_034821:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before_new_textures_20261226_034821:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before_new_textures_20261226_034821:10:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_new_textures_20261226_034821:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_new_textures_20261226_034821:13:   this.load.image('wild_'+n,`/assets/desert_wilderness/objects/${n}.png`);
+src/main.js.before_new_textures_20261226_034821:15:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_new_textures_20261226_034821:32:  this.add.image(312,27,'desert_ground')
+src/main.js.before_new_textures_20261226_034821:39:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before_new_textures_20261226_034821:122:    const obj=this.add.image(p.x,p.y+5,'wild_'+name)
+src/main.js.before_new_textures_20261226_034821:131:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_water_bush_finish_20261226_035409:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before_water_bush_finish_20261226_035409:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.before_water_bush_finish_20261226_035409:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before_water_bush_finish_20261226_035409:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before_water_bush_finish_20261226_035409:10:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_water_bush_finish_20261226_035409:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_water_bush_finish_20261226_035409:15:    this.load.image(prefix+'_'+id,`/assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.before_water_bush_finish_20261226_035409:24:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_water_bush_finish_20261226_035409:41:  this.add.image(312,27,'desert_ground')
+src/main.js.before_water_bush_finish_20261226_035409:48:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before_water_bush_finish_20261226_035409:131:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.before_water_bush_finish_20261226_035409:140:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_water_rotation:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before_water_rotation:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.before_water_rotation:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before_water_rotation:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before_water_rotation:10:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_water_rotation:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_water_rotation:15:    this.load.image(prefix+'_'+id,`/assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.before_water_rotation:24:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_water_rotation:41:  this.add.image(312,27,'desert_ground')
+src/main.js.before_water_rotation:49:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.before_water_rotation:59:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before_water_rotation:142:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.before_water_rotation:151:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_water_flip:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before_water_flip:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.before_water_flip:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before_water_flip:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before_water_flip:10:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_water_flip:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_water_flip:15:    this.load.image(prefix+'_'+id,`/assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.before_water_flip:24:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_water_flip:41:  this.add.image(312,27,'desert_ground')
+src/main.js.before_water_flip:49:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.before_water_flip:59:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before_water_flip:142:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.before_water_flip:151:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_remove_title:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before_remove_title:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.before_remove_title:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before_remove_title:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before_remove_title:10:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_remove_title:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_remove_title:15:    this.load.image(prefix+'_'+id,`/assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.before_remove_title:24:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_remove_title:41:  this.add.image(312,27,'desert_ground')
+src/main.js.before_remove_title:49:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.before_remove_title:60:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before_remove_title:143:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.before_remove_title:152:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_pages_20261226_084842:6:  this.load.image('bridge','/assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before_pages_20261226_084842:7:  this.load.image('water_pool','/assets/desert_wilderness/water/water_pool.png');
+src/main.js.before_pages_20261226_084842:8:  this.load.image('water_shore_cove','/assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before_pages_20261226_084842:9:  this.load.image('rocky_sand_bank','/assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before_pages_20261226_084842:10:  this.load.image('desert_ground','/assets/tiles/desert_ground.png');
+src/main.js.before_pages_20261226_084842:11:  this.load.image('bridge_whole','/assets/tiles/bridge_whole.png');
+src/main.js.before_pages_20261226_084842:15:    this.load.image(prefix+'_'+id,`/assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.before_pages_20261226_084842:24:   this.load.image('hero_'+d,`/assets/player/${d}.png`);
+src/main.js.before_pages_20261226_084842:41:  this.add.image(312,27,'desert_ground')
+src/main.js.before_pages_20261226_084842:49:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.before_pages_20261226_084842:60:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before_pages_20261226_084842:143:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.before_pages_20261226_084842:152:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before-gathering:6:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.before-gathering:7:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before-gathering:8:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.before-gathering:9:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before-gathering:10:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before-gathering:11:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.before-gathering:12:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.before-gathering:16:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.before-gathering:25:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.before-gathering:42:  this.add.image(312,27,'desert_ground')
+src/main.js.before-gathering:50:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.before-gathering:61:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before-gathering:144:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.before-gathering:153:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before-resource-types:6:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.before-resource-types:7:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before-resource-types:8:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.before-resource-types:9:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before-resource-types:10:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before-resource-types:11:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.before-resource-types:12:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.before-resource-types:16:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.before-resource-types:25:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.before-resource-types:42:  this.add.image(312,27,'desert_ground')
+src/main.js.before-resource-types:50:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.before-resource-types:61:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before-resource-types:144:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.before-resource-types:167:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before-interaction-button:6:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.before-interaction-button:7:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before-interaction-button:8:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.before-interaction-button:9:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before-interaction-button:10:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before-interaction-button:11:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.before-interaction-button:12:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.before-interaction-button:16:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.before-interaction-button:25:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.before-interaction-button:42:  this.add.image(312,27,'desert_ground')
+src/main.js.before-interaction-button:50:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.before-interaction-button:61:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before-interaction-button:144:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.before-interaction-button:174:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup-1798271400:6:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.backup-1798271400:7:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.backup-1798271400:8:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.backup-1798271400:9:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.backup-1798271400:10:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.backup-1798271400:11:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.backup-1798271400:12:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.backup-1798271400:16:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.backup-1798271400:25:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.backup-1798271400:42:  this.add.image(312,27,'desert_ground')
+src/main.js.backup-1798271400:50:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.backup-1798271400:61:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.backup-1798271400:144:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.backup-1798271400:174:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup-gather-1798271933:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.backup-gather-1798271933:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.backup-gather-1798271933:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.backup-gather-1798271933:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.backup-gather-1798271933:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.backup-gather-1798271933:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.backup-gather-1798271933:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.backup-gather-1798271933:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.backup-gather-1798271933:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.backup-gather-1798271933:43:  this.add.image(312,27,'desert_ground')
+src/main.js.backup-gather-1798271933:51:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.backup-gather-1798271933:62:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.backup-gather-1798271933:145:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.backup-gather-1798271933:175:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.backup-1798272686:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.backup-1798272686:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.backup-1798272686:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.backup-1798272686:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.backup-1798272686:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.backup-1798272686:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.backup-1798272686:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.backup-1798272686:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.backup-1798272686:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.backup-1798272686:43:  this.add.image(312,27,'desert_ground')
+src/main.js.backup-1798272686:51:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.backup-1798272686:62:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.backup-1798272686:145:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.backup-1798272686:175:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak:51:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.bak:62:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak:145:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak:175:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak3:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak3:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak3:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak3:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak3:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak3:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak3:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak3:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak3:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak3:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak3:51:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.bak3:62:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak3:145:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak3:175:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.before_respawn_20261226_123423:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.before_respawn_20261226_123423:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.before_respawn_20261226_123423:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.before_respawn_20261226_123423:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.before_respawn_20261226_123423:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.before_respawn_20261226_123423:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.before_respawn_20261226_123423:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.before_respawn_20261226_123423:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.before_respawn_20261226_123423:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.before_respawn_20261226_123423:43:  this.add.image(312,27,'desert_ground')
+src/main.js.before_respawn_20261226_123423:51:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.before_respawn_20261226_123423:62:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.before_respawn_20261226_123423:145:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.before_respawn_20261226_123423:175:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_130909:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_130909:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_130909:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_130909:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_130909:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_130909:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_130909:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_130909:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_130909:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_130909:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_130909:51:   this.add.image(wp.x,wp.y+10,'water_05')
+src/main.js.bak_20261226_130909:62:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_130909:147:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_130909:179:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_130909:668:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_132907:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_132907:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_132907:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_132907:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_132907:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_132907:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_132907:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_132907:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_132907:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_132907:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_132907:85:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_132907:170:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_132907:202:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_132907:691:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_133013:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_133013:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_133013:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_133013:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_133013:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_133013:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_133013:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_133013:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_133013:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_133013:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_133013:85:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_133013:170:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_133013:202:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_133013:690:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_133122:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_133122:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_133122:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_133122:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_133122:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_133122:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_133122:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_133122:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_133122:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_133122:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_133122:85:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_133122:170:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_133122:202:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_133122:738:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_133518:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_133518:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_133518:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_133518:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_133518:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_133518:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_133518:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_133518:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_133518:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_133518:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_133518:85:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_133518:170:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_133518:202:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_133518:744:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_135112:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_135112:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_135112:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_135112:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_135112:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_135112:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_135112:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_135112:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_135112:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_135112:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_135112:85:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_135112:170:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_135112:202:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_135112:744:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_140209:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_140209:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_140209:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_140209:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_140209:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_140209:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_140209:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_140209:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_140209:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_140209:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_140209:85:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_140209:170:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_140209:202:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_140209:780:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_141208:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_141208:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_141208:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_141208:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_141208:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_141208:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_141208:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_141208:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_141208:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_141208:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_141208:85:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_141208:170:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_141208:202:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_141208:781:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_143323:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_143323:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_143323:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_143323:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_143323:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_143323:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_143323:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_143323:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_143323:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_143323:45:  const ground = this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_143323:101:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_143323:186:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_143323:218:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_143323:796:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_debug_20261226_145024:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_debug_20261226_145024:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_debug_20261226_145024:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_debug_20261226_145024:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_debug_20261226_145024:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_debug_20261226_145024:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_debug_20261226_145024:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_debug_20261226_145024:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_debug_20261226_145024:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_debug_20261226_145024:45:  const ground = this.add.image(312,27,'desert_ground')
+src/main.js.bak_debug_20261226_145024:101:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_debug_20261226_145024:186:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_debug_20261226_145024:218:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_debug_20261226_145024:797:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_visual_20261226_145949:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_visual_20261226_145949:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_visual_20261226_145949:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_visual_20261226_145949:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_visual_20261226_145949:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_visual_20261226_145949:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_visual_20261226_145949:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_visual_20261226_145949:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_visual_20261226_145949:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_visual_20261226_145949:45:  const ground = this.add.image(312,27,'desert_ground')
+src/main.js.bak_visual_20261226_145949:101:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_visual_20261226_145949:186:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_visual_20261226_145949:218:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_visual_20261226_145949:819:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_diamond_texture_20261226_152201:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_diamond_texture_20261226_152201:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_diamond_texture_20261226_152201:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_diamond_texture_20261226_152201:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_diamond_texture_20261226_152201:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_diamond_texture_20261226_152201:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_diamond_texture_20261226_152201:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_diamond_texture_20261226_152201:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_diamond_texture_20261226_152201:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_diamond_texture_20261226_152201:45:  const ground = this.add.image(312,27,'desert_ground')
+src/main.js.bak_diamond_texture_20261226_152201:108:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_diamond_texture_20261226_152201:193:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_diamond_texture_20261226_152201:225:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_diamond_texture_20261226_152201:807:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_155809:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_155809:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_155809:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_155809:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_155809:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_155809:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_155809:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_155809:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_155809:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_155809:45:  const ground = this.add.image(-312,118,'desert_ground')
+src/main.js.bak_20261226_155809:109:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_155809:194:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_155809:226:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_155809:808:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_sand_v5_20261226_162842:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_sand_v5_20261226_162842:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_sand_v5_20261226_162842:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_sand_v5_20261226_162842:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_sand_v5_20261226_162842:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_sand_v5_20261226_162842:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v4.png');
+src/main.js.bak_sand_v5_20261226_162842:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_sand_v5_20261226_162842:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_sand_v5_20261226_162842:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_sand_v5_20261226_162842:45:  const ground = this.add.image(-312,118,'desert_ground')
+src/main.js.bak_sand_v5_20261226_162842:109:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_sand_v5_20261226_162842:194:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_sand_v5_20261226_162842:226:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_sand_v5_20261226_162842:808:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_fix_right_texture_20261226_163809:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_fix_right_texture_20261226_163809:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_fix_right_texture_20261226_163809:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_fix_right_texture_20261226_163809:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_fix_right_texture_20261226_163809:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_fix_right_texture_20261226_163809:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_fix_right_texture_20261226_163809:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_fix_right_texture_20261226_163809:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_fix_right_texture_20261226_163809:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_fix_right_texture_20261226_163809:45:  const ground = this.add.image(-312,118,'desert_ground')
+src/main.js.bak_fix_right_texture_20261226_163809:109:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_fix_right_texture_20261226_163809:194:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_fix_right_texture_20261226_163809:226:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_fix_right_texture_20261226_163809:808:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_water_surfaces_20261227_022355:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_water_surfaces_20261227_022355:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_water_surfaces_20261227_022355:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_water_surfaces_20261227_022355:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_water_surfaces_20261227_022355:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_water_surfaces_20261227_022355:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_water_surfaces_20261227_022355:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_water_surfaces_20261227_022355:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_water_surfaces_20261227_022355:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_water_surfaces_20261227_022355:45:  const ground = this.add.image(468,118,'desert_ground')
+src/main.js.bak_water_surfaces_20261227_022355:109:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_water_surfaces_20261227_022355:194:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_water_surfaces_20261227_022355:226:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_water_surfaces_20261227_022355:808:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_shore_scale_20261227_030130:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_shore_scale_20261227_030130:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_shore_scale_20261227_030130:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_shore_scale_20261227_030130:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_shore_scale_20261227_030130:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_shore_scale_20261227_030130:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_shore_scale_20261227_030130:13:  this.load.image('ocean_surface','assets/desert_pack/desert_water_surfaces/ocean.png');
+src/main.js.bak_shore_scale_20261227_030130:14:  this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
+src/main.js.bak_shore_scale_20261227_030130:15:  this.load.image('coast_surface','assets/desert_pack/desert_water_surfaces/coast.png');
+src/main.js.bak_shore_scale_20261227_030130:16:  this.load.image('shallows_surface','assets/desert_pack/desert_water_surfaces/shallows.png');
+src/main.js.bak_shore_scale_20261227_030130:17:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_shore_scale_20261227_030130:21:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_shore_scale_20261227_030130:31:    this.load.image(`hero_${d}_${i}`,`assets/player/animated/hero_${d}_${i}.png`);
+src/main.js.bak_shore_scale_20261227_030130:52:  const ground = this.add.image(468,118,'desert_ground')
+src/main.js.bak_shore_scale_20261227_030130:79:  this.add.tileSprite(1560, 742, 6000, 4000, 'ocean_surface')
+src/main.js.bak_shore_scale_20261227_030130:97:  this.add.tileSprite(1560,742,6000,4000,'coast_surface')
+src/main.js.bak_shore_scale_20261227_030130:125:  this.add.tileSprite(1560,742,6000,4000,'shallows_surface')
+src/main.js.bak_shore_scale_20261227_030130:136:  const riverSurface = this.add.tileSprite(
+src/main.js.bak_shore_scale_20261227_030130:154:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_shore_scale_20261227_030130:239:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_shore_scale_20261227_030130:275:  this.hero=this.add.image(start.x,start.y-13,'hero_down_0')
+src/main.js.bak_shore_scale_20261227_030130:881:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_ground_anchor_20261227_033647:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_ground_anchor_20261227_033647:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_ground_anchor_20261227_033647:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_ground_anchor_20261227_033647:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_ground_anchor_20261227_033647:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_ground_anchor_20261227_033647:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_ground_anchor_20261227_033647:13:  this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
+src/main.js.bak_ground_anchor_20261227_033647:14:  this.load.image('ocean_surface','assets/desert_pack/desert_water_surfaces/ocean.png');
+src/main.js.bak_ground_anchor_20261227_033647:15:  this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
+src/main.js.bak_ground_anchor_20261227_033647:16:  this.load.image('coast_surface','assets/desert_pack/desert_water_surfaces/coast.png');
+src/main.js.bak_ground_anchor_20261227_033647:17:  this.load.image('shallows_surface','assets/desert_pack/desert_water_surfaces/shallows.png');
+src/main.js.bak_ground_anchor_20261227_033647:18:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_ground_anchor_20261227_033647:22:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_ground_anchor_20261227_033647:32:    this.load.image(`hero_${d}_${i}`,`assets/player/animated/hero_${d}_${i}.png`);
+src/main.js.bak_ground_anchor_20261227_033647:54:  this.add.image(0,0,'desert_world_blended')
+src/main.js.bak_ground_anchor_20261227_033647:64:  this.add.image(468,118,'desert_ground')
+src/main.js.bak_ground_anchor_20261227_033647:77:  this.add.tileSprite(1560,742,6000,4000,'ocean_surface')
+src/main.js.bak_ground_anchor_20261227_033647:91:  this.add.tileSprite(1560,742,6000,4000,'shallows_surface')
+src/main.js.bak_ground_anchor_20261227_033647:96:  this.add.tileSprite(1560,742,6000,4000,'river_surface')
+src/main.js.bak_ground_anchor_20261227_033647:102:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_ground_anchor_20261227_033647:187:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_ground_anchor_20261227_033647:225:  this.hero=this.add.image(start.x,start.y-13,'hero_down_0')
+src/main.js.bak_ground_anchor_20261227_033647:836:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_ground_anchor_fix_20261227_033749:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_ground_anchor_fix_20261227_033749:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:13:  this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:14:  this.load.image('ocean_surface','assets/desert_pack/desert_water_surfaces/ocean.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:15:  this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:16:  this.load.image('coast_surface','assets/desert_pack/desert_water_surfaces/coast.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:17:  this.load.image('shallows_surface','assets/desert_pack/desert_water_surfaces/shallows.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:18:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_ground_anchor_fix_20261227_033749:22:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_ground_anchor_fix_20261227_033749:32:    this.load.image(`hero_${d}_${i}`,`assets/player/animated/hero_${d}_${i}.png`);
+src/main.js.bak_ground_anchor_fix_20261227_033749:54:  this.add.image(0,0,'desert_world_blended')
+src/main.js.bak_ground_anchor_fix_20261227_033749:64:  this.add.image(468,118,'desert_ground')
+src/main.js.bak_ground_anchor_fix_20261227_033749:77:  this.add.tileSprite(1560,742,6000,4000,'ocean_surface')
+src/main.js.bak_ground_anchor_fix_20261227_033749:91:  this.add.tileSprite(1560,742,6000,4000,'shallows_surface')
+src/main.js.bak_ground_anchor_fix_20261227_033749:96:  this.add.tileSprite(1560,742,6000,4000,'river_surface')
+src/main.js.bak_ground_anchor_fix_20261227_033749:102:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_ground_anchor_fix_20261227_033749:187:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_ground_anchor_fix_20261227_033749:225:  this.hero=this.add.image(start.x,start.y-13,'hero_down_0')
+src/main.js.bak_ground_anchor_fix_20261227_033749:836:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_141306:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_141306:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_141306:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_141306:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_141306:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_141306:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_141306:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_141306:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_141306:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_141306:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_141306:85:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_141306:170:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_141306:202:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_141306:781:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_141847:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_141847:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_141847:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_141847:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_141847:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_141847:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_141847:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_141847:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_141847:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_141847:43:  this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_141847:85:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_141847:170:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_141847:202:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_141847:786:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_142117:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_142117:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_142117:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_142117:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_142117:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_142117:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_20261226_142117:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_142117:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_142117:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_142117:43:  const ground = this.add.image(312,27,'desert_ground')
+src/main.js.bak_20261226_142117:99:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_142117:184:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_142117:216:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_142117:794:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_remove_debug_20261226_150538:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_remove_debug_20261226_150538:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_remove_debug_20261226_150538:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_remove_debug_20261226_150538:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_remove_debug_20261226_150538:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_remove_debug_20261226_150538:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_remove_debug_20261226_150538:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_remove_debug_20261226_150538:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_remove_debug_20261226_150538:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_remove_debug_20261226_150538:45:  const ground = this.add.image(312,27,'desert_ground')
+src/main.js.bak_remove_debug_20261226_150538:108:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_remove_debug_20261226_150538:193:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_remove_debug_20261226_150538:225:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_remove_debug_20261226_150538:826:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_sand_bars_20261226_153328:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_sand_bars_20261226_153328:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_sand_bars_20261226_153328:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_sand_bars_20261226_153328:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_sand_bars_20261226_153328:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_sand_bars_20261226_153328:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_sand_bars_20261226_153328:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_sand_bars_20261226_153328:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_sand_bars_20261226_153328:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_sand_bars_20261226_153328:45:  const ground = this.add.image(-312,118,'desert_ground')
+src/main.js.bak_sand_bars_20261226_153328:109:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_sand_bars_20261226_153328:194:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_sand_bars_20261226_153328:226:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_sand_bars_20261226_153328:808:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_cachefix_20261226_160719:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_cachefix_20261226_160719:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_cachefix_20261226_160719:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_cachefix_20261226_160719:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_cachefix_20261226_160719:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_cachefix_20261226_160719:12:  this.load.image('desert_ground','assets/tiles/desert_ground.png');
+src/main.js.bak_cachefix_20261226_160719:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_cachefix_20261226_160719:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_cachefix_20261226_160719:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_cachefix_20261226_160719:45:  const ground = this.add.image(-312,118,'desert_ground')
+src/main.js.bak_cachefix_20261226_160719:109:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_cachefix_20261226_160719:194:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_cachefix_20261226_160719:226:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_cachefix_20261226_160719:808:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_sand_v3_20261226_161730:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_sand_v3_20261226_161730:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_sand_v3_20261226_161730:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_sand_v3_20261226_161730:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_sand_v3_20261226_161730:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_sand_v3_20261226_161730:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v2.png');
+src/main.js.bak_sand_v3_20261226_161730:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_sand_v3_20261226_161730:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_sand_v3_20261226_161730:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_sand_v3_20261226_161730:45:  const ground = this.add.image(-312,118,'desert_ground')
+src/main.js.bak_sand_v3_20261226_161730:109:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_sand_v3_20261226_161730:194:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_sand_v3_20261226_161730:226:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_sand_v3_20261226_161730:808:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_sand_v4_20261226_161930:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_sand_v4_20261226_161930:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_sand_v4_20261226_161930:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_sand_v4_20261226_161930:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_sand_v4_20261226_161930:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_sand_v4_20261226_161930:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v3.png');
+src/main.js.bak_sand_v4_20261226_161930:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_sand_v4_20261226_161930:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_sand_v4_20261226_161930:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_sand_v4_20261226_161930:45:  const ground = this.add.image(-312,118,'desert_ground')
+src/main.js.bak_sand_v4_20261226_161930:109:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_sand_v4_20261226_161930:194:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_sand_v4_20261226_161930:226:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_sand_v4_20261226_161930:808:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_171250:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_171250:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_171250:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_171250:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_171250:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_171250:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_20261226_171250:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_171250:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_171250:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_171250:45:  const ground = this.add.image(468,118,'desert_ground')
+src/main.js.bak_20261226_171250:109:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_171250:194:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_171250:226:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_171250:808:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_20261226_184456:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_20261226_184456:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_20261226_184456:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_20261226_184456:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_20261226_184456:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_20261226_184456:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_20261226_184456:13:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_20261226_184456:17:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_20261226_184456:26:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_20261226_184456:45:  const ground = this.add.image(468,118,'desert_ground')
+src/main.js.bak_20261226_184456:109:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_20261226_184456:194:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_20261226_184456:226:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_20261226_184456:808:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_water_character_20261227_023437:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_water_character_20261227_023437:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_water_character_20261227_023437:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_water_character_20261227_023437:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_water_character_20261227_023437:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_water_character_20261227_023437:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_water_character_20261227_023437:13:  this.load.image('ocean_surface','assets/desert_pack/desert_water_surfaces/ocean.png');
+src/main.js.bak_water_character_20261227_023437:14:  this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
+src/main.js.bak_water_character_20261227_023437:15:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_water_character_20261227_023437:19:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_water_character_20261227_023437:28:   this.load.image('hero_'+d,`assets/player/${d}.png`);
+src/main.js.bak_water_character_20261227_023437:47:  const ground = this.add.image(468,118,'desert_ground')
+src/main.js.bak_water_character_20261227_023437:74:  this.add.tileSprite(1560, 742, 6000, 4000, 'ocean_surface')
+src/main.js.bak_water_character_20261227_023437:100:  const riverSurface = this.add.tileSprite(
+src/main.js.bak_water_character_20261227_023437:118:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_water_character_20261227_023437:203:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_water_character_20261227_023437:235:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_water_character_20261227_023437:817:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_animated_hero_20261227_024514:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_animated_hero_20261227_024514:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_animated_hero_20261227_024514:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_animated_hero_20261227_024514:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_animated_hero_20261227_024514:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_animated_hero_20261227_024514:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_animated_hero_20261227_024514:13:  this.load.image('ocean_surface','assets/desert_pack/desert_water_surfaces/ocean.png');
+src/main.js.bak_animated_hero_20261227_024514:14:  this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
+src/main.js.bak_animated_hero_20261227_024514:15:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_animated_hero_20261227_024514:19:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_animated_hero_20261227_024514:28:   this.load.image('hero_'+d,`assets/player/base_character/hero_${d}_game.png`);
+src/main.js.bak_animated_hero_20261227_024514:47:  const ground = this.add.image(468,118,'desert_ground')
+src/main.js.bak_animated_hero_20261227_024514:74:  this.add.tileSprite(1560, 742, 6000, 4000, 'ocean_surface')
+src/main.js.bak_animated_hero_20261227_024514:101:  const riverSurface = this.add.tileSprite(
+src/main.js.bak_animated_hero_20261227_024514:119:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_animated_hero_20261227_024514:204:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_animated_hero_20261227_024514:236:  let start=this.iso(10,20);this.hero=this.add.image(start.x,start.y-13,'hero_down').setDepth((start.y+12)*10+100);this.hero.setScale(.95);this.speed=137.18;
+src/main.js.bak_animated_hero_20261227_024514:818:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_shore_character_20261227_025102:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_shore_character_20261227_025102:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_shore_character_20261227_025102:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_shore_character_20261227_025102:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_shore_character_20261227_025102:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_shore_character_20261227_025102:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_shore_character_20261227_025102:13:  this.load.image('ocean_surface','assets/desert_pack/desert_water_surfaces/ocean.png');
+src/main.js.bak_shore_character_20261227_025102:14:  this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
+src/main.js.bak_shore_character_20261227_025102:15:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_shore_character_20261227_025102:19:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_shore_character_20261227_025102:29:    this.load.image(`hero_${d}_${i}`,`assets/player/animated/hero_${d}_${i}.png`);
+src/main.js.bak_shore_character_20261227_025102:50:  const ground = this.add.image(468,118,'desert_ground')
+src/main.js.bak_shore_character_20261227_025102:77:  this.add.tileSprite(1560, 742, 6000, 4000, 'ocean_surface')
+src/main.js.bak_shore_character_20261227_025102:104:  const riverSurface = this.add.tileSprite(
+src/main.js.bak_shore_character_20261227_025102:122:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_shore_character_20261227_025102:207:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_shore_character_20261227_025102:243:  this.hero=this.add.image(start.x,start.y-13,'hero_down_0')
+src/main.js.bak_shore_character_20261227_025102:849:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+src/main.js.bak_visual_v2_20261227_032444:7:  this.load.setBaseURL(import.meta.env.BASE_URL);
+src/main.js.bak_visual_v2_20261227_032444:8:  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
+src/main.js.bak_visual_v2_20261227_032444:9:  this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
+src/main.js.bak_visual_v2_20261227_032444:10:  this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
+src/main.js.bak_visual_v2_20261227_032444:11:  this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
+src/main.js.bak_visual_v2_20261227_032444:12:  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+src/main.js.bak_visual_v2_20261227_032444:13:  this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
+src/main.js.bak_visual_v2_20261227_032444:14:  this.load.image('ocean_surface','assets/desert_pack/desert_water_surfaces/ocean.png');
+src/main.js.bak_visual_v2_20261227_032444:15:  this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
+src/main.js.bak_visual_v2_20261227_032444:16:  this.load.image('coast_surface','assets/desert_pack/desert_water_surfaces/coast.png');
+src/main.js.bak_visual_v2_20261227_032444:17:  this.load.image('shallows_surface','assets/desert_pack/desert_water_surfaces/shallows.png');
+src/main.js.bak_visual_v2_20261227_032444:18:  this.load.image('bridge_whole','assets/tiles/bridge_whole.png');
+src/main.js.bak_visual_v2_20261227_032444:22:    this.load.image(prefix+'_'+id,`assets/desert_pack/${folder}/${prefix}_${id}.png`);
+src/main.js.bak_visual_v2_20261227_032444:32:    this.load.image(`hero_${d}_${i}`,`assets/player/animated/hero_${d}_${i}.png`);
+src/main.js.bak_visual_v2_20261227_032444:54:  this.add.image(0,0,'desert_world_blended')
+src/main.js.bak_visual_v2_20261227_032444:61:  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
+src/main.js.bak_visual_v2_20261227_032444:146:    const obj=this.add.image(p.x,p.y+5,name)
+src/main.js.bak_visual_v2_20261227_032444:186:  this.hero=this.add.image(start.x,start.y-13,'hero_down_0')
+src/main.js.bak_visual_v2_20261227_032444:796:    const image = this.add.image(point.x, point.y + 5, obj.sprite)
+
+========== 7. ФАЙЛЫ И ДУБЛИ ==========
+      1 bak_20261226_151038
+      1 bak_20261226_151826
+      1 bak_20261226_151903
+      1 bak_20261226_155809
+      1 bak_20261226_163113
+      1 bak_sand_bars_20261226_153328
+      1 bak_texture_20261226_160212
+      5 json
+    197 png
+      5 txt
+README.txt
+agave.png
+cactus_flowering.png
+cactus_round.png
+cactus_slim.png
+cactus_tall.png
+dead_stump.png
+dead_tree_bent.png
+dead_tree_tall.png
+dead_tree_wide.png
+desert_agave.png
+dry_bush.png
+dry_grass.png
+flowering_bush.png
+green_bush.png
+manifest.json
+rock_boulder_large.png
+rock_boulder_round.png
+rock_cluster.png
+rock_cluster_small.png
+rock_flat.png
+rock_slab.png
+rock_spire.png
+rock_tall.png
+thorn_bush.png
+yellow_flower.png
+
+========== 8. ИЗОБРАЖЕНИЯ ==========
+public/assets/desert_pack/desert_bushes/bush_01.png | PNG | (95, 105) | RGBA | frames=1
+public/assets/desert_pack/desert_bushes/bush_02.png | PNG | (107, 114) | RGBA | frames=1
+public/assets/desert_pack/desert_bushes/bush_03.png | PNG | (121, 105) | RGBA | frames=1
+public/assets/desert_pack/desert_bushes/bush_04.png | PNG | (119, 105) | RGBA | frames=1
+public/assets/desert_pack/desert_bushes/bush_05.png | PNG | (111, 113) | RGBA | frames=1
+public/assets/desert_pack/desert_bushes/bush_06.png | PNG | (88, 74) | RGBA | frames=1
+public/assets/desert_pack/desert_bushes/bush_07.png | PNG | (119, 112) | RGBA | frames=1
+public/assets/desert_pack/desert_bushes/bush_08.png | PNG | (110, 94) | RGBA | frames=1
+public/assets/desert_pack/desert_bushes/bush_09.png | PNG | (154, 128) | RGBA | frames=1
+public/assets/desert_pack/desert_bushes/bush_10.png | PNG | (123, 126) | RGBA | frames=1
+public/assets/desert_pack/desert_bushes/bush_11.png | PNG | (130, 116) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_01.png | PNG | (97, 146) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_02.png | PNG | (95, 140) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_03.png | PNG | (77, 127) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_04.png | PNG | (92, 102) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_05.png | PNG | (93, 119) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_06.png | PNG | (81, 89) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_07.png | PNG | (97, 84) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_08.png | PNG | (82, 76) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_09.png | PNG | (89, 97) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_10.png | PNG | (87, 88) | RGBA | frames=1
+public/assets/desert_pack/desert_cacti/cactus_11.png | PNG | (102, 91) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_01.png | PNG | (102, 121) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_02.png | PNG | (160, 124) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_03.png | PNG | (138, 96) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_04.png | PNG | (125, 85) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_05.png | PNG | (142, 71) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_06.png | PNG | (88, 63) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_07.png | PNG | (151, 98) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_08.png | PNG | (98, 67) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_09.png | PNG | (100, 54) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_10.png | PNG | (97, 68) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_11.png | PNG | (147, 125) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_12.png | PNG | (61, 40) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_13.png | PNG | (75, 48) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_14.png | PNG | (97, 54) | RGBA | frames=1
+public/assets/desert_pack/desert_rocks/rock_15.png | PNG | (78, 38) | RGBA | frames=1
+public/assets/desert_pack/desert_trees/tree_01.png | PNG | (153, 179) | RGBA | frames=1
+public/assets/desert_pack/desert_trees/tree_02.png | PNG | (111, 171) | RGBA | frames=1
+public/assets/desert_pack/desert_trees/tree_03.png | PNG | (175, 183) | RGBA | frames=1
+public/assets/desert_pack/desert_trees/tree_04.png | PNG | (189, 286) | RGBA | frames=1
+public/assets/desert_pack/desert_trees/tree_05.png | PNG | (152, 183) | RGBA | frames=1
+public/assets/desert_pack/desert_trees/tree_06.png | PNG | (113, 127) | RGBA | frames=1
+public/assets/desert_pack/desert_trees/tree_07.png | PNG | (193, 102) | RGBA | frames=1
+public/assets/desert_pack/desert_water_rivers/water_01.png | PNG | (297, 162) | RGBA | frames=1
+public/assets/desert_pack/desert_water_rivers/water_02.png | PNG | (228, 142) | RGBA | frames=1
+public/assets/desert_pack/desert_water_rivers/water_03.png | PNG | (69, 29) | RGBA | frames=1
+public/assets/desert_pack/desert_water_rivers/water_04.png | PNG | (224, 133) | RGBA | frames=1
+public/assets/desert_pack/desert_water_rivers/water_05.png | PNG | (336, 305) | RGBA | frames=1
+public/assets/desert_pack/desert_water_rivers/water_06.png | PNG | (248, 300) | RGBA | frames=1
+public/assets/desert_pack/desert_water_surfaces/coast.png | PNG | (512, 512) | RGB | frames=1
+public/assets/desert_pack/desert_water_surfaces/lake.png | PNG | (512, 512) | RGB | frames=1
+public/assets/desert_pack/desert_water_surfaces/oasis.png | PNG | (512, 512) | RGB | frames=1
+public/assets/desert_pack/desert_water_surfaces/ocean.png | PNG | (512, 512) | RGB | frames=1
+public/assets/desert_pack/desert_water_surfaces/river.png | PNG | (512, 512) | RGB | frames=1
+public/assets/desert_pack/desert_water_surfaces/shallows.png | PNG | (512, 512) | RGB | frames=1
+public/assets/desert_sand_textures/dry_cracked_01.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_sand_textures/rocky_dry_01.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_sand_textures/sand_gravel_01.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_sand_textures/sand_ripple_02.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_sand_textures/sand_sparse_01.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_sand_textures/sand_stony_01.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_sand_textures/sand_wind_01.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_sand_textures/sand_wind_02.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_terrain_seamless/01_base_sand_ripple_soft.png | PNG | (378, 506) | RGB | frames=1
+public/assets/desert_terrain_seamless/02_base_sand_ripple_waves.png | PNG | (376, 506) | RGB | frames=1
+public/assets/desert_terrain_seamless/03_base_sand_wind_swept.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_terrain_seamless/04_transition_sand_sparse_stones.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_terrain_seamless/05_transition_sand_wind_grain.png | PNG | (376, 506) | RGB | frames=1
+public/assets/desert_terrain_seamless/06_rare_dry_cracked_ground.png | PNG | (378, 506) | RGB | frames=1
+public/assets/desert_terrain_seamless/07_rare_rocky_dry_ground.png | PNG | (384, 512) | RGB | frames=1
+public/assets/desert_terrain_seamless/08_rare_gravel_ground.png | PNG | (378, 506) | RGB | frames=1
+public/assets/desert_wilderness/bridge/bridge_diagonal.png | PNG | (397, 268) | RGBA | frames=1
+public/assets/desert_wilderness/objects/agave.png | PNG | (204, 203) | RGBA | frames=1
+public/assets/desert_wilderness/objects/cactus_barrel_flowering.png | PNG | (178, 196) | RGBA | frames=1
+public/assets/desert_wilderness/objects/cactus_flowering.png | PNG | (179, 266) | RGBA | frames=1
+public/assets/desert_wilderness/objects/cactus_prickly_pear.png | PNG | (187, 254) | RGBA | frames=1
+public/assets/desert_wilderness/objects/cactus_round.png | PNG | (178, 196) | RGBA | frames=1
+public/assets/desert_wilderness/objects/cactus_saguaro.png | PNG | (142, 234) | RGBA | frames=1
+public/assets/desert_wilderness/objects/cactus_saguaro_flowering.png | PNG | (179, 266) | RGBA | frames=1
+public/assets/desert_wilderness/objects/cactus_slim.png | PNG | (142, 234) | RGBA | frames=1
+public/assets/desert_wilderness/objects/cactus_tall.png | PNG | (179, 266) | RGBA | frames=1
+public/assets/desert_wilderness/objects/dead_stump.png | PNG | (284, 283) | RGBA | frames=1
+public/assets/desert_wilderness/objects/dead_tree_bent.png | PNG | (284, 283) | RGBA | frames=1
+public/assets/desert_wilderness/objects/dead_tree_tall.png | PNG | (284, 283) | RGBA | frames=1
+public/assets/desert_wilderness/objects/dead_tree_twisted.png | PNG | (284, 283) | RGBA | frames=1
+public/assets/desert_wilderness/objects/dead_tree_wide.png | PNG | (284, 283) | RGBA | frames=1
+public/assets/desert_wilderness/objects/desert_agave.png | PNG | (187, 254) | RGBA | frames=1
+public/assets/desert_wilderness/objects/dry_bush.png | PNG | (235, 212) | RGBA | frames=1
+public/assets/desert_wilderness/objects/dry_grass.png | PNG | (204, 203) | RGBA | frames=1
+public/assets/desert_wilderness/objects/dry_grass_tuft.png | PNG | (204, 203) | RGBA | frames=1
+public/assets/desert_wilderness/objects/dry_thorn_bush.png | PNG | (235, 212) | RGBA | frames=1
+public/assets/desert_wilderness/objects/flowering_bush.png | PNG | (203, 197) | RGBA | frames=1
+public/assets/desert_wilderness/objects/green_bush.png | PNG | (203, 197) | RGBA | frames=1
+public/assets/desert_wilderness/objects/rock_boulder.png | PNG | (257, 195) | RGBA | frames=1
+public/assets/desert_wilderness/objects/rock_boulder_large.png | PNG | (257, 195) | RGBA | frames=1
+public/assets/desert_wilderness/objects/rock_boulder_round.png | PNG | (257, 195) | RGBA | frames=1
+public/assets/desert_wilderness/objects/rock_cluster.png | PNG | (230, 160) | RGBA | frames=1
+public/assets/desert_wilderness/objects/rock_cluster_small.png | PNG | (230, 160) | RGBA | frames=1
+public/assets/desert_wilderness/objects/rock_flat.png | PNG | (267, 168) | RGBA | frames=1
+public/assets/desert_wilderness/objects/rock_slab.png | PNG | (267, 168) | RGBA | frames=1
+public/assets/desert_wilderness/objects/rock_spire.png | PNG | (226, 233) | RGBA | frames=1
+public/assets/desert_wilderness/objects/rock_spire_cluster.png | PNG | (226, 233) | RGBA | frames=1
+public/assets/desert_wilderness/objects/rock_tall.png | PNG | (226, 233) | RGBA | frames=1
+public/assets/desert_wilderness/objects/thorn_bush.png | PNG | (235, 212) | RGBA | frames=1
+public/assets/desert_wilderness/objects/yellow_flower.png | PNG | (203, 197) | RGBA | frames=1
+public/assets/desert_wilderness/objects/yellow_flowering_bush.png | PNG | (203, 197) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/agave.png | PNG | (173, 128) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/cactus_flowering.png | PNG | (141, 189) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/cactus_round.png | PNG | (124, 159) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/cactus_slim.png | PNG | (127, 197) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/cactus_tall.png | PNG | (147, 210) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/dead_stump.png | PNG | (164, 190) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/dead_tree_bent.png | PNG | (213, 202) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/dead_tree_tall.png | PNG | (222, 210) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/dead_tree_wide.png | PNG | (200, 214) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/desert_agave.png | PNG | (163, 136) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/dry_bush.png | PNG | (167, 132) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/dry_grass.png | PNG | (172, 140) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/flowering_bush.png | PNG | (144, 134) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/green_bush.png | PNG | (166, 135) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/rock_boulder_large.png | PNG | (183, 129) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/rock_boulder_round.png | PNG | (178, 171) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/rock_cluster.png | PNG | (168, 130) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/rock_cluster_small.png | PNG | (150, 114) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/rock_flat.png | PNG | (199, 110) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/rock_slab.png | PNG | (190, 115) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/rock_spire.png | PNG | (174, 132) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/rock_tall.png | PNG | (152, 175) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/thorn_bush.png | PNG | (148, 128) | RGBA | frames=1
+public/assets/desert_wilderness/objects_backup/yellow_flower.png | PNG | (164, 133) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/agave.png | PNG | (173, 128) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/cactus_flowering.png | PNG | (141, 189) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/cactus_round.png | PNG | (124, 159) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/cactus_slim.png | PNG | (127, 197) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/cactus_tall.png | PNG | (147, 210) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/dead_stump.png | PNG | (164, 190) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/dead_tree_bent.png | PNG | (213, 202) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/dead_tree_tall.png | PNG | (222, 210) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/dead_tree_wide.png | PNG | (200, 214) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/desert_agave.png | PNG | (163, 136) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/dry_bush.png | PNG | (167, 132) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/dry_grass.png | PNG | (172, 140) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/flowering_bush.png | PNG | (144, 134) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/green_bush.png | PNG | (166, 135) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/rock_boulder_large.png | PNG | (183, 129) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/rock_boulder_round.png | PNG | (178, 171) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/rock_cluster.png | PNG | (168, 130) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/rock_cluster_small.png | PNG | (150, 114) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/rock_flat.png | PNG | (199, 110) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/rock_slab.png | PNG | (190, 115) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/rock_spire.png | PNG | (174, 132) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/rock_tall.png | PNG | (152, 175) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/thorn_bush.png | PNG | (148, 128) | RGBA | frames=1
+public/assets/desert_wilderness/objects_before_halo_fix/yellow_flower.png | PNG | (164, 133) | RGBA | frames=1
+public/assets/desert_wilderness/water/rocky_sand_bank.png | PNG | (355, 237) | RGBA | frames=1
+public/assets/desert_wilderness/water/water_pool.png | PNG | (399, 273) | RGBA | frames=1
+public/assets/desert_wilderness/water/water_shore_cove.png | PNG | (335, 278) | RGBA | frames=1
+public/assets/player/animated/hero_down_0.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_down_1.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_down_2.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_down_3.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_down_4.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_left_0.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_left_1.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_left_2.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_left_3.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_left_4.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_right_0.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_right_1.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_right_2.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_right_3.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_right_4.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_up_0.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_up_1.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_up_2.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_up_3.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/animated/hero_up_4.png | PNG | (64, 88) | RGBA | frames=1
+public/assets/player/base_character/hero_down.png | PNG | (270, 588) | RGBA | frames=1
+public/assets/player/base_character/hero_down_game.png | PNG | (22, 48) | RGBA | frames=1
+public/assets/player/base_character/hero_left.png | PNG | (146, 575) | RGBA | frames=1
+public/assets/player/base_character/hero_left_game.png | PNG | (12, 48) | RGBA | frames=1
+public/assets/player/base_character/hero_right.png | PNG | (147, 576) | RGBA | frames=1
+public/assets/player/base_character/hero_right_game.png | PNG | (12, 48) | RGBA | frames=1
+public/assets/player/base_character/hero_up.png | PNG | (272, 581) | RGBA | frames=1
+public/assets/player/base_character/hero_up_game.png | PNG | (22, 48) | RGBA | frames=1
+public/assets/player/down.png | PNG | (32, 48) | RGBA | frames=1
+public/assets/player/left.png | PNG | (32, 48) | RGBA | frames=1
+public/assets/player/right.png | PNG | (32, 48) | RGBA | frames=1
+public/assets/player/up.png | PNG | (32, 48) | RGBA | frames=1
+public/assets/tiles/desert_ground.png | PNG | (2808, 1404) | RGBA | frames=1
+public/assets/tiles/desert_ground.png.bak_20261226_151038 | PNG | (2808, 1404) | RGB | frames=1
+public/assets/tiles/desert_ground.png.bak_20261226_151826 | PNG | (2808, 1404) | RGB | frames=1
+public/assets/tiles/desert_ground.png.bak_20261226_151903 | PNG | (2808, 1404) | RGBA | frames=1
+public/assets/tiles/desert_ground.png.bak_20261226_155809 | PNG | (2808, 1404) | RGB | frames=1
+public/assets/tiles/desert_ground.png.bak_sand_bars_20261226_153328 | PNG | (2808, 1404) | RGBA | frames=1
+public/assets/tiles/desert_ground.png.bak_texture_20261226_160212 | PNG | (2808, 1404) | RGBA | frames=1
+public/assets/tiles/desert_ground_sand_v2.png | PNG | (2808, 1404) | RGBA | frames=1
+public/assets/tiles/desert_ground_sand_v3.png | PNG | (2808, 1404) | RGB | frames=1
+public/assets/tiles/desert_ground_sand_v4.png | PNG | (2808, 1404) | RGB | frames=1
+public/assets/tiles/desert_ground_sand_v5.png | PNG | (2808, 1404) | RGB | frames=1
+public/assets/tiles/desert_ground_sand_v5.png.bak_20261226_163113 | PNG | (2808, 1404) | RGB | frames=1
+public/assets/tiles/desert_ground_water.png | PNG | (2808, 1404) | RGB | frames=1
+public/assets/tiles/desert_world_blended.png | PNG | (3120, 1800) | RGB | frames=1
+
+========== 9. ССЫЛКИ CSS И HTML ==========
+index.html:7:  <link rel="stylesheet" href="/src/health-hud.css">
+index.html:8:  <link rel="stylesheet" href="/src/menu.css">
+index.html:12:  <script type="module" src="/src/main.js"></script>
+index.html:13:  <script type="module" src="/src/health-hud.js"></script>
+index.html:14:  <script type="module" src="/src/menu.js"></script>
+
+========== 10. ПРОВЕРКА СБОРКИ ==========
+npm notice run stoicism@0.1.0 build
+npm notice run vite build
+vite v6.4.6 building for production...
+transforming...
+✓ 13 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.42 kB │ gzip:   0.28 kB
+dist/assets/index-Cy2XxsMm.css     14.39 kB │ gzip:   3.55 kB
+dist/assets/index-BLPVoKD6.js   1,520.00 kB │ gzip: 350.70 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 8.76s
+BUILD_EXIT_CODE=0
+
+========== 11. РАЗМЕРЫ DIST ==========
+448K	dist/assets/desert_terrain_seamless/08_rare_gravel_ground.png
+620K	dist/assets/desert_pack/desert_water_rivers
+716K	dist/assets/player/base_character
+780K	dist/assets/desert_wilderness/objects_backup
+792K	dist/assets/desert_wilderness/objects_before_halo_fix
+899K	dist/assets/player
+1.5M	dist/assets/index-BLPVoKD6.js
+2.2M	dist/assets/desert_pack/desert_water_surfaces
+3.0M	dist/assets/desert_sand_textures
+3.0M	dist/assets/desert_wilderness/objects
+3.1M	dist/assets/desert_terrain_seamless
+3.1M	dist/assets/tiles/desert_ground_water.png
+3.3M	dist/assets/tiles/desert_world_blended.png
+3.4M	dist/assets/tiles/desert_ground.png
+3.4M	dist/assets/tiles/desert_ground_sand_v2.png
+4.1M	dist/assets/desert_pack
+4.1M	dist/assets/tiles/desert_ground.png.bak_20261226_151038
+4.1M	dist/assets/tiles/desert_ground.png.bak_20261226_151826
+4.1M	dist/assets/tiles/desert_ground.png.bak_20261226_155809
+4.9M	dist/assets/tiles/desert_ground.png.bak_20261226_151903
+4.9M	dist/assets/tiles/desert_ground.png.bak_sand_bars_20261226_153328
+4.9M	dist/assets/tiles/desert_ground.png.bak_texture_20261226_160212
+5.1M	dist/assets/desert_wilderness
+5.3M	dist/assets/tiles/desert_ground_sand_v5.png
+5.3M	dist/assets/tiles/desert_ground_sand_v5.png.bak_20261226_163113
+5.6M	dist/assets/tiles/desert_ground_sand_v4.png
+5.8M	dist/assets/tiles/desert_ground_sand_v3.png
+62M	dist/assets/tiles
+79M	dist
+79M	dist/assets
+
+========== АУДИТ ЗАВЕРШЁН ==========
+Архив: /data/data/com.termux/files/home/stoicism-backups/full_audit_20261227_051218/stoicism_full.tar.gz
