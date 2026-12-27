@@ -758,3 +758,47 @@
 #game-menu #vitals .vital-track { flex:1 1 0; min-width:0; width:auto; height:7px; display:block; }
 #game-menu #vitals .vital-fill { display:block; height:100%; width:100%; }
 .admin-tools select:disabled { opacity:.65; }
+
+
+/* Keep the two survival meters in one compact horizontal row. */
+#game-menu #vitals {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  gap:8px;
+}
+#game-menu #vitals .vital {
+  display:flex;
+  flex:1 1 0;
+  flex-direction:row;
+  align-items:center;
+  min-width:0;
+  width:auto;
+  height:100%;
+  gap:5px;
+}
+#game-menu #vitals .vital-icon {
+  display:block;
+  flex:0 0 13px;
+  width:13px;
+  height:auto;
+  line-height:1;
+  text-align:center;
+}
+#game-menu #vitals .vital-track {
+  display:block;
+  flex:1 1 0;
+  min-width:0;
+  width:auto;
+  height:7px;
+}
+#game-menu #vitals .vital-fill {
+  display:block;
+  height:100%;
+  transition:width .2s ease;
+}
+.menu-panel {
+  transform:translate(-50%,-20%);
+}

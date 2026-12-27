@@ -124,3 +124,20 @@ body.game-active #game {
 }
 .nickname-hint { margin:9px 0 15px; color:#bca98f; font-size:12px; }
 .nickname-panel .welcome-enter { min-width:100%; min-height:48px; }
+
+
+/* Move the initial entry action toward the lower part of the title screen. */
+.welcome-content {
+  width:100%;
+  height:100%;
+  box-sizing:border-box;
+  justify-content:center;
+  pointer-events:none;
+}
+.welcome-content > * { pointer-events:auto; }
+#welcome-enter {
+  transform:translateY(20vh);
+}
+#welcome-enter:active {
+  transform:translateY(calc(20vh + 1px)) scale(.985);
+}
