@@ -691,7 +691,8 @@ class Desert extends Phaser.Scene{
   const toggleInteractionMode=()=>{
     this.selectingInteraction=!this.selectingInteraction;
     this.selectingAttack=false;
-    if(this.selectingInteraction)this.combatTarget=null;
+    this.combatTarget=null;
+    this.setMovementPath([],null,'interaction-mode');
     syncActionButtons();
     context.hidden=true;
   };
@@ -803,10 +804,9 @@ class Desert extends Phaser.Scene{
     playerButton('Осмотреть',async()=>{
       try{
         const p=(await window.StoicismSession.api('inspect_player',{username})).player;
-        const rows=[['Правая рука',p.equipment?.rightHand],['Левая рука',p.equipment?.leftHand]].map(([n,v])=>`<div class="remote-info-row"><span>${n}</span><b>${v?playerItemLabel(v):'Пусто'}</b></div>`).join('');
-        const back=p.equipment?.back;
-        const backRow=`<div class="remote-info-row"><span>Спина</span><b>${back?playerItemLabel(back):'Пусто'}</b></div>`;
-        document.getElementById('object-context-description').innerHTML='<b>Снаряжение</b>'+rows+backRow;
+        const worn=[['Правая рука',p.equipment?.rightHand],['Левая рука',p.equipment?.leftHand],['Спина',p.equipment?.back]].filter(([,item])=>Boolean(item));
+        const rows=worn.map(([slot,item])=>`<div class="remote-info-row"><span>${slot}</span><b>${playerItemLabel(item)}</b></div>`).join('');
+        document.getElementById('object-context-description').innerHTML='<b>Экипировано</b>'+(rows||'<div>Нет экипированного снаряжения.</div>');
         actions.replaceChildren();playerButton('Назад',()=>showPlayerMenu(username,clickX,clickY));positionContext(clickX,clickY);
       }catch(e){document.getElementById('object-context-description').textContent=e.message;}
     });
@@ -1200,7 +1200,7 @@ class Desert extends Phaser.Scene{
   // Преследование выбранного игрока и серверная атака с кулдауном.
   if(this.combatTarget){
     const target=this.remotePlayers?.get(this.combatTarget);
-    if(!target){this.combatTarget=null;}
+    if(!target){this.combatTarget=null;this.setMovementPath([],null,'combat-target-lost');}
     else {
     this.combatRepathElapsed=(this.combatRepathElapsed||0)+delta;
     this.combatAttackElapsed=(this.combatAttackElapsed||0)+delta;
