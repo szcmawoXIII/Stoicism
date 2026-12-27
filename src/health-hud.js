@@ -186,6 +186,10 @@ function render() {
   });
 }
 
+function notifyCharacterChanged() {
+  window.dispatchEvent(new Event('stoicism-character-change'));
+}
+
 function setValue(key, value) {
   if (!(key in state)) return;
   const number = Number(value);
@@ -202,6 +206,7 @@ function setValue(key, value) {
   }
 
   render();
+  notifyCharacterChanged();
 }
 
 function setVital(key, value) {
@@ -264,6 +269,7 @@ function startBandageApplication(key) {
       });
 
       render();
+      notifyCharacterChanged();
     },
     () => {
       pendingApplication = null;
@@ -318,9 +324,22 @@ window.StoicismHealth = {
   },
 
   setMany(values) {
-    for (const [key, value] of Object.entries(values)) {
-      setValue(key, value);
+    for (const [key, value] of Object.entries(values)) setValue(key, value);
+  },
+  getPersistedState: () => ({ health: {...state}, bandages: JSON.parse(JSON.stringify(bandages)) }),
+  loadPersistedState(data) {
+    if (!data) return;
+    if (data.health) for (const key of Object.keys(state)) {
+      const value = Number(data.health[key]);
+      if (Number.isFinite(value)) state[key] = Math.max(0,Math.min(100,Math.round(value)));
     }
+    if (data.bandages) for (const key of Object.keys(bandages)) {
+      if (Array.isArray(data.bandages[key])) bandages[key] = data.bandages[key].filter(z => z && Number.isFinite(z.start) && Number.isFinite(z.end)).map(z => ({...z}));
+    }
+    playerCondition.hands = Math.min(state.leftArm,state.rightArm);
+    playerCondition.legs = Math.min(state.leftLeg,state.rightLeg);
+    playerCondition.body = state.torso;
+    render();
   }
 };
 
@@ -384,7 +403,7 @@ setInterval(() => {
     }
   }
 
-  if (changed) render();
+  if (changed) { render(); notifyCharacterChanged(); }
 }, 250);
 
 render();
