@@ -135,7 +135,8 @@ export const inventory={
   unequip(hand){
     if(!['rightHand','leftHand','back'].includes(hand))return false;
     const item=equipment[hand];if(!item)return false;
-    if(hand==='back'&&item==='satchel'&&this.slots.slice(10).some(Boolean))return false;
+    const personalSlotCount=(this.slots.some(slot=>slot?.item==='lehas_staff')||equipment.staff)?11:10;
+    if(hand==='back'&&item==='satchel'&&this.slots.slice(personalSlotCount).some(Boolean))return false;
     const copy=this.slots.map(slot=>slot?{...slot}:null);
     if(!addTo(copy,item,1,this.capacity))return false;
     if(hand==='back')equipment.back=null;
