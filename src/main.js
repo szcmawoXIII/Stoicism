@@ -618,6 +618,17 @@ class Desert extends Phaser.Scene{
   }).setOrigin(0.5, 1).setDepth(100004).setAlpha(0);
 
   this.toastRemaining = 0;
+  this.damageToast = this.add.text(0,0,'',{fontFamily:'Arial',fontSize:'20px',fontStyle:'bold',color:'#ff6b62',stroke:'#171412',strokeThickness:5,align:'center'})
+    .setOrigin(.5,1).setDepth(100006).setAlpha(0);
+  this.damageToastRemaining = 0;
+  this.showDamageTaken = amount => {
+    const damage = Math.max(1,Math.round(Number(amount)||0));
+    this.damageToast.setText(`−${damage}%`).setAlpha(1);
+    this.damageToastRemaining = 1700;
+    this.cameras.main.flash(150,190,28,24);
+    this.hero.setTint(0xff7777);
+    this.time.delayedCall(210,()=>{if(this.hero?.active)this.hero.clearTint();});
+  };
 
   this.showResourceToast = (items, success = true) => {
     const names = {
@@ -641,7 +652,8 @@ class Desert extends Phaser.Scene{
     this.toastRemaining = 2300;
   };
 
-  // Кнопка взаимодействия.
+  // Контекстное окно оставляем только для осмотра другого игрока.
+  document.querySelector('.player-action-controls')?.remove();
   document.getElementById('interaction-button')?.remove();
   document.getElementById('object-context')?.remove();
 
@@ -658,29 +670,36 @@ class Desert extends Phaser.Scene{
   `;
   document.body.append(context);
 
-  const playerControls=document.createElement('div');
-  playerControls.className='player-action-controls';
-  playerControls.innerHTML=`
-    <button type="button" id="player-attack-button" class="player-action-button" aria-label="Ударить" title="Ударить">👊</button>
-    <button type="button" id="player-interact-button" class="player-action-button" aria-label="Взаимодействие" title="Взаимодействие">🤝</button>`;
-  document.body.append(playerControls);
-  const attackButton=playerControls.querySelector('#player-attack-button');
-  const interactButton=playerControls.querySelector('#player-interact-button');
-  attackButton.addEventListener('click',()=>{
+  const attackButton=document.getElementById('hotbar-attack');
+  const interactButton=document.getElementById('hotbar-interact');
+  const syncActionButtons=()=>{
+    attackButton?.classList.toggle('active',!!this.selectingAttack);
+    interactButton?.classList.toggle('active',!!this.selectingInteraction);
+  };
+  const toggleAttackMode=()=>{
     if(this.combatTarget){
-      this.combatTarget=null;this.setMovementPath([],null,'combat-cancel');
-      this.selectingAttack=false;attackButton.classList.remove('active');
-      return;
+      this.combatTarget=null;
+      this.setMovementPath([],null,'combat-cancel');
+      this.selectingAttack=false;
+    }else{
+      this.selectingAttack=!this.selectingAttack;
+      this.selectingInteraction=false;
     }
-    this.selectingAttack=true;this.selectingInteraction=false;
-    attackButton.classList.add('active');interactButton.classList.remove('active');
+    syncActionButtons();
     context.hidden=true;
-  });
-  interactButton.addEventListener('click',()=>{
-    this.combatTarget=null;
-    this.selectingInteraction=true;this.selectingAttack=false;
-    interactButton.classList.add('active');attackButton.classList.remove('active');
+  };
+  const toggleInteractionMode=()=>{
+    this.selectingInteraction=!this.selectingInteraction;
+    this.selectingAttack=false;
+    if(this.selectingInteraction)this.combatTarget=null;
+    syncActionButtons();
     context.hidden=true;
+  };
+  window.addEventListener('stoicism-toggle-attack',toggleAttackMode);
+  window.addEventListener('stoicism-toggle-interaction',toggleInteractionMode);
+  this.events.once('shutdown',()=>{
+    window.removeEventListener('stoicism-toggle-attack',toggleAttackMode);
+    window.removeEventListener('stoicism-toggle-interaction',toggleInteractionMode);
   });
 
   document.getElementById('object-context-close').addEventListener('click', () => {
@@ -829,17 +848,6 @@ class Desert extends Phaser.Scene{
     if(tradePollBusy||!window.StoicismSession?.api)return;tradePollBusy=true;
     try{
       const result=await window.StoicismSession.api('trade_list');
-      const session=window.StoicismSession;
-      if(!this.characterSaveTimer && !session.characterRefreshBusy){
-        session.characterRefreshBusy=true;
-        try{const latest=(await session.api('character_load')).character;
-          if(latest?.updated_at && latest.updated_at!==session.characterUpdatedAt){
-            session.isApplyingRemoteCharacter=true;
-            inventory.restore(latest);window.StoicismHealth?.loadPersistedState(latest);session.characterUpdatedAt=latest.updated_at;
-            session.isApplyingRemoteCharacter=false;
-          }
-        }finally{session.characterRefreshBusy=false;}
-      }
       tradeInbox.replaceChildren();
       for(const trade of result.trades||[]){
         const card=document.createElement('div');card.className='trade-offer';
@@ -854,6 +862,32 @@ class Desert extends Phaser.Scene{
   };
   this.refreshTrades = refreshTrades;
   refreshTrades();this.tradePollElapsed=0;
+  let characterPollBusy=false;
+  const refreshCharacter=async()=>{
+    const session=window.StoicismSession;
+    if(characterPollBusy||this.characterSaveTimer||!session?.api||session.characterRefreshBusy)return;
+    characterPollBusy=true;session.characterRefreshBusy=true;
+    try{
+      const latest=(await session.api('character_load')).character;
+      if(!latest?.updated_at||latest.updated_at===session.characterUpdatedAt)return;
+      const previous=window.StoicismHealth?.getState?.()||{};
+      let damage=0;
+      if(session.characterUpdatedAt&&latest.health){
+        for(const key of ['head','torso','leftArm','rightArm','leftLeg','rightLeg'])
+          damage+=Math.max(0,(Number(previous[key])||0)-(Number(latest.health[key])||0));
+      }
+      session.isApplyingRemoteCharacter=true;
+      try{
+        inventory.restore(latest);
+        window.StoicismHealth?.loadPersistedState(latest);
+        session.characterUpdatedAt=latest.updated_at;
+      }finally{session.isApplyingRemoteCharacter=false;}
+      if(damage>0)this.showDamageTaken(damage);
+    }catch(error){console.warn('Не удалось обновить состояние персонажа:',error);}
+    finally{session.characterRefreshBusy=false;characterPollBusy=false;}
+  };
+  this.refreshCharacter=refreshCharacter;
+  refreshCharacter();this.characterPollElapsed=0;
 
   this.input.on('pointerdown', p => {
     const world = this.cameras.main.getWorldPoint(p.x, p.y);
@@ -883,13 +917,14 @@ class Desert extends Phaser.Scene{
     if (remoteTarget) {
       if(this.selectingAttack){
         this.combatTarget=remoteTarget.username;
+        this.setMovementPath([],null,'combat-start');
         this.combatRepathElapsed=1000;this.combatAttackElapsed=0;
-        this.selectingAttack=false;attackButton.classList.remove('active');
+        this.selectingAttack=false;syncActionButtons();
         this.resourceToast.setText('Цель: '+remoteTarget.username).setColor('#f0c27b').setAlpha(1);
         this.toastRemaining=1500;
         context.hidden=true;
       }else if(this.selectingInteraction){
-        this.selectingInteraction=false;interactButton.classList.remove('active');
+        this.selectingInteraction=false;syncActionButtons();
         showPlayerMenu(remoteTarget.username,clickX,clickY);
       }else{
         const distance=Math.hypot(remoteTarget.remote.x-this.hero.x,remoteTarget.remote.y-this.hero.y);
@@ -899,47 +934,37 @@ class Desert extends Phaser.Scene{
       return;
     }
 
+    // Любое нажатие по миру вместо атаки/взаимодействия отменяет преследование.
+    this.combatTarget=null;
+    this.selectingAttack=false;
+    this.selectingInteraction=false;
+    syncActionButtons();
     const target = this.objects
       .filter(o => o.active && o.gameObject?.active &&
         o.gameObject.getBounds().contains(world.x, world.y))
       .sort((a, b) => b.gameObject.depth - a.gameObject.depth)[0];
 
     if (target) {
-      document.getElementById('object-context-title').textContent =
-        `${objectNames[target.type] || 'Объект'} (${target.sprite})`;
-      document.getElementById('object-context-description').textContent = '';
-      actions.replaceChildren();
-
-      if (target.type === 'small_rock') {
-        showAction('Собрать', equipment.hands >= 2, 'нужны обе руки',
-          () => beginGathering(target));
-      } else if (target.type === 'bush') {
-        showAction('Собрать', equipment.hands >= 2, 'нужны обе руки',
-          () => beginGathering(target));
-      } else if (target.type === 'boulder') {
-        showAction('Добыть', equipment.pickaxe, 'нужна кирка',
-          () => beginGathering(target));
-      } else if (target.type === 'tree') {
-        showAction('Добыть', equipment.axe, 'нужен топор',
-          () => beginGathering(target));
-      } else if (target.category === 'plant' || target.type === 'plant') {
-        document.getElementById('object-context-description').textContent =
-          'Опасный кактус. Не приближайся вплотную.';
-      } else {
-        const info = document.createElement('div');
-        info.className = 'resource-no-action';
-        info.textContent = 'Пока нельзя взаимодействовать с этим объектом.';
-        actions.append(info);
+      context.hidden=true;
+      if(target.category==='plant'||target.type==='plant'){
+        this.showResourceToast({Кактус:'Опасное растение'},false);
+        return;
       }
-
-      positionContext(clickX, clickY);
+      const required = target.type==='boulder' ? equipment.pickaxe
+        : target.type==='tree' ? equipment.axe
+        : equipment.hands>=2;
+      if(!required){
+        this.showResourceToast({},false);
+        return;
+      }
+      beginGathering(target);
       return;
     }
 
     context.hidden = true;
     const cell = this.worldToCell(world.x, world.y);
     if (this.blocked(cell.x, cell.y)) {
-      this.movementWatch.command = null;
+      this.setMovementPath([],null,'blocked-destination');
       return;
     }
     const from = this.worldToCell(this.hero.x, this.hero.y);
@@ -1215,6 +1240,8 @@ class Desert extends Phaser.Scene{
   this.presenceElapsed = (this.presenceElapsed || 0) + delta;
   this.tradePollElapsed = (this.tradePollElapsed || 0) + delta;
   if(this.tradePollElapsed>=10000){this.tradePollElapsed=0;this.refreshTrades?.();}
+  this.characterPollElapsed=(this.characterPollElapsed||0)+delta;
+  if(this.characterPollElapsed>=2500){this.characterPollElapsed=0;this.refreshCharacter?.();}
   if (this.presenceElapsed >= 2000) {
     this.presenceElapsed = 0;
     this.syncPresence?.();
@@ -1488,6 +1515,11 @@ class Desert extends Phaser.Scene{
     this.resourceToast
       .setPosition(this.hero.x, this.hero.y - this.hero.displayHeight * 0.8 - 25)
       .setAlpha(Math.min(1, this.toastRemaining / 350));
+  }
+  if(this.damageToastRemaining>0){
+    this.damageToastRemaining=Math.max(0,this.damageToastRemaining-delta);
+    this.damageToast.setPosition(this.hero.x,this.hero.y-this.hero.displayHeight-18)
+      .setAlpha(Math.min(1,this.damageToastRemaining/450));
   }
 
   if (!this.collection || this.collection.stage !== 'recovering') return;
