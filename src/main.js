@@ -650,11 +650,17 @@ class Desert extends Phaser.Scene{
   const attackButton=playerControls.querySelector('#player-attack-button');
   const interactButton=playerControls.querySelector('#player-interact-button');
   attackButton.addEventListener('click',()=>{
+    if(this.combatTarget){
+      this.combatTarget=null;this.path=[];
+      this.selectingAttack=false;attackButton.classList.remove('active');
+      return;
+    }
     this.selectingAttack=true;this.selectingInteraction=false;
     attackButton.classList.add('active');interactButton.classList.remove('active');
     context.hidden=true;
   });
   interactButton.addEventListener('click',()=>{
+    this.combatTarget=null;
     this.selectingInteraction=true;this.selectingAttack=false;
     interactButton.classList.add('active');attackButton.classList.remove('active');
     context.hidden=true;
