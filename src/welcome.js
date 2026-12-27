@@ -3,19 +3,42 @@ import './welcome.css';
 const screen = document.getElementById('welcome-screen');
 const enterButton = document.getElementById('welcome-enter');
 const errorMessage = document.getElementById('welcome-error');
+const nicknamePanel = document.getElementById('nickname-panel');
+const nicknameInput = document.getElementById('nickname-input');
+const nicknameSubmit = document.getElementById('nickname-submit');
+const API_URL = 'https://ynknghqlaiawksuekgtx.supabase.co/functions/v1/stoicism-api';
 
 screen.style.backgroundImage = `url("${import.meta.env.BASE_URL}assets/ui/welcome-background.jpg")`;
 
-enterButton.addEventListener('click', async () => {
-  if (enterButton.disabled) return;
+let authSession = null;
+let busy = false;
 
+async function api(action, payload = {}) {
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, session: authSession, ...payload })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || 'Ошибка соединения с сервером.');
+  return result;
+}
+
+function showError(message) {
+  errorMessage.textContent = message;
+  errorMessage.hidden = false;
+}
+
+async function startGame(profile, save) {
+  const telegram = window.Telegram?.WebApp;
+  telegram?.ready();
+  telegram?.expand();
+  window.StoicismSession = { apiUrl: API_URL, session: authSession, profile, save, api };
   enterButton.disabled = true;
-  errorMessage.hidden = true;
-  document.body.classList.add('game-active');
+  nicknameSubmit.disabled = true;
   screen.hidden = true;
-
+  document.body.classList.add('game-active');
   try {
-    // Игра и её интерфейсы создаются только после явного входа.
     await import('./main.js');
     await import('./health-hud.js');
     await import('./menu.js');
@@ -23,7 +46,80 @@ enterButton.addEventListener('click', async () => {
     console.error('Не удалось запустить Stoicism:', error);
     document.body.classList.remove('game-active');
     screen.hidden = false;
-    errorMessage.hidden = false;
+    showError('Не удалось загрузить игру. Попробуйте ещё раз.');
     enterButton.disabled = false;
+    nicknameSubmit.disabled = false;
   }
+}
+
+enterButton.addEventListener('click', async () => {
+  if (busy) return;
+  busy = true;
+  enterButton.disabled = true;
+  errorMessage.hidden = true;
+
+  const telegram = window.Telegram?.WebApp;
+  const initData = telegram?.initData;
+  if (!initData) {
+    showError('Открой игру через меню своего Telegram-бота. В обычном браузере вход недоступен.');
+    enterButton.disabled = false;
+    busy = false;
+    return;
+  }
+
+  try {
+    telegram.ready();
+    telegram.expand();
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'auth', initData })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'Не удалось подтвердить Telegram.');
+    authSession = result.session;
+
+    if (!result.profile?.username) {
+      enterButton.hidden = true;
+      nicknamePanel.hidden = false;
+      nicknameInput.focus();
+      busy = false;
+      return;
+    }
+
+    const loaded = await api('load');
+    busy = false;
+    await startGame(result.profile, loaded.save);
+  } catch (error) {
+    console.error('Ошибка авторизации Stoicism:', error);
+    showError(error.message || 'Не удалось войти через Telegram.');
+    enterButton.disabled = false;
+    busy = false;
+  }
+});
+
+nicknameSubmit.addEventListener('click', async () => {
+  if (busy) return;
+  const username = nicknameInput.value.trim();
+  if (!/^[A-Za-z]{3,14}$/.test(username)) {
+    showError('Ник должен содержать 3–14 английских букв без цифр.');
+    return;
+  }
+  busy = true;
+  nicknameSubmit.disabled = true;
+  errorMessage.hidden = true;
+  try {
+    const created = await api('set_username', { username });
+    const loaded = await api('load');
+    busy = false;
+    await startGame(created.profile, loaded.save);
+  } catch (error) {
+    showError(error.message || 'Не удалось сохранить ник.');
+    nicknameSubmit.disabled = false;
+    busy = false;
+  }
+});
+
+nicknameInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter') nicknameSubmit.click();
 });

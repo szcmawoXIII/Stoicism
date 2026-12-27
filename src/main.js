@@ -239,6 +239,48 @@ class Desert extends Phaser.Scene{
    .setOrigin(0.5,1)
    .setDepth(start.y*10+100);
   this.hero.setScale(0.78);
+
+  // Восстанавливаем позицию только в пределах проходимой части текущей карты.
+  const savedGame = window.StoicismSession?.save;
+  if (savedGame?.map_id === 'desert' && Number.isFinite(savedGame.x) && Number.isFinite(savedGame.y)) {
+    const savedCell = this.worldToCell(savedGame.x, savedGame.y);
+    if (!this.blocked(savedCell.x, savedCell.y)) {
+      this.hero.setPosition(savedGame.x, savedGame.y);
+      const directionIndex = DIRECTIONS_8.indexOf(savedGame.direction);
+      if (directionIndex >= 0) {
+        this.heroDirection8 = savedGame.direction;
+        this.heroDirection = CARDINAL_FALLBACK[directionIndex];
+        this.hero.setTexture(`hero_${this.heroDirection}_0`);
+      }
+    }
+  }
+
+  const playerName = window.StoicismSession?.profile?.username || '';
+  this.playerNameLabel = this.add.text(this.hero.x, this.hero.y - 58, playerName, {
+    fontFamily: 'Arial', fontSize: '13px', fontStyle: 'bold',
+    color: '#f0d8b2', stroke: '#171412', strokeThickness: 4,
+    align: 'center'
+  }).setOrigin(0.5, 1).setDepth(100005);
+
+  this.saveElapsed = 0;
+  this.persistPosition = () => {
+    const session = window.StoicismSession;
+    if (!session?.session || !session.apiUrl || !this.hero?.active) return;
+    const payload = {
+      action: 'save', session: session.session, map_id: 'desert',
+      x: this.hero.x, y: this.hero.y, direction: this.heroDirection8
+    };
+    fetch(session.apiUrl, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload), keepalive: true
+    }).catch(error => console.warn('Не удалось сохранить позицию:', error));
+  };
+  this.events.once('shutdown', this.persistPosition);
+  window.addEventListener('pagehide', this.persistPosition);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') this.persistPosition();
+  });
+
   this.speed=137.18;
   this.cameras.main.startFollow(this.hero,true,.08,.08);this.cameras.main.setZoom(1.0);
   this.path=[];
@@ -751,6 +793,17 @@ class Desert extends Phaser.Scene{
   this.hero.setDepth(this.hero.y*10+100);
   this.heroShadow.setPosition(this.hero.x,this.hero.y-3);
   this.heroShadow.setDepth((this.hero.y-3)*10+99);
+
+  if (this.playerNameLabel) {
+    this.playerNameLabel.setPosition(this.hero.x, this.hero.y - this.hero.displayHeight - 10);
+    this.playerNameLabel.setDepth(this.hero.y * 10 + 102);
+  }
+
+  this.saveElapsed = (this.saveElapsed || 0) + delta;
+  if (this.saveElapsed >= 15000) {
+    this.saveElapsed = 0;
+    this.persistPosition?.();
+  }
 
   // Кактусы наносят урон при соприкосновении с телом персонажа.
   this.cactusDamageCooldown = Math.max(0, this.cactusDamageCooldown - delta);
