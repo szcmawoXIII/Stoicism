@@ -47,6 +47,46 @@ class Desert extends Phaser.Scene{
   }
  }
  create(){
+  // Диагностика ошибок игрового цикла: не даём одной ошибке скрыться
+  // за остановкой Phaser и сохраняем точный текст для проверки на мобильном.
+  this.reportGameError = (source, error) => {
+   const message = error?.stack || error?.message || String(error);
+   console.error('[Stoicism]', source, error);
+   window.StoicismLastGameError = { source, message, at: new Date().toISOString() };
+   let panel = document.getElementById('stoicism-game-error');
+   if (!panel) {
+    panel = document.createElement('pre');
+    panel.id = 'stoicism-game-error';
+    Object.assign(panel.style, {
+     position:'fixed', left:'8px', right:'8px', bottom:'8px', zIndex:'2147483647',
+     maxHeight:'38vh', overflow:'auto', margin:'0', padding:'10px',
+     background:'rgba(35,8,8,.96)', color:'#fff', border:'1px solid #e66',
+     borderRadius:'8px', font:'12px/1.4 monospace', whiteSpace:'pre-wrap',
+     pointerEvents:'auto'
+    });
+    document.body.append(panel);
+   }
+   panel.textContent = 'ОШИБКА ИГРЫ · ' + source + '\\n' + message;
+  };
+  if (!window.__stoicismErrorHooksInstalled) {
+   window.__stoicismErrorHooksInstalled = true;
+   window.addEventListener('error', event => {
+    window.StoicismLastGameError = {
+     source:'window.error',
+     message:event.error?.stack || event.message || 'Unknown error',
+     at:new Date().toISOString()
+    };
+    console.error('[Stoicism] window.error', event.error || event.message);
+   });
+   window.addEventListener('unhandledrejection', event => {
+    window.StoicismLastGameError = {
+     source:'unhandledrejection',
+     message:event.reason?.stack || event.reason?.message || String(event.reason),
+     at:new Date().toISOString()
+    };
+    console.error('[Stoicism] unhandledrejection', event.reason);
+   });
+  }
   this.cameras.main.setBackgroundColor('#263a38');
   this.map=[]; this.objects=[];
   const riverX=y=>24+3.5*Math.sin(y*.18);
@@ -903,7 +943,15 @@ class Desert extends Phaser.Scene{
   return smooth;
  }
 
- update(_, delta) {
+ update(time, delta) {
+  try {
+   this.updateFrame(time, delta);
+  } catch (error) {
+   this.reportGameError?.('Ошибка игрового цикла', error);
+  }
+ }
+
+ updateFrame(_, delta) {
   const task = this.collection;
 
   // Запоминаем, двигался ли персонаж в этом кадре.
