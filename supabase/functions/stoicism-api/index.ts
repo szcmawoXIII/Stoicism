@@ -178,17 +178,82 @@ Deno.serve(async (req) => {
     }
     if (body.action === "character_save") {
       const { inventory, equipment, health, bandages } = body;
-      const validInventory = Array.isArray(inventory) && inventory.length === 10 && inventory.every(slot => slot === null || (slot && typeof slot.item === "string" && /^[a-z_]{2,32}$/.test(slot.item) && Number.isInteger(slot.amount) && slot.amount >= 1 && slot.amount <= 10));
-      const validEquipment = equipment && typeof equipment === "object" && [null,"axe","pickaxe"].includes(equipment.rightHand) && [null,"axe","pickaxe"].includes(equipment.leftHand);
+      const validEquipment = equipment && typeof equipment === "object" &&
+        [null,"axe","pickaxe","lehas_staff"].includes(equipment.rightHand) &&
+        [null,"axe","pickaxe","lehas_staff"].includes(equipment.leftHand) &&
+        [null,"satchel"].includes(equipment.back ?? null) &&
+        ((equipment.rightHand === "lehas_staff") === (equipment.leftHand === "lehas_staff")) &&
+        ((equipment.rightHand === "pickaxe") === (equipment.leftHand === "pickaxe"));
+      const expectedSlots = equipment?.back === "satchel" ? 15 : 10;
+      const validInventory = Array.isArray(inventory) && inventory.length === expectedSlots &&
+        inventory.every(slot => slot === null || (slot && typeof slot.item === "string" &&
+          /^[a-z_]{2,32}$/.test(slot.item) && Number.isInteger(slot.amount) && slot.amount >= 1 && slot.amount <= 10));
       const healthKeys = ["head","torso","leftArm","rightArm","leftLeg","rightLeg","consciousness","blood"];
       const validHealth = health && healthKeys.every(k => Number.isInteger(health[k]) && health[k] >= 0 && health[k] <= 100);
       const bandageKeys = ["torso","leftArm","rightArm","leftLeg","rightLeg"];
       const validBandages = bandages && bandageKeys.every(k => Array.isArray(bandages[k]) && bandages[k].length <= 20 && bandages[k].every(z => z && Number.isInteger(z.start) && Number.isInteger(z.end) && Number.isInteger(z.ticks) && Number.isInteger(z.maxTicks) && Number.isFinite(z.nextTickAt) && z.start >= 0 && z.end <= 100 && z.end > z.start && z.ticks >= 0 && z.maxTicks >= 1 && z.ticks <= z.maxTicks));
       if (!validInventory || !validEquipment || !validHealth || !validBandages) return json({ error: "Invalid character state" }, 400);
+      const {data:previous,error:previousError}=await db.from("character_states").select("inventory,equipment").eq("telegram_id",telegramId).maybeSingle();
+      if(previousError) throw previousError;
+      const hadPersonalStaff=(previous?.inventory||[]).some((slot:any)=>slot?.item==="lehas_staff") ||
+        previous?.equipment?.rightHand==="lehas_staff" || previous?.equipment?.leftHand==="lehas_staff";
+      const keepsPersonalStaff=(inventory||[]).some((slot:any)=>slot?.item==="lehas_staff") ||
+        equipment.rightHand==="lehas_staff" || equipment.leftHand==="lehas_staff";
+      if(hadPersonalStaff && !keepsPersonalStaff) return json({error:"Личный предмет нельзя выбросить."},400);
       const { data, error } = await db.from("character_states").upsert({ telegram_id:telegramId, inventory, equipment, health, bandages, updated_at:new Date().toISOString() }, { onConflict:"telegram_id" }).select("updated_at").single();
       if (error) throw error;
       return json({ saved:true, updated_at:data.updated_at });
     }
+    if (body.action === "admin_grant_item" || body.action === "admin_heal_player") {
+      const {data:admin,error:adminError}=await db.from("profiles").select("username").eq("telegram_id",telegramId).single();
+      if(adminError) throw adminError;
+      if(String(admin.username).toLowerCase()!=="zloiminet") return json({error:"Недостаточно прав."},403);
+      const username=String(body.username||"").trim();
+      if(!/^[A-Za-z]{3,14}$/.test(username)) return json({error:"Укажи ник игрока."},400);
+      const {data:target,error:targetError}=await db.from("profiles").select("telegram_id,username").ilike("username",username).maybeSingle();
+      if(targetError) throw targetError;
+      if(!target) return json({error:"Игрок не найден."},404);
+      const {data:state,error:stateError}=await db.from("character_states").select("*").eq("telegram_id",target.telegram_id).maybeSingle();
+      if(stateError) throw stateError;
+      const emptyHealth={head:100,torso:100,leftArm:100,rightArm:100,leftLeg:100,rightLeg:100,consciousness:100,blood:100};
+      if(body.action==="admin_heal_player"){
+        const {error}=await db.from("character_states").upsert({
+          telegram_id:target.telegram_id,inventory:state?.inventory||Array(10).fill(null),
+          equipment:state?.equipment||{rightHand:null,leftHand:null,back:null},
+          health:emptyHealth,bandages:{torso:[],leftArm:[],rightArm:[],leftLeg:[],rightLeg:[]},updated_at:new Date().toISOString()
+        },{onConflict:"telegram_id"});
+        if(error) throw error;
+        return json({healed:true,username:target.username});
+      }
+      const item=String(body.item||"");
+      const amount=Number(body.amount||1);
+      const allowed=new Set(["stone","branch","straw","rope","wood","bandage","axe","pickaxe","satchel"]);
+      if(!allowed.has(item)||!Number.isInteger(amount)||amount<1||amount>50) return json({error:"Недопустимый предмет или количество."},400);
+      const slots=[...(state?.inventory||Array(10).fill(null))];
+      const capacity=state?.equipment?.back==="satchel"?15:10;
+      while(slots.length<capacity) slots.push(null);
+      let left=amount;
+      for(const slot of slots){if(slot?.item===item&&slot.amount<10){const n=Math.min(left,10-slot.amount);slot.amount+=n;left-=n;if(!left)break;}}
+      while(left>0){const index=slots.findIndex(slot=>slot===null);if(index<0)return json({error:"У игрока нет свободного места."},400);const n=Math.min(left,10);slots[index]={item,amount:n};left-=n;}
+      const {error}=await db.from("character_states").upsert({
+        telegram_id:target.telegram_id,inventory:slots,equipment:state?.equipment||{rightHand:null,leftHand:null,back:null},
+        health:state?.health||emptyHealth,bandages:state?.bandages||{torso:[],leftArm:[],rightArm:[],leftLeg:[],rightLeg:[]},updated_at:new Date().toISOString()
+      },{onConflict:"telegram_id"});
+      if(error) throw error;
+      return json({granted:true,username:target.username,item,amount});
+    }
+
+    if (body.action === "attack_player") {
+      const username=String(body.username||"").trim(), part=String(body.part||"");
+      if(!/^[A-Za-z]{3,14}$/.test(username)||!["torso","leftArm","rightArm","leftLeg","rightLeg"].includes(part)) return json({error:"Некорректная цель атаки."},400);
+      const {data:target,error:targetError}=await db.from("profiles").select("telegram_id,username").ilike("username",username).maybeSingle();
+      if(targetError) throw targetError;
+      if(!target||target.telegram_id===telegramId) return json({error:"Игрок не найден."},404);
+      const {data:result,error}=await db.rpc("stoicism_attack_player",{p_attacker:telegramId,p_target:target.telegram_id,p_part:part});
+      if(error) throw error;
+      return json({username:target.username,...result});
+    }
+
     if (body.action === "inspect_player" || body.action === "inspect_health") {
       const username = String(body.username || "").trim();
       if (!/^[A-Za-z]{3,14}$/.test(username)) return json({error:"Игрок не найден."},404);
@@ -202,7 +267,7 @@ Deno.serve(async (req) => {
       const { data: state, error: stateError } = await db.from("character_states").select("inventory,equipment,health").eq("telegram_id",target.telegram_id).maybeSingle();
       if (stateError) throw stateError;
       const c = state ?? {inventory:Array(10).fill(null),equipment:{rightHand:null,leftHand:null},health:{head:100,torso:100,leftArm:100,rightArm:100,leftLeg:100,rightLeg:100,consciousness:100,blood:100}};
-      return json({player:{username:target.username,equipment:c.equipment,inventory:body.action==="inspect_player"?c.inventory:undefined,health:body.action==="inspect_health"?c.health:undefined}});
+      return json({player:{username:target.username,equipment:c.equipment,health:body.action==="inspect_health"?c.health:undefined}});
     }
     if (body.action === "heal_player") {
       const username=String(body.username||"").trim(), part=String(body.part||"");
@@ -232,6 +297,7 @@ Deno.serve(async (req) => {
       const {data:online,error:oe}=await db.from("online_players").select("map_id,last_seen").eq("telegram_id",target.telegram_id).gt("last_seen",new Date(Date.now()-20_000).toISOString()).maybeSingle(); if(oe) throw oe;
       if(!online||online.map_id!=="desert") return json({error:"Игрок сейчас недоступен."},404);
       const {data:own,error:ie}=await db.from("character_states").select("inventory").eq("telegram_id",telegramId).maybeSingle(); if(ie) throw ie;
+      if(Object.prototype.hasOwnProperty.call(items,"lehas_staff")) return json({error:"Личный предмет нельзя передавать."},400);
       for(const [item,amount] of Object.entries(items)){const total=(own?.inventory||[]).reduce((sum,s)=>sum+(s?.item===item?s.amount:0),0);if(total<amount)return json({error:"В инвентаре недостаточно предметов."},400);}
       const {data:trade,error}=await db.from("player_trades").insert({sender_id:telegramId,receiver_id:target.telegram_id,items}).select("id").single(); if(error) throw error;
       return json({created:true,tradeId:trade.id});
