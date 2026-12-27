@@ -24,7 +24,7 @@ class Desert extends Phaser.Scene{
   this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
   this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
-  this.load.image('desert_ground','assets/tiles/desert_ground_sand_v5.png');
+  this.load.image('desert_ground','assets/tiles/desert_sand_tile_seamless.png');
   this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
   this.load.image('ocean_surface','assets/desert_pack/desert_water_surfaces/ocean.png');
   this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
@@ -188,7 +188,6 @@ class Desert extends Phaser.Scene{
    const ctx=composite.getContext();
    ctx.clearRect(0,0,worldWidth,worldHeight);
    ctx.drawImage(baseWorld,0,0);
-   const ground=this.textures.get('desert_ground').getSourceImage();
 
    // Океан: прямоугольник и контур острова должны быть одним путём.
    // Режим even-odd оставляет остров прозрачным для нижнего слоя суши.
@@ -216,7 +215,7 @@ class Desert extends Phaser.Scene{
    ctx.save();
    drawPolygon(ctx,islandCorners);
    ctx.clip();
-   ctx.drawImage(ground,468,118,2496,1248);
+   drawTiledPattern(ctx,'desert_ground',0.62);
    ctx.restore();
 
    // Река получает три водных пояса: мелководье, переходную кромку и русло.
