@@ -1338,12 +1338,13 @@ class Desert extends Phaser.Scene{
   // Проверяем таймеры респавна четыре раза в секунду вместо каждого кадра.
   this.respawnCheckElapsed = (this.respawnCheckElapsed || 0) + delta;
   if (this.respawnCheckElapsed >= 250) {
+    const respawnDelta = this.respawnCheckElapsed;
     this.respawnCheckElapsed = 0;
     // Возвращаем собранные ресурсы через 30 секунд в новом свободном месте.
     for (const obj of this.objects) {
     if (obj.active || obj.respawnTimer === null) continue;
 
-    obj.respawnTimer -= delta;
+    obj.respawnTimer -= respawnDelta;
     if (obj.respawnTimer > 0) continue;
 
     let location = null;
