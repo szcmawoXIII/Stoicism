@@ -1290,7 +1290,12 @@ class Desert extends Phaser.Scene{
   if (!this.collection || this.collection.stage !== 'recovering') return;
   if (activeProgress < 1) return;
 
-  const target = this.collection.target;
+  // Снимаем блокировку управления до выдачи предметов и удаления объекта.
+  // Если один из побочных вызовов завершится ошибкой, игрок не останется
+  // навсегда в состоянии сбора: обработчик карты проверяет this.collection.
+  const completedCollection = this.collection;
+  this.collection = null;
+  const target = completedCollection.target;
   let rewards = {};
 
   if (target.type === 'small_rock') {
@@ -1316,25 +1321,32 @@ class Desert extends Phaser.Scene{
     }
   }
 
-  if (!inventory.addMany(rewards)) {
+  try {
+    if (!inventory.addMany(rewards)) {
+      this.showResourceToast({}, false);
+      return;
+    }
+
+    // Помечаем ресурс использованным до визуального удаления, чтобы
+    // исключить повторную выдачу при ошибке в графической очистке.
+    target.active = false;
     target.gathering = false;
+    target.respawnTimer = 30000;
+    const gameObject = target.gameObject;
+    target.gameObject = null;
+    if (gameObject?.active) gameObject.destroy();
+
+    this.showResourceToast(rewards, true);
+  } catch (error) {
+    console.error('Ошибка при завершении сбора ресурса:', error);
+    target.gathering = false;
+    this.showResourceToast({}, false);
+  } finally {
+    target.gathering = false;
+    this.collection = null;
     const idleKey = `hero_${this.heroDirection}_0`;
     if (this.textures.exists(idleKey)) this.hero.setTexture(idleKey);
-    this.showResourceToast({}, false);
-    this.collection = null;
-    return;
   }
-
-  target.active = false;
-  target.gathering = false;
-  target.gameObject.destroy();
-  target.gameObject = null;
-  target.respawnTimer = 30000;
-
-  const idleKey = `hero_${this.heroDirection}_0`;
-  if (this.textures.exists(idleKey)) this.hero.setTexture(idleKey);
-  this.showResourceToast(rewards, true);
-  this.collection = null;
  }
 
 }
