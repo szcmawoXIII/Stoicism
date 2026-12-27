@@ -56,7 +56,8 @@ class Desert extends Phaser.Scene{
    userAgent: navigator.userAgent,
    screen: {width:screen.width,height:screen.height,devicePixelRatio:devicePixelRatio},
    viewport: {width:innerWidth,height:innerHeight},
-   errors: crashLog.slice(-20)
+   errors: crashLog.slice(-20),
+   movement: window.StoicismMovementDiagnostics?.() || null
   });
   this.reportGameError = (source, error) => {
    const entry = {
@@ -79,9 +80,9 @@ class Desert extends Phaser.Scene{
      boxShadow:'0 4px 24px rgba(0,0,0,.5)', display:'grid', gap:'8px'
     });
     const heading = document.createElement('strong');
-    heading.textContent = 'Игра столкнулась с ошибкой';
+    heading.textContent = source === 'movement-stall-watchdog' ? 'Обнаружено зависание движения' : 'Игра столкнулась с ошибкой';
     const detail = document.createElement('div');
-    detail.textContent = 'Скопируй краш-репорт и отправь его разработчику.';
+    detail.textContent = 'Скопируй отчёт и отправь его разработчику.';
     const copy = document.createElement('button');
     copy.type = 'button';
     copy.textContent = 'Скопировать краш-репорт';
@@ -444,8 +445,25 @@ class Desert extends Phaser.Scene{
   this.speed=137.18;
   this.cameras.main.startFollow(this.hero,true,.08,.08);this.cameras.main.setZoom(1.0);
   this.path=[];
-
-
+  this.movementWatch = {
+    lastX: this.hero.x, lastY: this.hero.y,
+    lastProgressAt: performance.now(), command: null, reported: false,
+    lastPathLength: 0
+  };
+  window.StoicismMovementDiagnostics = () => ({
+    hero: { x: this.hero?.x, y: this.hero?.y, active: this.hero?.active, texture: this.hero?.texture?.key },
+    pathLength: this.path?.length ?? null,
+    nextPathPoint: this.path?.[0] || null,
+    speed: this.speed,
+    direction: this.heroDirection8,
+    collection: this.collection ? { stage: this.collection.stage, elapsed: this.collection.elapsed, target: this.collection.target?.id } : null,
+    worldTask: this.worldTask ? { label: this.worldTask.label, elapsed: this.worldTask.elapsed } : null,
+    input: { pointerDown: !!this.input?.activePointer?.isDown, interactionMode: !!this.interactionMode },
+    command: this.movementWatch?.command || null,
+    sceneActive: this.scene?.isActive?.() ?? null,
+    lastProgressAt: this.movementWatch?.lastProgressAt || null,
+    sampledAt: new Date().toISOString()
+  });
 
   // Состояние сбора и общая система длительных действий.
   this.collection = null;
@@ -879,9 +897,18 @@ class Desert extends Phaser.Scene{
     context.hidden = true;
 
     const cell = this.worldToCell(world.x, world.y);
-    if (this.blocked(cell.x, cell.y)) return;
+    if (this.blocked(cell.x, cell.y)) {
+      this.movementWatch.command = null;
+      return;
+    }
     const from = this.worldToCell(this.hero.x, this.hero.y);
     this.path = this.findPath(from, cell);
+    this.movementWatch.command = this.path.length ? {
+      target: this.iso(cell.x, cell.y), cell,
+      issuedAt: performance.now(), pathLength: this.path.length
+    } : null;
+    this.movementWatch.reported = false;
+    this.movementWatch.lastProgressAt = performance.now();
   });
 
  }
@@ -982,6 +1009,29 @@ class Desert extends Phaser.Scene{
  update(time, delta) {
   try {
    this.updateFrame(time, delta);
+   const watch = this.movementWatch;
+   if (watch && this.hero?.active) {
+    const now = performance.now();
+    const moved = Math.hypot(this.hero.x - watch.lastX, this.hero.y - watch.lastY);
+    if (moved > 0.8) {
+      watch.lastX = this.hero.x;
+      watch.lastY = this.hero.y;
+      watch.lastProgressAt = now;
+    }
+    const command = watch.command;
+    if (command && !watch.reported) {
+      const remaining = Math.hypot(command.target.x - this.hero.x, command.target.y - this.hero.y);
+      if (remaining < 45) {
+        watch.command = null;
+      } else if (this.path.length > 0 && now - watch.lastProgressAt > 2800) {
+        watch.reported = true;
+        this.reportGameError?.('movement-stall-watchdog', new Error('Персонаж не меняет координаты при активном маршруте'));
+      } else if (this.path.length === 0 && now - command.issuedAt > 1100) {
+        watch.reported = true;
+        this.reportGameError?.('movement-stall-watchdog', new Error('Маршрут исчез до достижения выбранной точки'));
+      }
+    }
+   }
   } catch (error) {
    this.reportGameError?.('Ошибка игрового цикла', error);
    this.scene.pause();
