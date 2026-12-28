@@ -208,20 +208,28 @@ class Desert extends Phaser.Scene{
    drawTiledPattern(ctx,'desert_ground',1.0);
    ctx.restore();
 
-   // Река использует ту же фактуру воды, что и океан:
-   // старый river.png содержал резкую синюю кромку.
+   // Возвращаем проверенную геометрию русла: три вложенные зоны.
+   // Океанская плитка здесь не подходит — на широком участке она
+   // визуально превращает русло в прямую синюю полосу.
    ctx.save();
-   drawPolygon(ctx,riverPolygon(2.15));
+   drawPolygon(ctx,riverPolygon(2.25));
    ctx.clip();
-   ctx.globalAlpha=0.58;
-   drawTiledPattern(ctx,'ocean_surface',1.0);
+   drawTiledPattern(ctx,'shallows_surface',1.0);
    ctx.restore();
 
    ctx.save();
-   drawPolygon(ctx,riverPolygon(1.62));
+   ctx.beginPath();
+   tracePolygon(ctx,riverPolygon(1.92));
+   tracePolygon(ctx,riverPolygon(1.62));
+   ctx.clip('evenodd');
+   ctx.globalAlpha=0.72;
+   drawTiledPattern(ctx,'coast_surface',1.0);
+   ctx.restore();
+
+   ctx.save();
+   drawPolygon(ctx,riverPolygon(1.55));
    ctx.clip();
-   ctx.globalAlpha=0.94;
-   drawTiledPattern(ctx,'ocean_surface',1.0);
+   drawTiledPattern(ctx,'river_surface',0.22);
    ctx.restore();
    composite.refresh();
    this.add.image(0,0,'world_static_composite').setOrigin(0,0).setDepth(-1100);
