@@ -24,7 +24,7 @@ class Desert extends Phaser.Scene{
   this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
   this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
-  this.load.image('world_art','assets/tiles/desert_world_art.svg');
+  this.load.image('world_art','assets/tiles/desert_world_art_v2.webp');
   this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
   this.load.image('ocean_surface','assets/tiles/ocean_reference.webp');
   this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
