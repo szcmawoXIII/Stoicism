@@ -860,3 +860,81 @@ body.ui-booting #game-menu {
 .inventory-use-button:active,
 .inventory-destroy-button:active { background: #66513a; }
 .inventory-list-item { column-gap: 8px; }
+
+
+/* Item description context menu and aligned inventory action controls. */
+.inventory-list-item {
+  flex-wrap: nowrap;
+  column-gap: 8px;
+}
+.inventory-list-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inventory-inspect-button,
+.inventory-use-button,
+.inventory-destroy-button {
+  box-sizing: border-box;
+  width: 27px;
+  min-width: 27px;
+  max-width: 27px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 27px;
+  display: inline-grid;
+  place-items: center;
+  justify-content: center;
+  align-content: center;
+  text-align: center;
+  line-height: 24px;
+  font-family: Arial, "Noto Color Emoji", "Apple Color Emoji", sans-serif;
+  font-size: 14px;
+  vertical-align: middle;
+}
+.inventory-destroy-button {
+  font-size: 13px;
+  text-indent: 0;
+  transform: none;
+}
+.inventory-item-context-menu {
+  position: fixed;
+  z-index: 10100;
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  padding: 12px 34px 12px 12px;
+  border: 1px solid #88704f;
+  border-radius: 6px;
+  background: rgba(23, 20, 17, .98);
+  box-shadow: 0 5px 18px #000d;
+  color: #d8c8ad;
+}
+.inventory-item-context-title {
+  display: block;
+  margin-bottom: 6px;
+  color: #e0c49b;
+  font-size: 12px;
+}
+.inventory-item-context-description {
+  margin: 0;
+  color: #c8b99f;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.inventory-item-context-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d8c8ad;
+  font-size: 22px;
+  line-height: 22px;
+}
