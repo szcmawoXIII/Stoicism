@@ -11,6 +11,23 @@ const CARDINAL_FALLBACK = [
  'right','right','down','left','left','up','up','right'
 ];
 const depthBucket = y => Math.round(y / 6) * 60;
+const islandCoastRadius = angle => 1
+ + 0.035 * Math.sin(angle * 5 + 0.8)
+ + 0.020 * Math.sin(angle * 9 - 1.4)
+ + 0.010 * Math.cos(angle * 15 + 0.3);
+const isOutsideIslandCell = (x, y) => {
+ const dx = (x - y - 6) / 48;
+ const dy = (x + y - 54) / 48;
+ const angle = Math.atan2(dy, dx);
+ const exponent = 1.75;
+ const diagonalShape = Math.pow(
+  Math.pow(Math.abs(Math.cos(angle)), exponent) +
+  Math.pow(Math.abs(Math.sin(angle)), exponent),
+  -1 / exponent
+ );
+ const distance = Math.hypot(dx, dy) / diagonalShape;
+ return distance > islandCoastRadius(angle);
+};
 const RESOURCE_ACTIONS = {
  small_rock: { kind:'gather', label:'Сбор камня', prepare:300, work:1050, recover:350 },
  bush:      { kind:'gather', label:'Сбор куста', prepare:320, work:1100, recover:380 },
@@ -137,8 +154,7 @@ class Desert extends Phaser.Scene{
   this.cameras.main.setBackgroundColor('#263a38');
   this.map=[]; this.objects=[];
   const riverX=y=>24+3.5*Math.sin(y*.18);
-  const isOutsideIsland=(x,y)=>
-   Math.abs((x-y)-6)/48 + Math.abs((x+y)-54)/48 > 1.04;
+  const isOutsideIsland=isOutsideIslandCell;
   // Карта сохраняет прежние координаты и логику проходимости.
   this.map=[];
   for(let y=0;y<H;y++){
@@ -198,25 +214,47 @@ class Desert extends Phaser.Scene{
    .setTileScale(0.28,0.28)
    .setDepth(-1100);
 
+  // Единый органический контур: округлая береговая линия с небольшими
+  // естественными изгибами. Тот же расчёт используется для границ проходимости.
+  const islandCoastPoints = [];
+  const coastSegments = 240;
+  for (let i = 0; i <= coastSegments; i++) {
+   const angle = (i / coastSegments) * Math.PI * 2;
+   const radius = islandCoastRadius(angle);
+   const exponent = 1.75;
+   const diagonalShape = Math.pow(
+    Math.pow(Math.abs(Math.cos(angle)), exponent) +
+    Math.pow(Math.abs(Math.sin(angle)), exponent),
+    -1 / exponent
+   );
+   const distance = radius * diagonalShape;
+   const u = 6 + 48 * distance * Math.cos(angle);
+   const v = 54 + 48 * distance * Math.sin(angle);
+   islandCoastPoints.push({
+    x: W * TW / 2 + u * TW / 2,
+    y: 40 + v * TH / 2
+   });
+  }
+
   const islandMaskGraphics = this.make.graphics({x:0,y:0,add:false});
   islandMaskGraphics.fillStyle(0xffffff,1);
   islandMaskGraphics.beginPath();
-  islandMaskGraphics.moveTo(1716,118);
-  islandMaskGraphics.lineTo(2964,742);
-  islandMaskGraphics.lineTo(1716,1366);
-  islandMaskGraphics.lineTo(468,742);
+  islandMaskGraphics.moveTo(islandCoastPoints[0].x,islandCoastPoints[0].y);
+  for (const point of islandCoastPoints.slice(1)) {
+   islandMaskGraphics.lineTo(point.x,point.y);
+  }
   islandMaskGraphics.closePath();
   islandMaskGraphics.fillPath();
 
-  // Органический прибой: прозрачная волновая текстура ограничена широкой береговой зоной.
-  // Полоса пересекает кромку суши, поэтому пена и мелководье видны с обеих сторон.
+  // Узкая полоса прибоя касается только самой кромки берега.
+  // Внутренняя часть острова остаётся чистой песчаной текстурой.
   const coastBandGraphics = this.make.graphics({x:0,y:0,add:false});
-  coastBandGraphics.lineStyle(142,0xffffff,1);
+  coastBandGraphics.lineStyle(54,0xffffff,1);
   coastBandGraphics.beginPath();
-  coastBandGraphics.moveTo(1716,118);
-  coastBandGraphics.lineTo(2964,742);
-  coastBandGraphics.lineTo(1716,1366);
-  coastBandGraphics.lineTo(468,742);
+  coastBandGraphics.moveTo(islandCoastPoints[0].x,islandCoastPoints[0].y);
+  for (const point of islandCoastPoints.slice(1)) {
+   coastBandGraphics.lineTo(point.x,point.y);
+  }
   coastBandGraphics.closePath();
   coastBandGraphics.strokePath();
   const coastBandMask = coastBandGraphics.createGeometryMask();
@@ -1126,8 +1164,7 @@ class Desert extends Phaser.Scene{
  worldToCell(wx,wy){const a=wx-W*TW/2,b=wy-40;return {x:Math.round(a/TW+b/TH),y:Math.round(b/TH-a/TW)};}
  blocked(x,y){
   if(x<0||x>=W||y<0||y>=H)return true;
-  const outside=
-   Math.abs((x-y)-6)/48 + Math.abs((x+y)-54)/48 > 1.04;
+  const outside=isOutsideIslandCell(x,y);
   const rx=24+3.5*Math.sin(y*.18);
   return outside || (Math.abs(x-rx)<=1 && y!==24);
  }
