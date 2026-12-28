@@ -197,7 +197,7 @@ class Desert extends Phaser.Scene{
    ctx.rect(0,0,worldWidth,worldHeight);
    tracePolygon(ctx,outerCorners);
    ctx.clip('evenodd');
-   drawTiledPattern(ctx,'ocean_surface',0.28);
+   drawTiledPattern(ctx,'ocean_surface',1.0);
    ctx.restore();
 
    // Береговая полоса: отдельный слой между внешним и внутренним контурами.
@@ -216,7 +216,7 @@ class Desert extends Phaser.Scene{
    ctx.save();
    drawPolygon(ctx,islandCorners);
    ctx.clip();
-   drawTiledPattern(ctx,'desert_ground',0.62);
+   drawTiledPattern(ctx,'desert_ground',2.0);
    ctx.restore();
 
    // Река получает три водных пояса: мелководье, переходную кромку и русло.
@@ -258,7 +258,7 @@ class Desert extends Phaser.Scene{
    outerMaskGraphics.fillStyle(0xffffff,1).fillPoints(outerCorners,true);
    const outerMask=outerMaskGraphics.createGeometryMask();outerMask.invertAlpha=true;
    this.add.tileSprite(1560,742,6000,4000,'ocean_surface')
-    .setTileScale(0.28).setDepth(-1090).setMask(outerMask);
+    .setTileScale(1.0).setDepth(-1090).setMask(outerMask);
    const shallowG=this.make.graphics({x:0,y:0,add:false});
    shallowG.fillStyle(0xffffff,1).fillPoints(riverPolygon(2.0),true);
    this.add.tileSprite(1560,742,6000,4000,'shallows_surface')
