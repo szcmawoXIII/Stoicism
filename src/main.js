@@ -148,7 +148,7 @@ class Desert extends Phaser.Scene{
   islandMaskGraphics.beginPath();
   islandMaskGraphics.moveTo(1716,118); // клетка (6,0)
   islandMaskGraphics.lineTo(2964,742); // клетка (54,0)
-  islandMaskGraphics.lineTo(1560,1372); // клетка (54,48)
+  islandMaskGraphics.lineTo(1716,1366); // клетка (54,48)
   islandMaskGraphics.lineTo(468,742);  // клетка (6,48)
   islandMaskGraphics.closePath();
   islandMaskGraphics.fillPath();
