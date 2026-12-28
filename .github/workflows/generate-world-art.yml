@@ -28,4 +28,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/assets/tiles/desert_world_art_v2.webp
           git commit -m "Generate continuous desert world artwork" || echo "No image changes"
+          git pull --rebase origin "$GITHUB_REF_NAME"
           git push
