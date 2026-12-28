@@ -24,8 +24,8 @@ class Desert extends Phaser.Scene{
   this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
   this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
-  this.load.image('world_art','assets/tiles/desert_world_art_v3.svg');
-  this.load.image('water_surface_overlay','assets/tiles/water_surface_overlay.svg');
+  this.load.image('sand_surface','assets/tiles/sand_surface.svg');
+  this.load.image('water_surface','assets/tiles/water_surface.svg');
   this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
   this.load.image('ocean_surface','assets/tiles/ocean_reference.webp');
   this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
@@ -142,9 +142,9 @@ class Desert extends Phaser.Scene{
   }
   // Единая иллюстрация мира: без повторяющихся тайлов и отдельных
   // прямоугольных слоёв суши, океана и русла.
-  this.add.image(0,0,'world_art').setOrigin(0,0).setDepth(-1100);
-  // Отдельный водный слой: песок остаётся нетронутым, берег и река получают собственную детализацию.
-  this.add.image(0,0,'water_surface_overlay').setOrigin(0,0).setDepth(-1099);
+  // Две независимые текстуры одной геометрии и одного масштаба: песок снизу, вода сверху.
+  this.add.image(0,0,'sand_surface').setOrigin(0,0).setDepth(-1100);
+  this.add.image(0,0,'water_surface').setOrigin(0,0).setDepth(-1099);
 
   const bridgeY=24;
   const bridgeCenter=Math.round(riverX(bridgeY));
