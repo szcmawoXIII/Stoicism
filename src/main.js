@@ -218,9 +218,8 @@ class Desert extends Phaser.Scene{
   // естественными изгибами. Тот же расчёт используется для границ проходимости.
   const islandCoastPoints = [];
   const coastSegments = 240;
-  for (let i = 0; i <= coastSegments; i++) {
-   const angle = (i / coastSegments) * Math.PI * 2;
-   const radius = islandCoastRadius(angle);
+  const coastPointAt = (angle, insetCells = 0) => {
+   const radius = Math.max(0, islandCoastRadius(angle) - insetCells / 48);
    const exponent = 1.18;
    const diagonalShape = Math.pow(
     Math.pow(Math.abs(Math.cos(angle)), exponent) +
@@ -230,12 +229,14 @@ class Desert extends Phaser.Scene{
    const distance = radius * diagonalShape;
    const u = 6 + 48 * distance * Math.cos(angle);
    const v = 54 + 48 * distance * Math.sin(angle);
-   islandCoastPoints.push({
-    x: W * TW / 2 + u * TW / 2,
-    y: 40 + v * TH / 2
-   });
+   return { x: W * TW / 2 + u * TW / 2, y: 40 + v * TH / 2 };
+  };
+  // Береговая маска немного утоплена внутрь суши: видимый песок
+  // гарантированно остаётся в пределах клеток, разрешённых коллизией.
+  for (let i = 0; i < coastSegments; i++) {
+   const angle = (i / coastSegments) * Math.PI * 2;
+   islandCoastPoints.push(coastPointAt(angle, 0.8));
   }
-
   const islandMaskGraphics = this.make.graphics({x:0,y:0,add:false});
   islandMaskGraphics.fillStyle(0xffffff,1);
   islandMaskGraphics.beginPath();
@@ -246,31 +247,36 @@ class Desert extends Phaser.Scene{
   islandMaskGraphics.closePath();
   islandMaskGraphics.fillPath();
 
-  // Узкая полоса прибоя касается только самой кромки берега.
-  // Внутренняя часть острова остаётся чистой песчаной текстурой.
+  // Прибой — набор отдельных заполненных четырёхугольников между
+  // внешней и внутренней береговой линией. Никаких stroke-масок:
+  // они в Phaser могли захватывать всю внутреннюю область.
   const coastBandGraphics = this.make.graphics({x:0,y:0,add:false});
-  coastBandGraphics.lineStyle(28,0xffffff,1);
-  coastBandGraphics.beginPath();
-  coastBandGraphics.moveTo(islandCoastPoints[0].x,islandCoastPoints[0].y);
-  for (const point of islandCoastPoints.slice(1)) {
-   coastBandGraphics.lineTo(point.x,point.y);
+  coastBandGraphics.fillStyle(0xffffff,1);
+  for (let i = 0; i < coastSegments; i++) {
+   const a0 = (i / coastSegments) * Math.PI * 2;
+   const a1 = ((i + 1) / coastSegments) * Math.PI * 2;
+   const outer0 = coastPointAt(a0, 0.15);
+   const outer1 = coastPointAt(a1, 0.15);
+   const inner0 = coastPointAt(a0, 1.35);
+   const inner1 = coastPointAt(a1, 1.35);
+   coastBandGraphics.beginPath();
+   coastBandGraphics.moveTo(outer0.x, outer0.y);
+   coastBandGraphics.lineTo(outer1.x, outer1.y);
+   coastBandGraphics.lineTo(inner1.x, inner1.y);
+   coastBandGraphics.lineTo(inner0.x, inner0.y);
+   coastBandGraphics.closePath();
+   coastBandGraphics.fillPath();
   }
-  // Не замыкаем контур: GeometryMask должен содержать только штрих прибоя,
-  // а не залитую внутреннюю область острова.
-  coastBandGraphics.strokePath();
   const coastBandMask = coastBandGraphics.createGeometryMask();
-
   const sandMask = islandMaskGraphics.createGeometryMask();
   const sandTextureKey = this.sandReferenceLoadFailed ? 'desert_ground_sand_fallback' : 'desert_ground_sand_reference';
   this.add.tileSprite(0,0,3120,1800,sandTextureKey)
    .setOrigin(0,0)
-   // Sand reference at 0.33, preserving the source texture proportions.
    .setTileScale(0.33,0.33)
    .setTint(0xffffff)
    .setDepth(-1099)
    .setMask(sandMask);
 
-  // Поверх песка и океана лежит не линия, а прозрачный повторяемый рисунок прибоя.
   this.add.tileSprite(0,0,3120,1800,'shoreline_foam_texture')
    .setOrigin(0,0)
    .setTileScale(0.72,0.72)
@@ -297,7 +303,8 @@ class Desert extends Phaser.Scene{
   this.add.tileSprite(0,0,3120,1800,'river_surface')
    .setOrigin(0,0)
    .setTileScale(0.28,0.28)
-   .setDepth(-1098)
+   // Русло всегда рисуется поверх мелководья и береговых эффектов.
+   .setDepth(-1096.5)
    .setMask(riverMask);
 
   // Мелководье по обоим берегам реки: отдельный рисунок спокойных рябей и влажного песка.
