@@ -11,15 +11,15 @@ const CARDINAL_FALLBACK = [
  'right','right','down','left','left','up','up','right'
 ];
 const depthBucket = y => Math.round(y / 6) * 60;
-const islandCoastRadius = angle => 1
- + 0.035 * Math.sin(angle * 5 + 0.8)
- + 0.020 * Math.sin(angle * 9 - 1.4)
- + 0.010 * Math.cos(angle * 15 + 0.3);
+const islandCoastRadius = angle => 0.96
+ + 0.025 * Math.sin(angle * 5 + 0.8)
+ + 0.015 * Math.sin(angle * 9 - 1.4)
+ + 0.008 * Math.cos(angle * 15 + 0.3);
 const isOutsideIslandCell = (x, y) => {
  const dx = (x - y - 6) / 48;
  const dy = (x + y - 54) / 48;
  const angle = Math.atan2(dy, dx);
- const exponent = 1.75;
+ const exponent = 1.18;
  const diagonalShape = Math.pow(
   Math.pow(Math.abs(Math.cos(angle)), exponent) +
   Math.pow(Math.abs(Math.sin(angle)), exponent),
@@ -221,7 +221,7 @@ class Desert extends Phaser.Scene{
   for (let i = 0; i <= coastSegments; i++) {
    const angle = (i / coastSegments) * Math.PI * 2;
    const radius = islandCoastRadius(angle);
-   const exponent = 1.75;
+   const exponent = 1.18;
    const diagonalShape = Math.pow(
     Math.pow(Math.abs(Math.cos(angle)), exponent) +
     Math.pow(Math.abs(Math.sin(angle)), exponent),
@@ -249,13 +249,14 @@ class Desert extends Phaser.Scene{
   // Узкая полоса прибоя касается только самой кромки берега.
   // Внутренняя часть острова остаётся чистой песчаной текстурой.
   const coastBandGraphics = this.make.graphics({x:0,y:0,add:false});
-  coastBandGraphics.lineStyle(54,0xffffff,1);
+  coastBandGraphics.lineStyle(28,0xffffff,1);
   coastBandGraphics.beginPath();
   coastBandGraphics.moveTo(islandCoastPoints[0].x,islandCoastPoints[0].y);
   for (const point of islandCoastPoints.slice(1)) {
    coastBandGraphics.lineTo(point.x,point.y);
   }
-  coastBandGraphics.closePath();
+  // Не замыкаем контур: GeometryMask должен содержать только штрих прибоя,
+  // а не залитую внутреннюю область острова.
   coastBandGraphics.strokePath();
   const coastBandMask = coastBandGraphics.createGeometryMask();
 
@@ -303,7 +304,8 @@ class Desert extends Phaser.Scene{
   const leftBank = riverLeft.slice();
   const rightBank = riverRight.slice().reverse();
   const riverBankGraphics = this.make.graphics({x:0,y:0,add:false});
-  riverBankGraphics.lineStyle(78,0xffffff,1);
+  // Мелководье остаётся узкими полосами по берегам и не перекрывает русло.
+  riverBankGraphics.lineStyle(24,0xffffff,1);
   for(const bank of [leftBank,rightBank]){
    riverBankGraphics.beginPath();
    riverBankGraphics.moveTo(bank[0].x,bank[0].y);
