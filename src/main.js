@@ -231,7 +231,7 @@ class Desert extends Phaser.Scene{
    .setOrigin(0,0)
    // 1254px sand tile at 0.12 and 512px water tiles at 0.28
    // produce similarly sized ~150px details without distorting either source.
-   .setTileScale(0.16,0.16)
+   .setTileScale(0.3,0.3)
    .setTint(0xffffff)
    .setDepth(-1099)
    .setMask(sandMask);
