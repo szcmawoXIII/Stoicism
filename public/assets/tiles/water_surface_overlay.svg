@@ -1,57 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3120" height="1800" viewBox="0 0 3120 1800">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3120" height="1800" viewBox="0 0 3120 1800">
 <defs>
- <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
-  <stop stop-color="#087eaa"/><stop offset=".42" stop-color="#0873a2"/><stop offset="1" stop-color="#07517f"/>
- </linearGradient>
- <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
-  <stop stop-color="#087da5"/><stop offset=".45" stop-color="#159eaa"/><stop offset="1" stop-color="#08749a"/>
- </linearGradient>
- <radialGradient id="shallow">
-  <stop stop-color="#72c6ad" stop-opacity=".92"/><stop offset=".58" stop-color="#3eaaa5" stop-opacity=".82"/><stop offset="1" stop-color="#1386a0" stop-opacity="0"/>
- </radialGradient>
- <pattern id="cells" width="176" height="152" patternUnits="userSpaceOnUse">
-  <g fill="none" stroke-linejoin="round">
-   <path d="M-14 28L18 5 49 12 70 39 58 69 25 78-5 61Z" stroke="#9ce5d5" stroke-width="4" opacity=".52"/>
-   <path d="M75 -10L111 2 137 28 128 58 96 68 66 43Z" stroke="#b2eadb" stroke-width="3" opacity=".42"/>
-   <path d="M142 64L174 48 195 74 185 108 153 124 126 99Z" stroke="#a6e4d6" stroke-width="4" opacity=".46"/>
-   <path d="M20 94L51 78 82 94 89 126 64 151 31 143 7 119Z" stroke="#b9ebd9" stroke-width="3" opacity=".38"/>
-   <path d="M100 91L128 76 153 91 159 121 137 151 105 145 88 119Z" stroke="#a5e4d7" stroke-width="4" opacity=".45"/>
-  </g>
-  <g fill="none" stroke="#e1f5d8" stroke-linecap="round" opacity=".58">
-   <path d="M18 14l9-5m32 35 7-4m50-33 8 3m42 59 8-5M35 111l8-4m75 18 7-5"/>
-  </g>
-  <g fill="#d6f3df" opacity=".42"><circle cx="69" cy="80" r="2.5"/><circle cx="153" cy="35" r="2"/><circle cx="5" cy="87" r="2.5"/><circle cx="97" cy="145" r="2"/></g>
- </pattern>
- <pattern id="fine" width="83" height="71" patternUnits="userSpaceOnUse">
-  <path d="M-8 22L13 5 35 10 47 29 39 49 14 55-5 42Z M43 -7L67 3 79 20 70 39 48 40 36 22Z" fill="none" stroke="#b8eee0" stroke-width="2" opacity=".28"/>
- </pattern>
- <polygon id="island" points="1716,118 1930,142 2180,220 2440,350 2700,520 2964,742 2700,960 2440,1130 2180,1260 1930,1340 1716,1366 1490,1340 1240,1260 990,1130 730,960 468,742 730,520 990,350 1240,220 1490,142"/>
- <path id="riverpath" d="M2184 352 C2160 420 2130 458 2108 470 C2058 510 1990 535 1948 546 C1860 566 1770 574 1707 582 C1618 602 1535 620 1476 622 C1422 638 1372 674 1334 707 C1305 754 1280 798 1266 829 C1238 879 1208 919 1179 942 C1128 982 1065 1000 1000 1008"/>
- <mask id="oceanMask" maskUnits="userSpaceOnUse" x="0" y="0" width="3120" height="1800">
-  <rect width="3120" height="1800" fill="white"/><use href="#island" fill="black"/>
- </mask>
- <clipPath id="riverClip"><use href="#riverpath" fill="none" stroke="white" stroke-width="158" stroke-linecap="round" stroke-linejoin="round"/></clipPath>
+  <!-- Exact coastline and river geometry copied from the approved world artwork. -->
+  <path id="land" d="M1716 118 L2964 742 L1716 1366 L468 742 Z"/>
+  <path id="river" d="M2184.0,352.0 L2174.3,373.1 L2164.1,394.0 L2152.8,414.4 L2140.0,434.0 L2125.3,452.6 L2108.3,470.1 L2088.6,486.3 L2066.2,501.1 L2040.9,514.4 L2012.6,526.3 L1981.5,536.7 L1947.7,545.8 L1911.4,553.7 L1873.0,560.5 L1832.9,566.4 L1791.5,571.8 L1749.4,576.7 L1707.1,581.5 L1665.0,586.5 L1623.7,591.9 L1583.8,597.9 L1545.6,604.8 L1509.5,612.8 L1475.9,622.0 L1445.0,632.5 L1417.0,644.5 L1392.0,658.0 L1369.8,672.9 L1350.5,689.2 L1333.7,706.8 L1319.2,725.6 L1306.5,745.3 L1295.4,765.7 L1285.2,786.6 L1275.5,807.8 L1265.8,828.9 L1255.5,849.7 L1244.1,870.0 L1231.1,889.6 L1216.2,908.1 L1199.0,925.5 L1179.1,941.5 L1156.4,956.2 L1130.8,969.4 L1102.3,981.1 L1070.9,991.4 L1036.8,1000.4 L1000.3,1008.2"/>
+  <!-- Even-odd clip: the ocean is the full canvas with the exact island cut out. -->
+  <clipPath id="oceanClip" clipPathUnits="userSpaceOnUse">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M0 0H3120V1800H0Z M1716 118L2964 742L1716 1366L468 742Z"/>
+  </clipPath>
+  <clipPath id="riverClip" clipPathUnits="userSpaceOnUse">
+    <use xlink:href="#river" fill="none" stroke="white" stroke-width="98" stroke-linecap="round" stroke-linejoin="round"/>
+  </clipPath>
+  <pattern id="waterCells" width="116" height="100" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke-linejoin="round">
+      <path d="M-9 20L12 5 33 10 47 28 39 48 16 55-5 41Z" stroke="#b4eadb" stroke-width="2.2" opacity=".32"/>
+      <path d="M48 -5L70 2 88 19 81 40 59 46 42 28Z" stroke="#d0f0dc" stroke-width="1.8" opacity=".24"/>
+      <path d="M91 42L111 32 128 48 121 72 99 83 82 65Z" stroke="#a9e2d5" stroke-width="2" opacity=".30"/>
+      <path d="M14 70L35 59 56 71 61 91 43 108 20 101 4 84Z" stroke="#c5eddf" stroke-width="1.8" opacity=".24"/>
+    </g>
+    <g fill="none" stroke="#e2f5df" stroke-linecap="round" opacity=".34">
+      <path d="M18 12l5-3m51 8 5-3m21 43 5-3M28 82l5-3"/>
+    </g>
+    <g fill="#d9f3e2" opacity=".26">
+      <circle cx="63" cy="53" r="1.8"/><circle cx="108" cy="12" r="1.5"/><circle cx="5" cy="59" r="1.5"/>
+    </g>
+  </pattern>
+  <pattern id="fineRipples" width="173" height="137" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="#d3f1df" stroke-width="2" stroke-linecap="round" opacity=".17">
+      <path d="M9 33q16-10 32 0m84 18q18-9 36 1M48 109q14-8 29 0m61-76q10-6 20 0"/>
+    </g>
+  </pattern>
+  <linearGradient id="riverLight" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#d5f1d9" stop-opacity=".15"/>
+    <stop offset=".5" stop-color="#a6e5d2" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#d5f1d9" stop-opacity=".15"/>
+  </linearGradient>
 </defs>
-<g mask="url(#oceanMask)">
- <rect width="3120" height="1800" fill="url(#sea)"/>
- <ellipse cx="1500" cy="740" rx="1650" ry="1100" fill="#1595aa" opacity=".14"/>
- <use href="#island" fill="none" stroke="#168f9c" stroke-width="250" opacity=".78"/>
- <use href="#island" fill="none" stroke="#42b1a6" stroke-width="174" opacity=".78"/>
- <use href="#island" fill="none" stroke="#8bc8ad" stroke-width="105" opacity=".76"/>
- <use href="#island" fill="none" stroke="#d5d9ad" stroke-width="43" opacity=".52"/>
- <rect width="3120" height="1800" fill="url(#cells)" opacity=".68"/>
- <rect width="3120" height="1800" fill="url(#fine)" opacity=".55"/>
- <use href="#island" fill="none" stroke="#e4edcf" stroke-width="8" stroke-dasharray="8 29 3 19" stroke-linecap="round" opacity=".72"/>
+
+<!-- Texture is strictly clipped to water. No painted bands over the sand. -->
+<g clip-path="url(#oceanClip)">
+  <rect width="3120" height="1800" fill="url(#waterCells)"/>
+  <rect width="3120" height="1800" fill="url(#fineRipples)"/>
+  <!-- Small scattered glints, not a continuous artificial outline. -->
+  <g fill="#e4f5df" opacity=".42">
+    <circle cx="520" cy="420" r="3"/><circle cx="810" cy="620" r="2.4"/>
+    <circle cx="1120" cy="340" r="2.6"/><circle cx="1450" cy="510" r="2.2"/>
+    <circle cx="1830" cy="300" r="2.8"/><circle cx="2310" cy="470" r="2.5"/>
+    <circle cx="2640" cy="690" r="3"/><circle cx="2050" cy="1010" r="2.4"/>
+    <circle cx="1580" cy="1240" r="2.8"/><circle cx="930" cy="1040" r="2.2"/>
+  </g>
 </g>
-<use href="#riverpath" fill="none" stroke="#238f91" stroke-width="260" stroke-linecap="round" opacity=".55"/>
-<use href="#riverpath" fill="none" stroke="#54b5a5" stroke-width="215" stroke-linecap="round" opacity=".75"/>
-<use href="#riverpath" fill="none" stroke="#b9d5aa" stroke-width="178" stroke-linecap="round" opacity=".55"/>
-<use href="#riverpath" fill="none" stroke="url(#river)" stroke-width="158" stroke-linecap="round"/>
+
+<!-- River surface uses the exact centerline and width already used by the map. -->
 <g clip-path="url(#riverClip)">
- <rect width="3120" height="1800" fill="url(#cells)" opacity=".9"/>
- <rect width="3120" height="1800" fill="url(#fine)" opacity=".75"/>
- <path d="M2195 390C2010 500 1835 550 1650 610S1320 825 1140 950" fill="none" stroke="#c3f0dc" stroke-width="5" opacity=".42"/>
- <path d="M2170 430C1980 530 1810 580 1615 640S1300 850 1170 930" fill="none" stroke="#e4f4d6" stroke-width="3" opacity=".36"/>
+  <rect width="3120" height="1800" fill="url(#waterCells)" opacity=".78"/>
+  <rect width="3120" height="1800" fill="url(#fineRipples)" opacity=".8"/>
+  <rect width="3120" height="1800" fill="url(#riverLight)"/>
+  <g fill="#e5f4dc" opacity=".48">
+    <circle cx="2165" cy="412" r="3"/><circle cx="2070" cy="495" r="2.5"/>
+    <circle cx="1910" cy="554" r="2.6"/><circle cx="1740" cy="576" r="2.2"/>
+    <circle cx="1550" cy="604" r="2.8"/><circle cx="1380" cy="681" r="2.4"/>
+    <circle cx="1290" cy="775" r="2.6"/><circle cx="1230" cy="890" r="2.4"/>
+    <circle cx="1130" cy="970" r="2.8"/>
+  </g>
 </g>
-<use href="#riverpath" fill="none" stroke="#e2f0d4" stroke-width="6" stroke-linecap="round" stroke-dasharray="5 34 2 21" opacity=".78"/>
+
+<!-- Restrained broken foam, following the exact coastline and river edge. -->
+<use xlink:href="#land" fill="none" stroke="#f2edcf" stroke-width="5" stroke-dasharray="2 42 5 31" stroke-linecap="round" opacity=".52"/>
+<use xlink:href="#river" fill="none" stroke="#e9f1d7" stroke-width="4" stroke-dasharray="2 48 4 36" stroke-linecap="round" opacity=".36"/>
 </svg>
