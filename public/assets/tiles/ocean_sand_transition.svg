@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs><pattern id="foam" width="256" height="256" patternUnits="userSpaceOnUse">
+<g fill="none" stroke-linecap="round">
+<path d="M-20 42 C12 22 35 25 55 42 S92 61 113 43 S153 25 174 43 S215 61 238 42 S270 29 286 44" stroke="#d8f2dc" stroke-width="5" opacity=".86"/>
+<path d="M-18 51 C10 35 35 37 55 51 S93 69 113 52 S154 35 174 52 S215 68 238 51" stroke="#6fc9bd" stroke-width="3" opacity=".8"/>
+<path d="M20 139 C42 121 65 123 83 139 S119 157 139 140 S179 122 199 139 S235 157 257 139" stroke="#e8efd5" stroke-width="4" opacity=".78"/>
+<path d="M26 147 C45 133 65 134 83 148 S119 164 139 148 S179 133 199 148 S235 164 257 147" stroke="#70c9bd" stroke-width="2.5" opacity=".72"/>
+<path d="M-12 218 C9 201 28 202 45 218 S79 233 96 217" stroke="#dff0d7" stroke-width="3" opacity=".72"/>
+<path d="M166 224 C184 207 203 208 220 224 S251 239 270 222" stroke="#dff0d7" stroke-width="3" opacity=".72"/>
+</g>
+<g fill="#f0f1d9" opacity=".72"><circle cx="15" cy="91" r="2"/><circle cx="148" cy="91" r="2.5"/><circle cx="224" cy="188" r="2"/><circle cx="105" cy="207" r="1.8"/></g>
+</pattern></defs><rect width="256" height="256" fill="url(#foam)"/>
+</svg>
