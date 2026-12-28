@@ -925,14 +925,14 @@ class Desert extends Phaser.Scene{
     context.style.left=`${Math.max(8,Math.min(clickX-bounds.width/2,window.innerWidth-bounds.width-8))}px`;
     context.style.top=`${Math.max(8,Math.min(clickY-bounds.height/2,window.innerHeight-bounds.height-8))}px`;
   };
-  const playerButton = (label, callback) => {
-    const button=document.createElement('button');button.type='button';button.className='resource-action';button.textContent=label;button.addEventListener('click',callback);actions.append(button);return button;
+  const playerButton = (label, callback, accessibleName = label) => {
+    const button=document.createElement('button');button.type='button';button.className='resource-action';button.textContent=label;button.setAttribute('aria-label',accessibleName);button.title=accessibleName;button.addEventListener('click',callback);actions.append(button);return button;
   };
   const showPlayerMenu = (username, clickX, clickY) => {
     document.getElementById('object-context-title').textContent=username;
     document.getElementById('object-context-description').textContent='Игрок';
     actions.replaceChildren();
-    playerButton('Осмотреть',async()=>{
+    playerButton('🔍',async()=>{
       try{
         const p=(await window.StoicismSession.api('inspect_player',{username})).player;
         const worn=[['Правая рука',p.equipment?.rightHand],['Левая рука',p.equipment?.leftHand],['Спина',p.equipment?.back]].filter(([,item])=>Boolean(item));
@@ -940,7 +940,7 @@ class Desert extends Phaser.Scene{
         document.getElementById('object-context-description').innerHTML='<b>Экипировано</b>'+(rows||'<div>Нет экипированного снаряжения.</div>');
         actions.replaceChildren();playerButton('Назад',()=>showPlayerMenu(username,clickX,clickY));positionContext(clickX,clickY);
       }catch(e){document.getElementById('object-context-description').textContent=e.message;}
-    });
+    },'Осмотреть игрока');
     playerButton('Здоровье',async()=>{
       const refresh=async()=>{
         try{
@@ -1023,7 +1023,7 @@ class Desert extends Phaser.Scene{
   this.input.on('pointerdown', p => {
     const world = this.cameras.main.getWorldPoint(p.x, p.y);
     window.dispatchEvent(new Event('stoicism-map-click'));
-    if (this.worldTask) return;
+    // Во время крафта и лечения игрок может передвигаться: задача продолжает идти.
     if (this.collection) {
       this.collection.target.gathering=false;
       this.collection=null;
