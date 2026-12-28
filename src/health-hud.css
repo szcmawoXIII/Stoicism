@@ -324,3 +324,15 @@
 
 /* Horizontal vital meters above the hotbar */
 #health-hud .vitals{flex-direction:row!important}#health-hud .vital{flex-direction:row!important}#health-hud .vital-track{height:8px!important;width:auto!important}#health-hud .vital-fill{height:100%!important}
+
+
+/* Значок бинта рядом с повреждённой частью силуэта */
+.health-part-bandage { pointer-events: none; }
+.health-part-bandage text {
+  font-size: 17px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: #171412;
+  stroke-width: 2px;
+}

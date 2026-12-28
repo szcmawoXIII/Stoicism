@@ -1117,9 +1117,7 @@ class Desert extends Phaser.Scene{
  worldToCell(wx,wy){const a=wx-W*TW/2,b=wy-40;return {x:Math.round(a/TW+b/TH),y:Math.round(b/TH-a/TW)};}
  blocked(x,y){
   if(x<0||x>=W||y<0||y>=H)return true;
-  const outside=isOutsideIslandCell(x,y);
-  const rx=24+3.5*Math.sin(y*.18);
-  return outside || (Math.abs(x-rx)<=1 && y!==24);
+  return isOutsideIslandCell(x,y);
  }
 
  findPath(start,goal){
@@ -1617,8 +1615,9 @@ class Desert extends Phaser.Scene{
     }
   }
 
-  this.taskHud.hidden = !this.worldTask;
-  this.taskCancelButton.hidden = !this.worldTask;
+  // Дублирующий экранный HUD скрыт: единый прогресс отображается под персонажем.
+  this.taskHud.hidden = true;
+  this.taskCancelButton.hidden = true;
   if(this.worldTask){
     this.taskHudLabel.textContent=this.worldTask.label;
     this.taskHudFill.style.width=`${Math.round(activeProgress*100)}%`;

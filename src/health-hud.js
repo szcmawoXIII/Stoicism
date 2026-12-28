@@ -13,6 +13,11 @@ hud.innerHTML = `
         <path data-part="leftArm" d="M34 40 L23 45 L13 91 L22 94 L39 57Z"/>
         <path data-part="rightArm" d="M66 40 L77 45 L87 91 L78 94 L61 57Z"/>
         <path data-part="leftLeg" d="M34 94 L50 94 L49 148 L41 183 L27 183 L30 145Z"/>\n        <path data-part="rightLeg" d="M50 94 L66 94 L70 145 L73 183 L59 183 L51 148Z"/>
+        <g class="health-part-bandage" data-bandage-indicator="torso"><text x="50" y="69">🩹</text></g>
+        <g class="health-part-bandage" data-bandage-indicator="leftArm"><text x="17" y="76">🩹</text></g>
+        <g class="health-part-bandage" data-bandage-indicator="rightArm"><text x="83" y="76">🩹</text></g>
+        <g class="health-part-bandage" data-bandage-indicator="leftLeg"><text x="36" y="145">🩹</text></g>
+        <g class="health-part-bandage" data-bandage-indicator="rightLeg"><text x="64" y="145">🩹</text></g>
       </g>
       <path d="M50 35V91" stroke="#777" stroke-width="1.2"/>
     </svg>
@@ -172,6 +177,10 @@ function render() {
 
   document.querySelectorAll('[data-part]').forEach(element => {
     element.style.fill = colorFor(state[element.dataset.part]);
+  });
+  document.querySelectorAll('[data-bandage-indicator]').forEach(element => {
+    const key = element.dataset.bandageIndicator;
+    element.style.display = state[key] < 100 && inventory.count('bandage') > 0 ? '' : 'none';
   });
 
   document.getElementById('hunger-fill').style.height = '100%';
