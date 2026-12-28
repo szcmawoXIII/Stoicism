@@ -147,9 +147,51 @@ class Desert extends Phaser.Scene{
     this.map[y][x]=water?'water0':'sand0';
    }
   }
+  // Подготавливаем бесшовную копию океана: выравниваем противоположные
+  // края мягким переходом и слегка поднимаем яркость исходной текстуры.
+  const oceanSource = this.textures.get('ocean_surface').getSourceImage();
+  const oceanWidth = oceanSource.width;
+  const oceanHeight = oceanSource.height;
+  const oceanCanvas = this.textures.createCanvas('ocean_surface_seamless', oceanWidth, oceanHeight);
+  const oceanContext = oceanCanvas.getContext();
+  oceanContext.drawImage(oceanSource, 0, 0, oceanWidth, oceanHeight);
+  const oceanPixels = oceanContext.getImageData(0, 0, oceanWidth, oceanHeight);
+  const oceanData = oceanPixels.data;
+  const edgeBlend = Math.max(16, Math.min(40, Math.floor(Math.min(oceanWidth, oceanHeight) * 0.055)));
+  const blendOppositeEdges = (horizontal) => {
+   const span = horizontal ? oceanWidth : oceanHeight;
+   const cross = horizontal ? oceanHeight : oceanWidth;
+   for (let i = 0; i < edgeBlend; i++) {
+    const t = 1 - (i / edgeBlend);
+    const weight = t * t * (3 - 2 * t);
+    for (let c = 0; c < cross; c++) {
+     const ax = horizontal ? i : c;
+     const ay = horizontal ? c : i;
+     const bx = horizontal ? span - 1 - i : c;
+     const by = horizontal ? c : span - 1 - i;
+     const a = (ay * oceanWidth + ax) * 4;
+     const b = (by * oceanWidth + bx) * 4;
+     for (let channel = 0; channel < 3; channel++) {
+      const average = (oceanData[a + channel] + oceanData[b + channel]) * 0.5;
+      oceanData[a + channel] += (average - oceanData[a + channel]) * weight;
+      oceanData[b + channel] += (average - oceanData[b + channel]) * weight;
+     }
+    }
+   }
+  };
+  blendOppositeEdges(true);
+  blendOppositeEdges(false);
+  for (let i = 0; i < oceanData.length; i += 4) {
+   oceanData[i] = Math.min(255, oceanData[i] * 1.05);
+   oceanData[i + 1] = Math.min(255, oceanData[i + 1] * 1.05);
+   oceanData[i + 2] = Math.min(255, oceanData[i + 2] * 1.05);
+  }
+  oceanContext.putImageData(oceanPixels, 0, 0);
+  oceanCanvas.refresh();
+
   // Океан — базовый слой всей сцены. Песок рисуется поверх него
   // внутри островной маски: инвертированная маска здесь не нужна.
-  const oceanTexture = this.add.tileSprite(0,0,3120,1800,'ocean_surface')
+  const oceanTexture = this.add.tileSprite(0,0,3120,1800,'ocean_surface_seamless')
    .setOrigin(0,0)
    .setTileScale(0.28,0.28)
    .setDepth(-1100);
@@ -189,7 +231,7 @@ class Desert extends Phaser.Scene{
    .setOrigin(0,0)
    // 1254px sand tile at 0.12 and 512px water tiles at 0.28
    // produce similarly sized ~150px details without distorting either source.
-   .setTileScale(0.12,0.12)
+   .setTileScale(0.125,0.125)
    .setTint(0xffffff)
    .setDepth(-1099)
    .setMask(sandMask);
@@ -212,7 +254,7 @@ class Desert extends Phaser.Scene{
   const riverMask=riverMaskGraphics.createGeometryMask();
   this.add.tileSprite(0,0,3120,1800,'river_surface')
    .setOrigin(0,0)
-   .setTileScale(0.28,0.28)
+   .setTileScale(0.20,0.20)
    .setDepth(-1098)
    .setMask(riverMask);
 
