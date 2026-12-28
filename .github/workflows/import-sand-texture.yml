@@ -1,0 +1,57 @@
+name: Import exact sand texture
+
+on:
+  push:
+    branches:
+      - 'feature/exact-sand-reference'
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+      - name: Download and install the selected texture
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/assets/tiles
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://s.fotora.ru/0837d723cc2ca750.png' \
+            --output public/assets/tiles/sand_reference.png
+          file public/assets/tiles/sand_reference.png
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('public/assets/tiles/sand_reference.png')
+          data = p.read_bytes()
+          if not data.startswith(b'\\x89PNG\\r\\n\\x1a\\n'):
+              raise SystemExit('Downloaded file is not a PNG')
+          if len(data) < 100_000:
+              raise SystemExit(f'Unexpectedly small image: {len(data)} bytes')
+          print(f'Validated PNG: {len(data)} bytes')
+          PY
+      - name: Make the local texture the primary source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('src/main.js')
+          s = p.read_text()
+          old = "   this.load.image('desert_ground_sand_reference','https://s.fotora.ru/0837d723cc2ca750.png');"
+          new = "   this.load.image('desert_ground_sand_reference','assets/tiles/sand_reference.png');"
+          if old not in s:
+              raise SystemExit('Expected sand URL not found; refusing to modify source')
+          p.write_text(s.replace(old, new, 1))
+          PY
+      - name: Commit asset and local reference
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          rm .github/workflows/import-sand-texture.yml
+          git add public/assets/tiles/sand_reference.png src/main.js .github/workflows/import-sand-texture.yml
+          git commit -m "Add selected sand texture as local game asset"
+          git push
