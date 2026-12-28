@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><pattern id="waves" width="256" height="192" patternUnits="userSpaceOnUse">
+<g fill="none" stroke-linecap="round">
+<path d="M-24 42 C8 13 38 14 62 39 S112 67 139 38 S194 9 224 36 S267 56 286 31" stroke="#72d9ca" stroke-width="7" opacity=".52"/>
+<path d="M-18 54 C13 30 39 31 61 51 S110 79 140 51 S193 24 222 49 S265 68 282 47" stroke="#d7f4dc" stroke-width="3.5" opacity=".82"/>
+<path d="M24 132 C48 106 77 107 98 129 S145 156 171 128 S220 102 246 126" stroke="#3caea8" stroke-width="9" opacity=".48"/>
+<path d="M31 141 C53 121 76 121 98 139 S146 165 171 139 S220 114 245 137" stroke="#e4f2d4" stroke-width="3" opacity=".78"/>
+<path d="M168 181 C184 165 203 163 220 178 S253 193 270 176" stroke="#bcebd8" stroke-width="4" opacity=".7"/>
+<path d="M-22 101 C-4 88 11 88 26 101" stroke="#e7f5df" stroke-width="3" opacity=".65"/>
+</g>
+<g fill="#e7f4d9" opacity=".72"><circle cx="17" cy="72" r="3"/><circle cx="194" cy="73" r="2.5"/><circle cx="116" cy="171" r="2.5"/><circle cx="238" cy="12" r="2"/></g>
+</pattern></defs><rect width="512" height="512" fill="url(#waves)"/>
+</svg>
