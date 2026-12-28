@@ -229,12 +229,30 @@ class Desert extends Phaser.Scene{
   const sandTextureKey = this.sandReferenceLoadFailed ? 'desert_ground_sand_fallback' : 'desert_ground_sand_reference';
   this.add.tileSprite(0,0,3120,1800,sandTextureKey)
    .setOrigin(0,0)
-   // 1254px sand tile at 0.12 and 512px water tiles at 0.28
-   // produce similarly sized ~150px details without distorting either source.
-   .setTileScale(0.3,0.3)
+   // Sand reference at 0.33, preserving the source texture proportions.
+   .setTileScale(0.33,0.33)
    .setTint(0xffffff)
    .setDepth(-1099)
    .setMask(sandMask);
+
+  // Мягкая полоса прибоя поверх границы суши: несколько полупрозрачных
+  // контуров постепенно смешивают оттенки воды и песка без изменения маски острова.
+  const shorelineBlend = this.add.graphics();
+  shorelineBlend.setDepth(-1098.8);
+  const drawShoreBlend = (width,color,alpha) => {
+   shorelineBlend.lineStyle(width,color,alpha);
+   shorelineBlend.beginPath();
+   shorelineBlend.moveTo(1716,118);
+   shorelineBlend.lineTo(2964,742);
+   shorelineBlend.lineTo(1716,1366);
+   shorelineBlend.lineTo(468,742);
+   shorelineBlend.closePath();
+   shorelineBlend.strokePath();
+  };
+  drawShoreBlend(74,0x1b9994,0.10);
+  drawShoreBlend(42,0x55b9a6,0.12);
+  drawShoreBlend(20,0xb7c69a,0.10);
+  drawShoreBlend(8,0xe8d5a8,0.12);
 
   // Река использует тот же источник и масштаб воды, что и океан.
   const riverMaskGraphics = this.make.graphics({x:0,y:0,add:false});
@@ -254,9 +272,28 @@ class Desert extends Phaser.Scene{
   const riverMask=riverMaskGraphics.createGeometryMask();
   this.add.tileSprite(0,0,3120,1800,'river_surface')
    .setOrigin(0,0)
-   .setTileScale(0.20,0.20)
+   .setTileScale(0.28,0.28)
    .setDepth(-1098)
    .setMask(riverMask);
+
+  // Размываем визуальную границу реки с песком по обоим берегам.
+  const riverBlend = this.add.graphics();
+  riverBlend.setDepth(-1097.8);
+  const drawRiverBank = (points,color,width,alpha) => {
+   riverBlend.lineStyle(width,color,alpha);
+   riverBlend.beginPath();
+   riverBlend.moveTo(points[0].x,points[0].y);
+   for(const point of points.slice(1)) riverBlend.lineTo(point.x,point.y);
+   riverBlend.strokePath();
+  };
+  const leftBank = riverLeft.slice();
+  const rightBank = riverRight.slice().reverse();
+  drawRiverBank(leftBank,0x168f91,34,0.13);
+  drawRiverBank(leftBank,0x72bca6,18,0.15);
+  drawRiverBank(leftBank,0xd6c79e,7,0.12);
+  drawRiverBank(rightBank,0x168f91,34,0.13);
+  drawRiverBank(rightBank,0x72bca6,18,0.15);
+  drawRiverBank(rightBank,0xd6c79e,7,0.12);
 
   const bridgeY=24;
   const bridgeCenter=Math.round(riverX(bridgeY));
