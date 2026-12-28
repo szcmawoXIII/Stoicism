@@ -151,7 +151,7 @@ class Desert extends Phaser.Scene{
   // внутри островной маски: инвертированная маска здесь не нужна.
   const oceanTexture = this.add.tileSprite(0,0,3120,1800,'ocean_surface')
    .setOrigin(0,0)
-   .setTileScale(0.82,0.82)
+   .setTileScale(0.28,0.28)
    .setDepth(-1100);
 
   const islandMaskGraphics = this.make.graphics({x:0,y:0,add:false});
@@ -187,9 +187,9 @@ class Desert extends Phaser.Scene{
   const sandTextureKey = this.sandReferenceLoadFailed ? 'desert_ground_sand_fallback' : 'desert_ground_sand_reference';
   this.add.tileSprite(0,0,3120,1800,sandTextureKey)
    .setOrigin(0,0)
-   // 1254px sand tile at 0.34 matches the ~420px water tile at 0.82.
-   // Keep both axes equal: never stretch the source texture to island bounds.
-   .setTileScale(0.34,0.34)
+   // 1254px sand tile at 0.12 and 512px water tiles at 0.28
+   // produce similarly sized ~150px details without distorting either source.
+   .setTileScale(0.12,0.12)
    .setTint(0xffffff)
    .setDepth(-1099)
    .setMask(sandMask);
@@ -212,7 +212,7 @@ class Desert extends Phaser.Scene{
   const riverMask=riverMaskGraphics.createGeometryMask();
   this.add.tileSprite(0,0,3120,1800,'river_surface')
    .setOrigin(0,0)
-   .setTileScale(0.82,0.82)
+   .setTileScale(0.28,0.28)
    .setDepth(-1098)
    .setMask(riverMask);
 
