@@ -294,6 +294,25 @@ class Desert extends Phaser.Scene{
    riverLeft.push(this.iso(center-1.15,y));
    riverRight.push(this.iso(center+1.15,y));
   }
+
+  // Непрозрачная подложка русла полностью закрывает песчаную сушу
+  // под прозрачными участками текстуры воды. Берём тот же контур,
+  // что и маска реки, поэтому песок не просвечивает внутри русла.
+  const riverBedGraphics = this.make.graphics({x:0,y:0,add:false});
+  riverBedGraphics.fillStyle(0x527f78,1);
+  riverBedGraphics.beginPath();
+  riverBedGraphics.moveTo(riverLeft[0].x,riverLeft[0].y);
+  for(const point of riverLeft.slice(1)){
+   riverBedGraphics.lineTo(point.x,point.y);
+  }
+  for(const point of riverRight.slice().reverse()){
+   riverBedGraphics.lineTo(point.x,point.y);
+  }
+  riverBedGraphics.closePath();
+  riverBedGraphics.fillPath();
+  this.add.existing(riverBedGraphics);
+  riverBedGraphics.setDepth(-1097.2);
+
   riverMaskGraphics.moveTo(riverLeft[0].x,riverLeft[0].y);
   for(const p of riverLeft.slice(1)) riverMaskGraphics.lineTo(p.x,p.y);
   for(const p of riverRight.reverse()) riverMaskGraphics.lineTo(p.x,p.y);
