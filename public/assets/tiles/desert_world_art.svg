@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3120" height="1800" viewBox="0 0 3120 1800">
+<defs>
+ <linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#075b83"/><stop offset=".42" stop-color="#087fa2"/><stop offset="1" stop-color="#064e79"/></linearGradient>
+ <linearGradient id="sand" x1=".12" y1=".08" x2=".9" y2=".95"><stop stop-color="#f5c978"/><stop offset=".42" stop-color="#eab45f"/><stop offset=".76" stop-color="#dca14f"/><stop offset="1" stop-color="#c98e48"/></linearGradient>
+ <linearGradient id="shore" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2a9f9d" stop-opacity=".05"/><stop offset=".35" stop-color="#64b7a0" stop-opacity=".8"/><stop offset=".68" stop-color="#b5c39a" stop-opacity=".9"/><stop offset="1" stop-color="#f3d08b" stop-opacity=".15"/></linearGradient>
+ <linearGradient id="river" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#087da4"/><stop offset=".38" stop-color="#159caa"/><stop offset=".68" stop-color="#188e9e"/><stop offset="1" stop-color="#086f99"/></linearGradient>
+ <filter id="watergrain" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018 .035" numOctaves="3" seed="12"/><feColorMatrix values=".2 0 0 0 .08 .2 0 0 0 .28 .2 0 0 0 .34 0 0 0 .23 0"/></filter>
+ <filter id="sandgrain" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".027 .045" numOctaves="3" seed="7"/><feColorMatrix values=".24 0 0 0 .48 .18 0 0 0 .31 .08 0 0 0 .12 0 0 0 .2 0"/></filter>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="foamblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+ <pattern id="sandflecks" width="190" height="160" patternUnits="userSpaceOnUse">
+  <circle cx="18" cy="26" r="2.5" fill="#986c3c" opacity=".28"/><circle cx="82" cy="18" r="1.8" fill="#fff0bd" opacity=".55"/>
+  <circle cx="143" cy="57" r="2.2" fill="#a97740" opacity=".25"/><circle cx="44" cy="112" r="2" fill="#fff0bd" opacity=".45"/>
+  <path d="M105 92l13-3m-65 30 9-2m87 26 12-3M9 70l7-2" stroke="#fff0b9" stroke-width="3" stroke-linecap="round" opacity=".42"/>
+ </pattern>
+ <pattern id="ripples" width="260" height="180" patternUnits="userSpaceOnUse">
+  <path d="M-20 35q35-20 70 0t70 0t70 0t70 0M20 94q30-16 60 0t60 0t60 0t60 0M-10 150q40-18 80 0t80 0t80 0" fill="none" stroke="#9be0d2" stroke-width="5" opacity=".24"/>
+  <path d="M45 55q20-10 40 0m90 55q24-12 48 0" fill="none" stroke="#d4f3d9" stroke-width="3" opacity=".25"/>
+ </pattern>
+ <path id="island" d="M1716 118 C2105 158 2605 420 2964 742 C2605 1060 2105 1320 1716 1366 C1320 1320 830 1060 468 742 C830 420 1320 158 1716 118Z"/>
+ <path id="riverpath" d="M2184 352 C2160 420 2130 458 2108 470 C2058 510 1990 535 1948 546 C1860 566 1770 574 1707 582 C1618 602 1535 620 1476 622 C1422 638 1372 674 1334 707 C1305 754 1280 798 1266 829 C1238 879 1208 919 1179 942 C1128 982 1065 1000 1000 1008"/>
+ <clipPath id="landclip"><use href="#island"/></clipPath>
+ <clipPath id="riverclip"><use href="#riverpath" fill="none" stroke="#fff" stroke-width="178" stroke-linecap="round"/></clipPath>
+</defs>
+<!-- Deep ocean, one continuous field -->
+<rect width="3120" height="1800" fill="url(#ocean)"/>
+<rect width="3120" height="1800" filter="url(#watergrain)" opacity=".5"/>
+<rect width="3120" height="1800" fill="url(#ripples)" opacity=".42"/>
+<!-- Soft underwater colour variation -->
+<ellipse cx="620" cy="360" rx="900" ry="620" fill="#0d9ab0" opacity=".12" filter="url(#soft)"/>
+<ellipse cx="2650" cy="1350" rx="1000" ry="650" fill="#063f72" opacity=".2" filter="url(#soft)"/>
+<!-- Shallow water halo around the island -->
+<use href="#island" fill="none" stroke="#1b999a" stroke-width="190" opacity=".58" filter="url(#soft)"/>
+<use href="#island" fill="none" stroke="#77bda4" stroke-width="112" opacity=".68"/>
+<use href="#island" fill="none" stroke="#d0d1a0" stroke-width="52" opacity=".7"/>
+<!-- Land mass -->
+<use href="#island" fill="url(#sand)"/>
+<g clip-path="url(#landclip)">
+ <rect width="3120" height="1800" filter="url(#sandgrain)" opacity=".62"/>
+ <rect width="3120" height="1800" fill="url(#sandflecks)" opacity=".76"/>
+ <!-- Large soft wind-shaped dune variations -->
+ <path d="M280 500C700 280 1020 330 1370 490S2110 680 2810 390L3000 580C2250 900 1800 760 1300 620S600 570 220 760Z" fill="#f8d58b" opacity=".13"/>
+ <path d="M380 1110C850 900 1180 1000 1550 1160S2300 1350 2850 1080" fill="none" stroke="#a8753d" stroke-width="90" opacity=".08" filter="url(#soft)"/>
+ <!-- Scattered low-contrast pebbles in the terrain -->
+ <g fill="#8b704f" stroke="#f4d18d" stroke-width="5" opacity=".34">
+  <ellipse cx="720" cy="420" rx="18" ry="11"/><ellipse cx="1080" cy="300" rx="12" ry="8"/><ellipse cx="1320" cy="520" rx="22" ry="13"/>
+  <ellipse cx="1840" cy="350" rx="16" ry="10"/><ellipse cx="2450" cy="500" rx="20" ry="12"/><ellipse cx="2700" cy="900" rx="14" ry="9"/>
+  <ellipse cx="2130" cy="1130" rx="21" ry="12"/><ellipse cx="1580" cy="1260" rx="13" ry="8"/><ellipse cx="920" cy="1030" rx="18" ry="11"/>
+  <ellipse cx="650" cy="820" rx="12" ry="8"/><ellipse cx="1180" cy="880" rx="16" ry="9"/><ellipse cx="2380" cy="1320" rx="15" ry="9"/>
+ </g>
+</g>
+<!-- Natural wet-sand transition and soft foam at the river banks -->
+<use href="#riverpath" fill="none" stroke="#5cb5a8" stroke-width="270" stroke-linecap="round" opacity=".66" filter="url(#soft)"/>
+<use href="#riverpath" fill="none" stroke="#86c9ad" stroke-width="220" stroke-linecap="round" opacity=".82"/>
+<use href="#riverpath" fill="none" stroke="#e6e0ad" stroke-width="190" stroke-linecap="round" opacity=".32"/>
+<use href="#riverpath" fill="none" stroke="url(#river)" stroke-width="158" stroke-linecap="round"/>
+<g clip-path="url(#riverclip)">
+ <rect width="3120" height="1800" fill="url(#ripples)" opacity=".95"/>
+ <rect width="3120" height="1800" filter="url(#watergrain)" opacity=".5"/>
+ <path d="M2100 410C1930 510 1750 560 1570 650S1260 840 1080 960" fill="none" stroke="#b7eee0" stroke-width="9" opacity=".42"/>
+ <path d="M2210 370C2010 485 1850 545 1660 610S1330 820 1160 930" fill="none" stroke="#e3f4d2" stroke-width="5" opacity=".3"/>
+</g>
+<!-- Thin broken foam line, not a hard blue outline -->
+<use href="#riverpath" fill="none" stroke="#e2efd0" stroke-width="9" stroke-linecap="round" stroke-dasharray="38 24" opacity=".58"/>
+<!-- Gentle beach surf around the island -->
+<use href="#island" fill="none" stroke="#e7e6bd" stroke-width="10" opacity=".5" stroke-dasharray="52 24"/>
+</svg>
