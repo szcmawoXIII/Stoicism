@@ -13,14 +13,21 @@
   <circle cx="143" cy="57" r="2.2" fill="#a97740" opacity=".25"/><circle cx="44" cy="112" r="2" fill="#fff0bd" opacity=".45"/>
   <path d="M105 92l13-3m-65 30 9-2m87 26 12-3M9 70l7-2" stroke="#fff0b9" stroke-width="3" stroke-linecap="round" opacity=".42"/>
  </pattern>
- <pattern id="ripples" width="260" height="180" patternUnits="userSpaceOnUse">
-  <path d="M-20 35q35-20 70 0t70 0t70 0t70 0M20 94q30-16 60 0t60 0t60 0t60 0M-10 150q40-18 80 0t80 0t80 0" fill="none" stroke="#9be0d2" stroke-width="5" opacity=".24"/>
-  <path d="M45 55q20-10 40 0m90 55q24-12 48 0" fill="none" stroke="#d4f3d9" stroke-width="3" opacity=".25"/>
+ <pattern id="ripples" width="430" height="340" patternUnits="userSpaceOnUse">
+  <g fill="none" stroke="#a9e7dc" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-25 58Q5 15 48 28Q82 4 116 31Q149 44 143 79Q122 112 84 105Q49 125 18 98Q-8 87 -25 58Z" stroke-width="7" opacity=".48"/>
+   <path d="M178 18Q215 -4 248 20Q284 10 308 42Q327 77 297 99Q270 119 236 100Q199 116 176 88Q151 54 178 18Z" stroke-width="6" opacity=".4"/>
+   <path d="M350 136Q382 106 416 130Q452 145 433 184Q413 218 377 204Q342 215 325 185Q318 155 350 136Z" stroke-width="7" opacity=".42"/>
+   <path d="M54 202Q84 177 117 194Q149 188 165 220Q173 251 143 269Q111 291 82 268Q48 278 34 246Q25 220 54 202Z" stroke-width="6" opacity=".38"/>
+   <path d="M226 194Q259 169 290 192Q324 188 338 221Q347 253 316 271Q285 288 256 270Q223 279 207 250Q197 219 226 194Z" stroke-width="7" opacity=".45"/>
+   <path d="M-12 312Q23 282 57 302M133 143q24-14 48 0M358 38q24-15 47 1M175 310q29-16 57 0" stroke-width="4" opacity=".3"/>
+  </g>
+  <g fill="#d4f6df" opacity=".38"><circle cx="155" cy="145" r="3"/><circle cx="316" cy="296" r="4"/><circle cx="20" cy="166" r="3"/><circle cx="402" cy="82" r="3"/></g>
  </pattern>
  <path id="island" d="M1716 118 C2105 158 2605 420 2964 742 C2605 1060 2105 1320 1716 1366 C1320 1320 830 1060 468 742 C830 420 1320 158 1716 118Z"/>
  <path id="riverpath" d="M2184 352 C2160 420 2130 458 2108 470 C2058 510 1990 535 1948 546 C1860 566 1770 574 1707 582 C1618 602 1535 620 1476 622 C1422 638 1372 674 1334 707 C1305 754 1280 798 1266 829 C1238 879 1208 919 1179 942 C1128 982 1065 1000 1000 1008"/>
  <clipPath id="landclip"><use href="#island"/></clipPath>
- <clipPath id="riverclip"><use href="#riverpath" fill="none" stroke="#fff" stroke-width="178" stroke-linecap="round"/></clipPath>
+ <clipPath id="riverclip"><path d="M2184 352 C2160 420 2130 458 2108 470 C2058 510 1990 535 1948 546 C1860 566 1770 574 1707 582 C1618 602 1535 620 1476 622 C1422 638 1372 674 1334 707 C1305 754 1280 798 1266 829 C1238 879 1208 919 1179 942 C1128 982 1065 1000 1000 1008" fill="none" stroke="white" stroke-width="158" stroke-linecap="round" stroke-linejoin="round"/></clipPath>
 </defs>
 <!-- Deep ocean, one continuous field -->
 <rect width="3120" height="1800" fill="url(#ocean)"/>
@@ -61,7 +68,7 @@
  <path d="M2210 370C2010 485 1850 545 1660 610S1330 820 1160 930" fill="none" stroke="#e3f4d2" stroke-width="5" opacity=".3"/>
 </g>
 <!-- Thin broken foam line, not a hard blue outline -->
-<use href="#riverpath" fill="none" stroke="#e2efd0" stroke-width="9" stroke-linecap="round" stroke-dasharray="38 24" opacity=".58"/>
+<use href="#riverpath" fill="none" stroke="#d9edcf" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 62" opacity=".28"/>
 <!-- Gentle beach surf around the island -->
 <use href="#island" fill="none" stroke="#e7e6bd" stroke-width="10" opacity=".5" stroke-dasharray="52 24"/>
 </svg>
