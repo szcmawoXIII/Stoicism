@@ -187,58 +187,41 @@ class Desert extends Phaser.Scene{
    const composite=this.textures.createCanvas('world_static_composite',worldWidth,worldHeight);
    const ctx=composite.getContext();
    ctx.clearRect(0,0,worldWidth,worldHeight);
-   ctx.drawImage(baseWorld,0,0);
-   const ground=this.textures.get('desert_ground').getSourceImage();
 
-   // Океан: прямоугольник и контур острова должны быть одним путём.
-   // Режим even-odd оставляет остров прозрачным для нижнего слоя суши.
-   ctx.save();
-   ctx.beginPath();
-   ctx.rect(0,0,worldWidth,worldHeight);
-   tracePolygon(ctx,outerCorners);
-   ctx.clip('evenodd');
+   // Единая водная подложка вместо старой карты с прямоугольными полосами.
    drawTiledPattern(ctx,'ocean_surface',1.0);
-   ctx.restore();
 
-   // Береговая полоса: отдельный слой между внешним и внутренним контурами.
-   // Текстура побережья смешивает мелководье с песчаной кромкой.
+   // Полупрозрачное мелководье между открытой водой и песчаным берегом.
    ctx.save();
    ctx.beginPath();
    tracePolygon(ctx,outerCorners);
    tracePolygon(ctx,islandCorners);
    ctx.clip('evenodd');
-   ctx.globalAlpha=0.48;
-   drawTiledPattern(ctx,'coast_surface',1.0);
+   ctx.globalAlpha=0.22;
+   drawTiledPattern(ctx,'shallows_surface',1.0);
    ctx.restore();
 
-   // Чёткая песчаная поверхность кладётся ПОСЛЕ воды и берега.
-   // Так океан физически не может перекрасить внутреннюю часть острова.
+   // Суша полностью перекрывает старую карту и береговые артефакты.
    ctx.save();
    drawPolygon(ctx,islandCorners);
    ctx.clip();
    drawTiledPattern(ctx,'desert_ground',1.0);
    ctx.restore();
 
-   // Река получает три водных пояса: мелководье, переходную кромку и русло.
+   // Река использует ту же фактуру воды, что и океан:
+   // старый river.png содержал резкую синюю кромку.
    ctx.save();
-   drawPolygon(ctx,riverPolygon(2.25));
+   drawPolygon(ctx,riverPolygon(2.15));
    ctx.clip();
-   drawTiledPattern(ctx,'shallows_surface',1.0);
+   ctx.globalAlpha=0.58;
+   drawTiledPattern(ctx,'ocean_surface',1.0);
    ctx.restore();
 
    ctx.save();
-   ctx.beginPath();
-   tracePolygon(ctx,riverPolygon(1.92));
-   tracePolygon(ctx,riverPolygon(1.62));
-   ctx.clip('evenodd');
-   ctx.globalAlpha=0.72;
-   drawTiledPattern(ctx,'coast_surface',1.0);
-   ctx.restore();
-
-   ctx.save();
-   drawPolygon(ctx,riverPolygon(1.55));
+   drawPolygon(ctx,riverPolygon(1.62));
    ctx.clip();
-   drawTiledPattern(ctx,'river_surface',0.22);
+   ctx.globalAlpha=0.94;
+   drawTiledPattern(ctx,'ocean_surface',1.0);
    ctx.restore();
    composite.refresh();
    this.add.image(0,0,'world_static_composite').setOrigin(0,0).setDepth(-1100);
