@@ -19,7 +19,6 @@ hud.innerHTML = `
       <g class="health-part-bandage" data-bandage-indicator="rightArm"><text x="83" y="76">🩹</text></g>
       <g class="health-part-bandage" data-bandage-indicator="leftLeg"><text x="36" y="145">🩹</text></g>
       <g class="health-part-bandage" data-bandage-indicator="rightLeg"><text x="64" y="145">🩹</text></g>
-      </g>
       <path d="M50 35V91" stroke="#777" stroke-width="1.2"/>
     </svg>
   </button>
