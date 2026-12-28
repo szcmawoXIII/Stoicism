@@ -43,8 +43,6 @@ class Desert extends Phaser.Scene{
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
   this.load.image('sand_surface','assets/tiles/sand_surface.svg');
   this.load.image('water_surface','assets/tiles/water_surface.svg');
-  this.load.image('ocean_sand_transition','assets/tiles/ocean_sand_transition.svg');
-  this.load.image('river_sand_transition','assets/tiles/river_sand_transition.svg');
   // Точная текстура песка, выбранная пользователем; локальная копия остаётся резервом.
   this.sandReferenceLoadFailed = false;
   this.load.on('loaderror', file => {
@@ -258,99 +256,100 @@ class Desert extends Phaser.Scene{
    .setDepth(-1099)
    .setMask(sandMask);
 
+  // Берег океана строится двумя широкими зонами мелководья.
+  // Это не контурная пена: текстуры coast/shallows перекрывают стык
+  // океана и песка широкими естественными полосами.
   const oceanTransitionCanvas = this.textures.createCanvas('ocean_sand_transition_canvas',3120,1800);
   const oceanTransitionContext = oceanTransitionCanvas.getContext();
-  const oceanTransitionPattern = oceanTransitionContext.createPattern(
-   this.textures.get('ocean_sand_transition').getSourceImage(),'repeat'
+  const coastPattern = oceanTransitionContext.createPattern(
+   this.textures.get('coast_surface').getSourceImage(),'repeat'
   );
-  oceanTransitionContext.fillStyle = oceanTransitionPattern;
-  for(let i=0;i<coastSegments;i++){
-   const a0=(i/coastSegments)*Math.PI*2;
-   const a1=((i+1)/coastSegments)*Math.PI*2;
-   const outer0=coastPointAt(a0,0.12);
-   const outer1=coastPointAt(a1,0.12);
-   const inner1=coastPointAt(a1,1.45);
-   const inner0=coastPointAt(a0,1.45);
-   oceanTransitionContext.beginPath();
-   oceanTransitionContext.moveTo(outer0.x,outer0.y);
-   oceanTransitionContext.lineTo(outer1.x,outer1.y);
-   oceanTransitionContext.lineTo(inner1.x,inner1.y);
-   oceanTransitionContext.lineTo(inner0.x,inner0.y);
-   oceanTransitionContext.closePath();
-   oceanTransitionContext.fill();
-  }
+  const shallowsPattern = oceanTransitionContext.createPattern(
+   this.textures.get('shallows_surface').getSourceImage(),'repeat'
+  );
+  const fillCoastBand = (ctx, pattern, outerInset, innerInset) => {
+   ctx.fillStyle = pattern;
+   for(let i=0;i<coastSegments;i++){
+    const a0=(i/coastSegments)*Math.PI*2;
+    const a1=((i+1)/coastSegments)*Math.PI*2;
+    const o0=coastPointAt(a0,outerInset),o1=coastPointAt(a1,outerInset);
+    const n1=coastPointAt(a1,innerInset),n0=coastPointAt(a0,innerInset);
+    ctx.beginPath();
+    ctx.moveTo(o0.x,o0.y);ctx.lineTo(o1.x,o1.y);
+    ctx.lineTo(n1.x,n1.y);ctx.lineTo(n0.x,n0.y);
+    ctx.closePath();ctx.fill();
+   }
+  };
+  fillCoastBand(oceanTransitionContext,coastPattern,-0.25,0.55);
+  fillCoastBand(oceanTransitionContext,shallowsPattern,0.55,1.55);
   oceanTransitionCanvas.refresh();
   this.add.image(1560,900,'ocean_sand_transition_canvas')
    .setOrigin(0.5,0.5)
    .setDepth(-1098.8);
 
-  // Река использует тот же источник и масштаб воды, что и океан.
+  // Русло и берег имеют разные контуры. Подложка русла шире маски воды,
+  // чтобы песок не проступал по краям из-за сглаживания геометрии.
   const riverMaskGraphics = this.make.graphics({x:0,y:0,add:false});
   riverMaskGraphics.fillStyle(0xffffff,1);
   riverMaskGraphics.beginPath();
-  const riverLeft=[], riverRight=[];
+  const riverLeft=[], riverRight=[], riverBedLeft=[], riverBedRight=[];
   for(let y=0;y<=H;y++){
    const center=riverX(Math.min(y,H-1));
    riverLeft.push(this.iso(center-1.15,y));
    riverRight.push(this.iso(center+1.15,y));
+   riverBedLeft.push(this.iso(center-1.78,y));
+   riverBedRight.push(this.iso(center+1.78,y));
   }
 
-  // Непрозрачная подложка русла полностью закрывает песчаную сушу
-  // под прозрачными участками текстуры воды. Берём тот же контур,
-  // что и маска реки, поэтому песок не просвечивает внутри русла.
   const riverBedGraphics = this.make.graphics({x:0,y:0,add:false});
   riverBedGraphics.fillStyle(0x527f78,1);
   riverBedGraphics.beginPath();
-  riverBedGraphics.moveTo(riverLeft[0].x,riverLeft[0].y);
-  for(const point of riverLeft.slice(1)){
-   riverBedGraphics.lineTo(point.x,point.y);
-  }
-  for(const point of riverRight.slice().reverse()){
-   riverBedGraphics.lineTo(point.x,point.y);
-  }
+  riverBedGraphics.moveTo(riverBedLeft[0].x,riverBedLeft[0].y);
+  for(const point of riverBedLeft.slice(1)) riverBedGraphics.lineTo(point.x,point.y);
+  for(const point of riverBedRight.slice().reverse()) riverBedGraphics.lineTo(point.x,point.y);
   riverBedGraphics.closePath();
   riverBedGraphics.fillPath();
   this.add.existing(riverBedGraphics);
   riverBedGraphics.setDepth(-1097.2);
 
   riverMaskGraphics.moveTo(riverLeft[0].x,riverLeft[0].y);
-  for(const p of riverLeft.slice(1)) riverMaskGraphics.lineTo(p.x,p.y);
-  for(const p of riverRight.reverse()) riverMaskGraphics.lineTo(p.x,p.y);
+  for(const point of riverLeft.slice(1)) riverMaskGraphics.lineTo(point.x,point.y);
+  for(const point of riverRight.slice().reverse()) riverMaskGraphics.lineTo(point.x,point.y);
   riverMaskGraphics.closePath();
   riverMaskGraphics.fillPath();
   const riverMask=riverMaskGraphics.createGeometryMask();
-  this.add.tileSprite(0,0,3120,1800,'river_surface')
-   .setOrigin(0,0)
-   .setTileScale(0.28,0.28)
-   // Русло всегда рисуется поверх мелководья и береговых эффектов.
-   .setDepth(-1096.5)
-   .setMask(riverMask);
 
-  // Отдельный переход река-песок. Рисуем текстуру по береговым
-  // линиям на Canvas; центральное русло остаётся выше этого слоя.
-  const leftBank = riverLeft.slice();
-  const rightBank = riverRight.slice().reverse();
+  // Переход река-мелководье-песок — две заполненные полосы, а не линия.
+  // Полосы лежат снаружи маски реки, поэтому не закрывают основную воду.
   const riverTransitionCanvas = this.textures.createCanvas('river_sand_transition_canvas',3120,1800);
   const riverTransitionContext = riverTransitionCanvas.getContext();
-  const riverTransitionPattern = riverTransitionContext.createPattern(
-   this.textures.get('river_sand_transition').getSourceImage(),'repeat'
+  const riverShallowsPattern = riverTransitionContext.createPattern(
+   this.textures.get('shallows_surface').getSourceImage(),'repeat'
   );
-  riverTransitionContext.strokeStyle = riverTransitionPattern;
-  riverTransitionContext.lineWidth = 22;
-  riverTransitionContext.lineCap = 'round';
-  riverTransitionContext.lineJoin = 'round';
-  for(const bank of [leftBank,rightBank]){
-   riverTransitionContext.beginPath();
-   riverTransitionContext.moveTo(bank[0].x,bank[0].y);
-   for(const point of bank.slice(1)){
-    riverTransitionContext.lineTo(point.x,point.y);
+  riverTransitionContext.fillStyle = riverShallowsPattern;
+  for(let i=0;i<riverLeft.length-1;i++){
+   const bands=[
+    [riverLeft[i],riverLeft[i+1],riverBedLeft[i+1],riverBedLeft[i]],
+    [riverRight[i],riverRight[i+1],riverBedRight[i+1],riverBedRight[i]]
+   ];
+   for(const band of bands){
+    riverTransitionContext.beginPath();
+    riverTransitionContext.moveTo(band[0].x,band[0].y);
+    for(const point of band.slice(1)) riverTransitionContext.lineTo(point.x,point.y);
+    riverTransitionContext.closePath();
+    riverTransitionContext.fill();
    }
-   riverTransitionContext.stroke();
   }
   riverTransitionCanvas.refresh();
   this.add.image(1560,900,'river_sand_transition_canvas')
    .setOrigin(0.5,0.5)
-   .setDepth(-1097.7);
+   .setDepth(-1096.6);
+
+  this.add.tileSprite(0,0,3120,1800,'river_surface')
+   .setOrigin(0,0)
+   .setTileScale(0.28,0.28)
+   .setDepth(-1096.5)
+   .setMask(riverMask);
 
   const bridgeY=24;
   const bridgeCenter=Math.round(riverX(bridgeY));
