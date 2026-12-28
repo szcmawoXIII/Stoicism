@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3120" height="1800" viewBox="0 0 3120 1800">
+<defs>
+ <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#087eaa"/><stop offset=".42" stop-color="#0873a2"/><stop offset="1" stop-color="#07517f"/>
+ </linearGradient>
+ <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#087da5"/><stop offset=".45" stop-color="#159eaa"/><stop offset="1" stop-color="#08749a"/>
+ </linearGradient>
+ <radialGradient id="shallow">
+  <stop stop-color="#72c6ad" stop-opacity=".92"/><stop offset=".58" stop-color="#3eaaa5" stop-opacity=".82"/><stop offset="1" stop-color="#1386a0" stop-opacity="0"/>
+ </radialGradient>
+ <pattern id="cells" width="176" height="152" patternUnits="userSpaceOnUse">
+  <g fill="none" stroke-linejoin="round">
+   <path d="M-14 28L18 5 49 12 70 39 58 69 25 78-5 61Z" stroke="#9ce5d5" stroke-width="4" opacity=".52"/>
+   <path d="M75 -10L111 2 137 28 128 58 96 68 66 43Z" stroke="#b2eadb" stroke-width="3" opacity=".42"/>
+   <path d="M142 64L174 48 195 74 185 108 153 124 126 99Z" stroke="#a6e4d6" stroke-width="4" opacity=".46"/>
+   <path d="M20 94L51 78 82 94 89 126 64 151 31 143 7 119Z" stroke="#b9ebd9" stroke-width="3" opacity=".38"/>
+   <path d="M100 91L128 76 153 91 159 121 137 151 105 145 88 119Z" stroke="#a5e4d7" stroke-width="4" opacity=".45"/>
+  </g>
+  <g fill="none" stroke="#e1f5d8" stroke-linecap="round" opacity=".58">
+   <path d="M18 14l9-5m32 35 7-4m50-33 8 3m42 59 8-5M35 111l8-4m75 18 7-5"/>
+  </g>
+  <g fill="#d6f3df" opacity=".42"><circle cx="69" cy="80" r="2.5"/><circle cx="153" cy="35" r="2"/><circle cx="5" cy="87" r="2.5"/><circle cx="97" cy="145" r="2"/></g>
+ </pattern>
+ <pattern id="fine" width="83" height="71" patternUnits="userSpaceOnUse">
+  <path d="M-8 22L13 5 35 10 47 29 39 49 14 55-5 42Z M43 -7L67 3 79 20 70 39 48 40 36 22Z" fill="none" stroke="#b8eee0" stroke-width="2" opacity=".28"/>
+ </pattern>
+ <polygon id="island" points="1716,118 1930,142 2180,220 2440,350 2700,520 2964,742 2700,960 2440,1130 2180,1260 1930,1340 1716,1366 1490,1340 1240,1260 990,1130 730,960 468,742 730,520 990,350 1240,220 1490,142"/>
+ <path id="riverpath" d="M2184 352 C2160 420 2130 458 2108 470 C2058 510 1990 535 1948 546 C1860 566 1770 574 1707 582 C1618 602 1535 620 1476 622 C1422 638 1372 674 1334 707 C1305 754 1280 798 1266 829 C1238 879 1208 919 1179 942 C1128 982 1065 1000 1000 1008"/>
+ <mask id="oceanMask" maskUnits="userSpaceOnUse" x="0" y="0" width="3120" height="1800">
+  <rect width="3120" height="1800" fill="white"/><use href="#island" fill="black"/>
+ </mask>
+ <clipPath id="riverClip"><use href="#riverpath" fill="none" stroke="white" stroke-width="158" stroke-linecap="round" stroke-linejoin="round"/></clipPath>
+</defs>
+<g mask="url(#oceanMask)">
+ <rect width="3120" height="1800" fill="url(#sea)"/>
+ <ellipse cx="1500" cy="740" rx="1650" ry="1100" fill="#1595aa" opacity=".14"/>
+ <use href="#island" fill="none" stroke="#168f9c" stroke-width="250" opacity=".78"/>
+ <use href="#island" fill="none" stroke="#42b1a6" stroke-width="174" opacity=".78"/>
+ <use href="#island" fill="none" stroke="#8bc8ad" stroke-width="105" opacity=".76"/>
+ <use href="#island" fill="none" stroke="#d5d9ad" stroke-width="43" opacity=".52"/>
+ <rect width="3120" height="1800" fill="url(#cells)" opacity=".68"/>
+ <rect width="3120" height="1800" fill="url(#fine)" opacity=".55"/>
+ <use href="#island" fill="none" stroke="#e4edcf" stroke-width="8" stroke-dasharray="8 29 3 19" stroke-linecap="round" opacity=".72"/>
+</g>
+<use href="#riverpath" fill="none" stroke="#238f91" stroke-width="260" stroke-linecap="round" opacity=".55"/>
+<use href="#riverpath" fill="none" stroke="#54b5a5" stroke-width="215" stroke-linecap="round" opacity=".75"/>
+<use href="#riverpath" fill="none" stroke="#b9d5aa" stroke-width="178" stroke-linecap="round" opacity=".55"/>
+<use href="#riverpath" fill="none" stroke="url(#river)" stroke-width="158" stroke-linecap="round"/>
+<g clip-path="url(#riverClip)">
+ <rect width="3120" height="1800" fill="url(#cells)" opacity=".9"/>
+ <rect width="3120" height="1800" fill="url(#fine)" opacity=".75"/>
+ <path d="M2195 390C2010 500 1835 550 1650 610S1320 825 1140 950" fill="none" stroke="#c3f0dc" stroke-width="5" opacity=".42"/>
+ <path d="M2170 430C1980 530 1810 580 1615 640S1300 850 1170 930" fill="none" stroke="#e4f4d6" stroke-width="3" opacity=".36"/>
+</g>
+<use href="#riverpath" fill="none" stroke="#e2f0d4" stroke-width="6" stroke-linecap="round" stroke-dasharray="5 34 2 21" opacity=".78"/>
+</svg>
