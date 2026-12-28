@@ -158,10 +158,30 @@ class Desert extends Phaser.Scene{
   islandMaskGraphics.closePath();
   islandMaskGraphics.fillPath();
 
+  // Мелководье и прибой: слои лежат под песком, поэтому не заходят на сушу.
+  // Несколько полупрозрачных контуров создают постепенный переход от океана к берегу.
+  const coastShallows = this.add.graphics();
+  coastShallows.setDepth(-1099.6);
+  const drawCoastLine = (width,color,alpha) => {
+   coastShallows.lineStyle(width,color,alpha);
+   coastShallows.beginPath();
+   coastShallows.moveTo(1716,118);
+   coastShallows.lineTo(2964,742);
+   coastShallows.lineTo(1716,1366);
+   coastShallows.lineTo(468,742);
+   coastShallows.closePath();
+   coastShallows.strokePath();
+  };
+  drawCoastLine(116,0x168f91,0.30);
+  drawCoastLine(72,0x35bdb0,0.25);
+  drawCoastLine(28,0x8bd9c8,0.22);
+  drawCoastLine(10,0xf4e9c9,0.42);
+
   const sandMask = islandMaskGraphics.createGeometryMask();
   this.add.image(468,118,'desert_ground_sand')
    .setOrigin(0,0)
    .setDisplaySize(2496,1248)
+   .setTint(0xffd7a5)
    .setDepth(-1099)
    .setMask(sandMask);
 
