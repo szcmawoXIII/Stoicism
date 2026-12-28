@@ -124,3 +124,5 @@ Image.fromarray(img,"RGB").save(out,"WEBP",quality=93,method=6)
 print(f"Generated {out} ({out.stat().st_size} bytes)")
 
 # Trigger generation on the branch now that the workflow is enabled on the default branch.
+
+# Regenerate after workflow push-conflict fix.
