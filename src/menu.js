@@ -1,6 +1,18 @@
 import {inventory, itemNames, itemIcons, itemDescriptions, equipment} from './inventory.js';
 
 let currentSection = 'character';
+let inventoryContextMenu = null;
+
+function closeInventoryContextMenu() {
+  inventoryContextMenu?.remove();
+  inventoryContextMenu = null;
+}
+
+document.addEventListener('pointerdown', event => {
+  if (!inventoryContextMenu) return;
+  if (inventoryContextMenu.contains(event.target) || event.target.closest('.inventory-inspect-button')) return;
+  closeInventoryContextMenu();
+}, true);
 
 
 const menu = document.createElement('div');
@@ -149,6 +161,7 @@ function renderCharacter(tab = 'equipment') {
 }
 
 function renderInventory() {
+  closeInventoryContextMenu();
   content.innerHTML = '';
 
   const wrapper = document.createElement('div');
@@ -171,12 +184,42 @@ function renderInventory() {
     inspect.textContent = '🔍';
     inspect.setAttribute('aria-label', 'Осмотреть предмет');
     inspect.title = 'Осмотреть предмет';
-    const description = document.createElement('div');
-    description.className = 'inventory-item-description';
-    description.hidden = true;
-    description.textContent = itemDescriptions[slot.item] || 'Описание пока отсутствует.';
-    inspect.addEventListener('click', () => { description.hidden = !description.hidden; });
-    element.append(inspect, description);
+    inspect.addEventListener('click', event => {
+      event.stopPropagation();
+      closeInventoryContextMenu();
+      const contextMenu = document.createElement('div');
+      contextMenu.className = 'inventory-item-context-menu';
+      contextMenu.setAttribute('role', 'dialog');
+      contextMenu.setAttribute('aria-label', 'Описание предмета');
+
+      const heading = document.createElement('strong');
+      heading.className = 'inventory-item-context-title';
+      heading.textContent = itemNames[slot.item] || slot.item;
+
+      const text = document.createElement('p');
+      text.className = 'inventory-item-context-description';
+      text.textContent = itemDescriptions[slot.item] || 'Описание пока отсутствует.';
+
+      const close = document.createElement('button');
+      close.className = 'inventory-item-context-close';
+      close.type = 'button';
+      close.textContent = '×';
+      close.setAttribute('aria-label', 'Закрыть описание');
+      close.addEventListener('click', closeInventoryContextMenu);
+
+      contextMenu.append(heading, text, close);
+      document.body.append(contextMenu);
+      inventoryContextMenu = contextMenu;
+
+      const rect = inspect.getBoundingClientRect();
+      const width = Math.min(240, window.innerWidth - 24);
+      contextMenu.style.width = `${width}px`;
+      contextMenu.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - width - 12))}px`;
+      const popupHeight = contextMenu.offsetHeight;
+      const below = rect.bottom + 6;
+      contextMenu.style.top = `${below + popupHeight <= window.innerHeight - 12 ? below : Math.max(12, rect.top - popupHeight - 6)}px`;
+    });
+    element.append(inspect);
 
     if (slot.item === 'bandage') {
       const apply = document.createElement('button');
@@ -424,6 +467,7 @@ document.getElementById('menu-panel-close').addEventListener('click', () => {
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
+    closeInventoryContextMenu();
     panel.hidden = true;
     menu.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
