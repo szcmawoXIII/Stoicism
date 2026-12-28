@@ -938,3 +938,11 @@ body.ui-booting #game-menu {
   font-size: 22px;
   line-height: 22px;
 }
+
+
+/* Сблизить кнопки действий с удалением, не меняя расстояния между названием и количеством. */
+.inventory-list-item > .inventory-inspect-button,
+.inventory-list-item > .inventory-use-button,
+.inventory-list-item > .inventory-destroy-button {
+  margin-left: -5px;
+}
