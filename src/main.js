@@ -24,12 +24,12 @@ class Desert extends Phaser.Scene{
   this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
   this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
-  this.load.image('desert_ground','assets/tiles/desert_sand_tile_seamless.png');
+  this.load.image('desert_ground','assets/tiles/desert_sand_reference.svg');
   this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
-  this.load.image('ocean_surface','assets/tiles/ocean_deep_tile.png');
+  this.load.image('ocean_surface','assets/tiles/ocean_reference.svg');
   this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
-  this.load.image('coast_surface','assets/desert_pack/desert_water_surfaces/coast.png');
-  this.load.image('shallows_surface','assets/desert_pack/desert_water_surfaces/shallows.png');
+  this.load.image('coast_surface','assets/tiles/shore_reference.svg');
+  this.load.image('shallows_surface','assets/tiles/shore_reference.svg');
   const loadGroup=(prefix,count,folder)=>{
    for(let i=1;i<=count;i++){
     const id=String(i).padStart(2,'0');
@@ -208,7 +208,7 @@ class Desert extends Phaser.Scene{
    tracePolygon(ctx,islandCorners);
    ctx.clip('evenodd');
    ctx.globalAlpha=0.88;
-   drawTiledPattern(ctx,'coast_surface',0.28);
+   drawTiledPattern(ctx,'coast_surface',1.0);
    ctx.restore();
 
    // Чёткая песчаная поверхность кладётся ПОСЛЕ воды и берега.
@@ -216,14 +216,14 @@ class Desert extends Phaser.Scene{
    ctx.save();
    drawPolygon(ctx,islandCorners);
    ctx.clip();
-   drawTiledPattern(ctx,'desert_ground',2.0);
+   drawTiledPattern(ctx,'desert_ground',1.0);
    ctx.restore();
 
    // Река получает три водных пояса: мелководье, переходную кромку и русло.
    ctx.save();
    drawPolygon(ctx,riverPolygon(2.25));
    ctx.clip();
-   drawTiledPattern(ctx,'shallows_surface',0.22);
+   drawTiledPattern(ctx,'shallows_surface',1.0);
    ctx.restore();
 
    ctx.save();
@@ -232,7 +232,7 @@ class Desert extends Phaser.Scene{
    tracePolygon(ctx,riverPolygon(1.62));
    ctx.clip('evenodd');
    ctx.globalAlpha=0.72;
-   drawTiledPattern(ctx,'coast_surface',0.22);
+   drawTiledPattern(ctx,'coast_surface',1.0);
    ctx.restore();
 
    ctx.save();
