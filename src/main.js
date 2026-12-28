@@ -26,12 +26,18 @@ class Desert extends Phaser.Scene{
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
   this.load.image('sand_surface','assets/tiles/sand_surface.svg');
   this.load.image('water_surface','assets/tiles/water_surface.svg');
-  this.load.image('desert_ground_sand','assets/tiles/desert_ground_sand_v5.png');
+  // Точная текстура песка, выбранная пользователем; локальная копия остаётся резервом.
+  this.sandReferenceLoadFailed = false;
+  this.load.on('loaderror', file => {
+   if (file.key === 'desert_ground_sand_reference') this.sandReferenceLoadFailed = true;
+  });
+  this.load.image('desert_ground_sand_reference','assets/tiles/sand_reference.png');
+  this.load.image('desert_ground_sand_fallback','assets/tiles/desert_ground_sand_v5.png');
   this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
-  this.load.image('ocean_surface','assets/tiles/ocean_reference.webp');
-  this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
-  this.load.image('coast_surface','assets/tiles/ocean_reference.webp');
-  this.load.image('shallows_surface','assets/tiles/ocean_reference.webp');
+  this.load.image('ocean_surface','assets/tiles/water_ocean.png');
+  this.load.image('river_surface','assets/tiles/water_river.png');
+  this.load.image('coast_surface','assets/tiles/water_coast.png');
+  this.load.image('shallows_surface','assets/tiles/water_shallows.png');
   const loadGroup=(prefix,count,folder)=>{
    for(let i=1;i<=count;i++){
     const id=String(i).padStart(2,'0');
@@ -178,10 +184,11 @@ class Desert extends Phaser.Scene{
   drawCoastLine(10,0xf4e9c9,0.42);
 
   const sandMask = islandMaskGraphics.createGeometryMask();
-  this.add.image(468,118,'desert_ground_sand')
+  const sandTextureKey = this.sandReferenceLoadFailed ? 'desert_ground_sand_fallback' : 'desert_ground_sand_reference';
+  this.add.image(468,118,sandTextureKey)
    .setOrigin(0,0)
    .setDisplaySize(2496,1248)
-   .setTint(0xffd7a5)
+   .setTint(0xffffff)
    .setDepth(-1099)
    .setMask(sandMask);
 
@@ -201,7 +208,7 @@ class Desert extends Phaser.Scene{
   riverMaskGraphics.closePath();
   riverMaskGraphics.fillPath();
   const riverMask=riverMaskGraphics.createGeometryMask();
-  this.add.tileSprite(0,0,3120,1800,'ocean_surface')
+  this.add.tileSprite(0,0,3120,1800,'river_surface')
    .setOrigin(0,0)
    .setTileScale(0.82,0.82)
    .setDepth(-1098)
