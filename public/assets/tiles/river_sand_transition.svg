@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs><pattern id="wet-sand" width="256" height="256" patternUnits="userSpaceOnUse">
+<rect width="256" height="256" fill="#b9a77c"/>
+<path d="M0 24 Q48 11 96 25 T192 23 T288 25 M-20 79 Q35 66 80 81 T180 79 T280 81 M-15 143 Q40 129 91 144 T190 142 T280 144 M-20 207 Q35 194 85 208 T185 207 T280 208" fill="none" stroke="#d8c99b" stroke-width="5" opacity=".55"/>
+<path d="M10 49 l26 -4 M115 55 l32 -5 M190 101 l28 -4 M42 174 l35 -5 M148 229 l30 -4 M220 29 l20 -3" stroke="#8eaa91" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+<g fill="#e2d3a6" opacity=".7"><circle cx="25" cy="112" r="2"/><circle cx="104" cy="93" r="2.5"/><circle cx="174" cy="166" r="2"/><circle cx="231" cy="211" r="2.5"/><circle cx="72" cy="238" r="1.8"/></g>
+</pattern></defs><rect width="256" height="256" fill="url(#wet-sand)"/>
+</svg>
