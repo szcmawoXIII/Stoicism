@@ -185,9 +185,11 @@ class Desert extends Phaser.Scene{
 
   const sandMask = islandMaskGraphics.createGeometryMask();
   const sandTextureKey = this.sandReferenceLoadFailed ? 'desert_ground_sand_fallback' : 'desert_ground_sand_reference';
-  this.add.image(468,118,sandTextureKey)
+  this.add.tileSprite(0,0,3120,1800,sandTextureKey)
    .setOrigin(0,0)
-   .setDisplaySize(2496,1248)
+   // 1254px sand tile at 0.34 matches the ~420px water tile at 0.82.
+   // Keep both axes equal: never stretch the source texture to island bounds.
+   .setTileScale(0.34,0.34)
    .setTint(0xffffff)
    .setDepth(-1099)
    .setMask(sandMask);
