@@ -181,7 +181,7 @@ function renderInventory() {
     if (slot.item === 'bandage') {
       const apply = document.createElement('button');
       apply.className = 'inventory-use-button';
-      apply.textContent = '🩹';
+      apply.textContent = '🤚';
       apply.setAttribute('aria-label', 'Использовать бинт');
       apply.title = 'Использовать бинт';
       apply.addEventListener('click', () => {
@@ -195,6 +195,7 @@ function renderInventory() {
     const destroy = document.createElement('button');
     destroy.className = 'inventory-destroy-button';
     destroy.textContent = '🗑️';
+    destroy.title = 'Уничтожить предмет';
     destroy.setAttribute('aria-label', 'Уничтожить предмет');
     destroy.addEventListener('click', () => {
       const itemName = itemNames[slot.item] || slot.item;
