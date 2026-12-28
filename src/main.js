@@ -26,6 +26,7 @@ class Desert extends Phaser.Scene{
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
   this.load.image('sand_surface','assets/tiles/sand_surface.svg');
   this.load.image('water_surface','assets/tiles/water_surface.svg');
+  this.load.image('desert_ground_sand','assets/tiles/desert_ground_sand_v5.png');
   this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
   this.load.image('ocean_surface','assets/tiles/ocean_reference.webp');
   this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
@@ -140,40 +141,42 @@ class Desert extends Phaser.Scene{
     this.map[y][x]=water?'water0':'sand0';
    }
   }
-  // Две независимые текстуры. Каждая видна только в своей области:
-  // песок — внутри острова, вода — снаружи острова и в русле реки.
-  // Координаты масок рассчитаны по той же изометрической сетке, что и карта.
+  // Две независимые поверхности: выбранный песок внутри острова,
+  // океанская текстура снаружи и в русле реки. Геометрия совпадает с картой.
   const islandMaskGraphics = this.make.graphics({x:0,y:0,add:false});
   islandMaskGraphics.fillStyle(0xffffff,1);
   islandMaskGraphics.beginPath();
-  islandMaskGraphics.moveTo(1716,118); // клетка (6,0)
-  islandMaskGraphics.lineTo(2964,742); // клетка (54,0)
-  islandMaskGraphics.lineTo(1716,1366); // клетка (54,48)
-  islandMaskGraphics.lineTo(468,742);  // клетка (6,48)
+  islandMaskGraphics.moveTo(1716,118);
+  islandMaskGraphics.lineTo(2964,742);
+  islandMaskGraphics.lineTo(1716,1366);
+  islandMaskGraphics.lineTo(468,742);
   islandMaskGraphics.closePath();
   islandMaskGraphics.fillPath();
 
   const sandMask = islandMaskGraphics.createGeometryMask();
-  this.add.image(0,0,'sand_surface')
-   .setOrigin(0,0).setDepth(-1100).setMask(sandMask);
+  this.add.image(468,118,'desert_ground_sand')
+   .setOrigin(0,0)
+   .setDisplaySize(2496,1248)
+   .setDepth(-1100)
+   .setMask(sandMask);
 
   const oceanMask = islandMaskGraphics.createGeometryMask();
   oceanMask.invertAlpha = true;
-  this.add.image(0,0,'water_surface')
-   .setOrigin(0,0).setDepth(-1099).setMask(oceanMask);
+  const oceanTexture = this.add.tileSprite(0,0,3120,1800,'ocean_surface')
+   .setOrigin(0,0)
+   .setDepth(-1099)
+   .setMask(oceanMask);
 
-  // Отдельная полоса русла поверх песка. Используем ту же водную текстуру,
-  // чтобы пока не вводить третью поверхность и не заниматься береговой кромкой.
+  // То же самое изображение и то же начало координат используются для реки,
+  // чтобы рисунок воды не отличался от океана и не появлялась старая river.png.
   const riverMaskGraphics = this.make.graphics({x:0,y:0,add:false});
   riverMaskGraphics.fillStyle(0xffffff,1);
   riverMaskGraphics.beginPath();
   const riverLeft=[], riverRight=[];
   for(let y=0;y<=H;y++){
    const center=riverX(Math.min(y,H-1));
-   const left=this.iso(center-1.15,y);
-   const right=this.iso(center+1.15,y);
-   riverLeft.push(left);
-   riverRight.push(right);
+   riverLeft.push(this.iso(center-1.15,y));
+   riverRight.push(this.iso(center+1.15,y));
   }
   riverMaskGraphics.moveTo(riverLeft[0].x,riverLeft[0].y);
   for(const p of riverLeft.slice(1)) riverMaskGraphics.lineTo(p.x,p.y);
@@ -181,8 +184,10 @@ class Desert extends Phaser.Scene{
   riverMaskGraphics.closePath();
   riverMaskGraphics.fillPath();
   const riverMask=riverMaskGraphics.createGeometryMask();
-  this.add.image(0,0,'water_surface')
-   .setOrigin(0,0).setDepth(-1098).setMask(riverMask);
+  this.add.tileSprite(0,0,3120,1800,'ocean_surface')
+   .setOrigin(0,0)
+   .setDepth(-1098)
+   .setMask(riverMask);
 
   const bridgeY=24;
   const bridgeCenter=Math.round(riverX(bridgeY));
