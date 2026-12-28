@@ -168,7 +168,9 @@ function renderInventory() {
 
     const inspect = document.createElement('button');
     inspect.className = 'inventory-inspect-button';
-    inspect.textContent = 'Осмотреть';
+    inspect.textContent = '🔍';
+    inspect.setAttribute('aria-label', 'Осмотреть предмет');
+    inspect.title = 'Осмотреть предмет';
     const description = document.createElement('div');
     description.className = 'inventory-item-description';
     description.hidden = true;
@@ -179,7 +181,9 @@ function renderInventory() {
     if (slot.item === 'bandage') {
       const apply = document.createElement('button');
       apply.className = 'inventory-use-button';
-      apply.textContent = 'Применить';
+      apply.textContent = '🩹';
+      apply.setAttribute('aria-label', 'Использовать бинт');
+      apply.title = 'Использовать бинт';
       apply.addEventListener('click', () => {
         document.getElementById('menu-panel-close').click();
         window.StoicismHealth?.beginBandageSelection();
