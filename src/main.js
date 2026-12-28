@@ -188,7 +188,7 @@ class Desert extends Phaser.Scene{
   this.add.image(468,118,sandTextureKey)
    .setOrigin(0,0)
    .setDisplaySize(2496,1248)
-   .setTint(0xffd7a5)
+   .setTint(0xffffff)
    .setDepth(-1099)
    .setMask(sandMask);
 
