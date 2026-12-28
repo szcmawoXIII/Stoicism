@@ -24,7 +24,7 @@ class Desert extends Phaser.Scene{
   this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
   this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
-  this.load.image('world_art','assets/tiles/desert_world_art_v2.webp');
+  this.load.image('world_art','assets/tiles/desert_world_art_v3.svg');
   this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
   this.load.image('ocean_surface','assets/tiles/ocean_reference.webp');
   this.load.image('river_surface','assets/desert_pack/desert_water_surfaces/river.png');
@@ -128,7 +128,7 @@ class Desert extends Phaser.Scene{
   this.map=[]; this.objects=[];
   const riverX=y=>24+3.5*Math.sin(y*.18);
   const isOutsideIsland=(x,y)=>
-   Math.abs((x-y)-6)/48 + Math.abs((x+y)-54)/48 > 1;
+   Math.abs((x-y)-6)/48 + Math.abs((x+y)-54)/48 > 1.04;
   // Карта сохраняет прежние координаты и логику проходимости.
   this.map=[];
   for(let y=0;y<H;y++){
@@ -990,7 +990,7 @@ class Desert extends Phaser.Scene{
  blocked(x,y){
   if(x<0||x>=W||y<0||y>=H)return true;
   const outside=
-   Math.abs((x-y)-6)/48 + Math.abs((x+y)-54)/48 > 1;
+   Math.abs((x-y)-6)/48 + Math.abs((x+y)-54)/48 > 1.04;
   const rx=24+3.5*Math.sin(y*.18);
   return outside || (Math.abs(x-rx)<=1 && y!==24);
  }
