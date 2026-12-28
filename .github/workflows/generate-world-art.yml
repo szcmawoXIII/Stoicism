@@ -1,0 +1,31 @@
+name: Generate continuous world artwork
+on:
+  push:
+    branches:
+      - art/continuous-desert-world
+    paths:
+      - tools/generate_world_art.py
+      - .github/workflows/generate-world-art.yml
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image processing dependencies
+        run: python -m pip install --no-cache-dir numpy pillow scipy opencv-python-headless
+      - name: Build one-piece world texture
+        run: python tools/generate_world_art.py
+      - name: Commit generated world image
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/tiles/desert_world_art_v2.webp
+          git commit -m "Generate continuous desert world artwork" || echo "No image changes"
+          git push
