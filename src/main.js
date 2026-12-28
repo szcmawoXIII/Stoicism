@@ -26,6 +26,8 @@ class Desert extends Phaser.Scene{
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
   this.load.image('sand_surface','assets/tiles/sand_surface.svg');
   this.load.image('water_surface','assets/tiles/water_surface.svg');
+  this.load.image('shoreline_foam_texture','assets/tiles/shoreline_foam_texture.svg');
+  this.load.image('river_shallow_texture','assets/tiles/river_shallow_texture.svg');
   // Точная текстура песка, выбранная пользователем; локальная копия остаётся резервом.
   this.sandReferenceLoadFailed = false;
   this.load.on('loaderror', file => {
@@ -206,24 +208,18 @@ class Desert extends Phaser.Scene{
   islandMaskGraphics.closePath();
   islandMaskGraphics.fillPath();
 
-  // Мелководье и прибой: слои лежат под песком, поэтому не заходят на сушу.
-  // Несколько полупрозрачных контуров создают постепенный переход от океана к берегу.
-  const coastShallows = this.add.graphics();
-  coastShallows.setDepth(-1099.6);
-  const drawCoastLine = (width,color,alpha) => {
-   coastShallows.lineStyle(width,color,alpha);
-   coastShallows.beginPath();
-   coastShallows.moveTo(1716,118);
-   coastShallows.lineTo(2964,742);
-   coastShallows.lineTo(1716,1366);
-   coastShallows.lineTo(468,742);
-   coastShallows.closePath();
-   coastShallows.strokePath();
-  };
-  drawCoastLine(116,0x168f91,0.30);
-  drawCoastLine(72,0x35bdb0,0.25);
-  drawCoastLine(28,0x8bd9c8,0.22);
-  drawCoastLine(10,0xf4e9c9,0.42);
+  // Органический прибой: прозрачная волновая текстура ограничена широкой береговой зоной.
+  // Полоса пересекает кромку суши, поэтому пена и мелководье видны с обеих сторон.
+  const coastBandGraphics = this.make.graphics({x:0,y:0,add:false});
+  coastBandGraphics.lineStyle(142,0xffffff,1);
+  coastBandGraphics.beginPath();
+  coastBandGraphics.moveTo(1716,118);
+  coastBandGraphics.lineTo(2964,742);
+  coastBandGraphics.lineTo(1716,1366);
+  coastBandGraphics.lineTo(468,742);
+  coastBandGraphics.closePath();
+  coastBandGraphics.strokePath();
+  const coastBandMask = coastBandGraphics.createGeometryMask();
 
   const sandMask = islandMaskGraphics.createGeometryMask();
   const sandTextureKey = this.sandReferenceLoadFailed ? 'desert_ground_sand_fallback' : 'desert_ground_sand_reference';
@@ -235,24 +231,13 @@ class Desert extends Phaser.Scene{
    .setDepth(-1099)
    .setMask(sandMask);
 
-  // Мягкая полоса прибоя поверх границы суши: несколько полупрозрачных
-  // контуров постепенно смешивают оттенки воды и песка без изменения маски острова.
-  const shorelineBlend = this.add.graphics();
-  shorelineBlend.setDepth(-1098.8);
-  const drawShoreBlend = (width,color,alpha) => {
-   shorelineBlend.lineStyle(width,color,alpha);
-   shorelineBlend.beginPath();
-   shorelineBlend.moveTo(1716,118);
-   shorelineBlend.lineTo(2964,742);
-   shorelineBlend.lineTo(1716,1366);
-   shorelineBlend.lineTo(468,742);
-   shorelineBlend.closePath();
-   shorelineBlend.strokePath();
-  };
-  drawShoreBlend(74,0x1b9994,0.10);
-  drawShoreBlend(42,0x55b9a6,0.12);
-  drawShoreBlend(20,0xb7c69a,0.10);
-  drawShoreBlend(8,0xe8d5a8,0.12);
+  // Поверх песка и океана лежит не линия, а прозрачный повторяемый рисунок прибоя.
+  this.add.tileSprite(0,0,3120,1800,'shoreline_foam_texture')
+   .setOrigin(0,0)
+   .setTileScale(0.72,0.72)
+   .setAlpha(0.92)
+   .setDepth(-1098.8)
+   .setMask(coastBandMask);
 
   // Река использует тот же источник и масштаб воды, что и океан.
   const riverMaskGraphics = this.make.graphics({x:0,y:0,add:false});
@@ -276,24 +261,24 @@ class Desert extends Phaser.Scene{
    .setDepth(-1098)
    .setMask(riverMask);
 
-  // Размываем визуальную границу реки с песком по обоим берегам.
-  const riverBlend = this.add.graphics();
-  riverBlend.setDepth(-1097.8);
-  const drawRiverBank = (points,color,width,alpha) => {
-   riverBlend.lineStyle(width,color,alpha);
-   riverBlend.beginPath();
-   riverBlend.moveTo(points[0].x,points[0].y);
-   for(const point of points.slice(1)) riverBlend.lineTo(point.x,point.y);
-   riverBlend.strokePath();
-  };
+  // Мелководье по обоим берегам реки: отдельный рисунок спокойных рябей и влажного песка.
   const leftBank = riverLeft.slice();
   const rightBank = riverRight.slice().reverse();
-  drawRiverBank(leftBank,0x168f91,34,0.13);
-  drawRiverBank(leftBank,0x72bca6,18,0.15);
-  drawRiverBank(leftBank,0xd6c79e,7,0.12);
-  drawRiverBank(rightBank,0x168f91,34,0.13);
-  drawRiverBank(rightBank,0x72bca6,18,0.15);
-  drawRiverBank(rightBank,0xd6c79e,7,0.12);
+  const riverBankGraphics = this.make.graphics({x:0,y:0,add:false});
+  riverBankGraphics.lineStyle(78,0xffffff,1);
+  for(const bank of [leftBank,rightBank]){
+   riverBankGraphics.beginPath();
+   riverBankGraphics.moveTo(bank[0].x,bank[0].y);
+   for(const point of bank.slice(1)) riverBankGraphics.lineTo(point.x,point.y);
+   riverBankGraphics.strokePath();
+  }
+  const riverBankMask = riverBankGraphics.createGeometryMask();
+  this.add.tileSprite(0,0,3120,1800,'river_shallow_texture')
+   .setOrigin(0,0)
+   .setTileScale(0.62,0.62)
+   .setAlpha(0.88)
+   .setDepth(-1097.7)
+   .setMask(riverBankMask);
 
   const bridgeY=24;
   const bridgeCenter=Math.round(riverX(bridgeY));
