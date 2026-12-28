@@ -140,11 +140,49 @@ class Desert extends Phaser.Scene{
     this.map[y][x]=water?'water0':'sand0';
    }
   }
-  // Единая иллюстрация мира: без повторяющихся тайлов и отдельных
-  // прямоугольных слоёв суши, океана и русла.
-  // Две независимые текстуры одной геометрии и одного масштаба: песок снизу, вода сверху.
-  this.add.image(0,0,'sand_surface').setOrigin(0,0).setDepth(-1100);
-  this.add.image(0,0,'water_surface').setOrigin(0,0).setDepth(-1099);
+  // Две независимые текстуры. Каждая видна только в своей области:
+  // песок — внутри острова, вода — снаружи острова и в русле реки.
+  // Координаты масок рассчитаны по той же изометрической сетке, что и карта.
+  const islandMaskGraphics = this.make.graphics({x:0,y:0,add:false});
+  islandMaskGraphics.fillStyle(0xffffff,1);
+  islandMaskGraphics.beginPath();
+  islandMaskGraphics.moveTo(1716,118); // клетка (6,0)
+  islandMaskGraphics.lineTo(2964,742); // клетка (54,0)
+  islandMaskGraphics.lineTo(1716,1366); // клетка (54,48)
+  islandMaskGraphics.lineTo(468,742);  // клетка (6,48)
+  islandMaskGraphics.closePath();
+  islandMaskGraphics.fillPath();
+
+  const sandMask = islandMaskGraphics.createGeometryMask();
+  this.add.image(0,0,'sand_surface')
+   .setOrigin(0,0).setDepth(-1100).setMask(sandMask);
+
+  const oceanMask = islandMaskGraphics.createGeometryMask();
+  oceanMask.invertAlpha = true;
+  this.add.image(0,0,'water_surface')
+   .setOrigin(0,0).setDepth(-1099).setMask(oceanMask);
+
+  // Отдельная полоса русла поверх песка. Используем ту же водную текстуру,
+  // чтобы пока не вводить третью поверхность и не заниматься береговой кромкой.
+  const riverMaskGraphics = this.make.graphics({x:0,y:0,add:false});
+  riverMaskGraphics.fillStyle(0xffffff,1);
+  riverMaskGraphics.beginPath();
+  const riverLeft=[], riverRight=[];
+  for(let y=0;y<=H;y++){
+   const center=riverX(Math.min(y,H-1));
+   const left=this.iso(center-1.15,y);
+   const right=this.iso(center+1.15,y);
+   riverLeft.push(left);
+   riverRight.push(right);
+  }
+  riverMaskGraphics.moveTo(riverLeft[0].x,riverLeft[0].y);
+  for(const p of riverLeft.slice(1)) riverMaskGraphics.lineTo(p.x,p.y);
+  for(const p of riverRight.reverse()) riverMaskGraphics.lineTo(p.x,p.y);
+  riverMaskGraphics.closePath();
+  riverMaskGraphics.fillPath();
+  const riverMask=riverMaskGraphics.createGeometryMask();
+  this.add.image(0,0,'water_surface')
+   .setOrigin(0,0).setDepth(-1098).setMask(riverMask);
 
   const bridgeY=24;
   const bridgeCenter=Math.round(riverX(bridgeY));
