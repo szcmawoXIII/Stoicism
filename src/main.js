@@ -37,7 +37,6 @@ const RESOURCE_ACTIONS = {
 class Desert extends Phaser.Scene{
  preload(){
   this.load.setBaseURL(import.meta.env.BASE_URL);
-  this.load.image('bridge','assets/desert_wilderness/bridge/bridge_diagonal.png');
   this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
   this.load.image('water_shore_cove','assets/desert_wilderness/water/water_shore_cove.png');
   this.load.image('rocky_sand_bank','assets/desert_wilderness/water/rocky_sand_bank.png');
@@ -52,7 +51,6 @@ class Desert extends Phaser.Scene{
   this.load.image('desert_ground_sand_fallback','assets/tiles/desert_ground_sand_v5.png');
   this.load.image('desert_world_blended','assets/tiles/desert_world_blended.png');
   this.load.image('ocean_surface','assets/tiles/water_ocean.png');
-  this.load.image('river_surface','assets/tiles/water_river.png');
   this.load.image('coast_surface','assets/tiles/water_coast.png');
   this.load.image('shallows_surface','assets/tiles/water_shallows.png');
   const loadGroup=(prefix,count,folder)=>{
@@ -151,16 +149,13 @@ class Desert extends Phaser.Scene{
   }
   this.cameras.main.setBackgroundColor('#263a38');
   this.map=[]; this.objects=[];
-  const riverX=y=>24+3.5*Math.sin(y*.18);
   const isOutsideIsland=isOutsideIslandCell;
-  // Карта сохраняет прежние координаты и логику проходимости.
+  // Вся внутренняя территория острова — единая суша; вода остаётся только снаружи.
   this.map=[];
   for(let y=0;y<H;y++){
    this.map[y]=[];
    for(let x=0;x<W;x++){
-    const outside=isOutsideIsland(x,y);
-    const water=outside||Math.abs(x-riverX(y))<=1;
-    this.map[y][x]=water?'water0':'sand0';
+    this.map[y][x]=isOutsideIsland(x,y)?'water0':'sand0';
    }
   }
   // Подготавливаем бесшовную копию океана: выравниваем противоположные
@@ -287,79 +282,6 @@ class Desert extends Phaser.Scene{
    .setOrigin(0.5,0.5)
    .setDepth(-1098.8);
 
-  // Русло и берег имеют разные контуры. Подложка русла шире маски воды,
-  // чтобы песок не проступал по краям из-за сглаживания геометрии.
-  const riverMaskGraphics = this.make.graphics({x:0,y:0,add:false});
-  riverMaskGraphics.fillStyle(0xffffff,1);
-  riverMaskGraphics.beginPath();
-  const riverLeft=[], riverRight=[], riverBedLeft=[], riverBedRight=[];
-  for(let y=0;y<=H;y++){
-   const center=riverX(Math.min(y,H-1));
-   riverLeft.push(this.iso(center-1.15,y));
-   riverRight.push(this.iso(center+1.15,y));
-   riverBedLeft.push(this.iso(center-1.78,y));
-   riverBedRight.push(this.iso(center+1.78,y));
-  }
-
-  const riverBedGraphics = this.make.graphics({x:0,y:0,add:false});
-  riverBedGraphics.fillStyle(0x527f78,1);
-  riverBedGraphics.beginPath();
-  riverBedGraphics.moveTo(riverBedLeft[0].x,riverBedLeft[0].y);
-  for(const point of riverBedLeft.slice(1)) riverBedGraphics.lineTo(point.x,point.y);
-  for(const point of riverBedRight.slice().reverse()) riverBedGraphics.lineTo(point.x,point.y);
-  riverBedGraphics.closePath();
-  riverBedGraphics.fillPath();
-  this.add.existing(riverBedGraphics);
-  riverBedGraphics.setDepth(-1097.2);
-
-  riverMaskGraphics.moveTo(riverLeft[0].x,riverLeft[0].y);
-  for(const point of riverLeft.slice(1)) riverMaskGraphics.lineTo(point.x,point.y);
-  for(const point of riverRight.slice().reverse()) riverMaskGraphics.lineTo(point.x,point.y);
-  riverMaskGraphics.closePath();
-  riverMaskGraphics.fillPath();
-  const riverMask=riverMaskGraphics.createGeometryMask();
-
-  // Переход река-мелководье-песок — две заполненные полосы, а не линия.
-  // Полосы лежат снаружи маски реки, поэтому не закрывают основную воду.
-  const riverTransitionCanvas = this.textures.createCanvas('river_sand_transition_canvas',3120,1800);
-  const riverTransitionContext = riverTransitionCanvas.getContext();
-  const riverShallowsPattern = riverTransitionContext.createPattern(
-   this.textures.get('shallows_surface').getSourceImage(),'repeat'
-  );
-  riverTransitionContext.fillStyle = riverShallowsPattern;
-  for(let i=0;i<riverLeft.length-1;i++){
-   const bands=[
-    [riverLeft[i],riverLeft[i+1],riverBedLeft[i+1],riverBedLeft[i]],
-    [riverRight[i],riverRight[i+1],riverBedRight[i+1],riverBedRight[i]]
-   ];
-   for(const band of bands){
-    riverTransitionContext.beginPath();
-    riverTransitionContext.moveTo(band[0].x,band[0].y);
-    for(const point of band.slice(1)) riverTransitionContext.lineTo(point.x,point.y);
-    riverTransitionContext.closePath();
-    riverTransitionContext.fill();
-   }
-  }
-  riverTransitionCanvas.refresh();
-  this.add.image(1560,900,'river_sand_transition_canvas')
-   .setOrigin(0.5,0.5)
-   .setDepth(-1096.6);
-
-  this.add.tileSprite(0,0,3120,1800,'river_surface')
-   .setOrigin(0,0)
-   .setTileScale(0.28,0.28)
-   .setDepth(-1096.5)
-   .setMask(riverMask);
-
-  const bridgeY=24;
-  const bridgeCenter=Math.round(riverX(bridgeY));
-  const bridgePoint=this.iso(bridgeCenter,bridgeY);
-  this.add.image(bridgePoint.x,bridgePoint.y-2,'bridge')
-   .setOrigin(0.5,0.5)
-   .setScale(0.42)
-   .setDepth((bridgePoint.y-22)*10+bridgeCenter*.01);
-
-
   // Дикая пустыня: природные группы с детерминированным распределением.
   const variants = {
    rock: [
@@ -396,9 +318,7 @@ class Desert extends Phaser.Scene{
   for(let y=2;y<H-2;y++){
    for(let x=2;x<W-2;x++){
     const seed=hash(x,y,17), r=seed/4294967296;
-    if(Math.abs(x-riverX(y))<3)continue;
     if(Math.hypot(x-10,y-20)<5)continue;
-    if(y===24&&Math.abs(x-riverX(24))<4)continue;
 
     // Медленно меняющаяся плотность создаёт естественные скопления.
     const cluster=(Math.sin(x*.31+y*.17)+Math.cos(y*.27-x*.13)+2)/4;
@@ -1533,7 +1453,6 @@ class Desert extends Phaser.Scene{
       const y = 2 + Math.floor(Math.random() * (H - 4));
 
       if (this.blocked(x, y)) continue;
-      if (Math.abs(x - (24 + 3.5 * Math.sin(y * .18))) < 3) continue;
       if (Math.hypot(x - 10, y - 20) < 5) continue;
 
       const footprint = obj.category === 'tree' ? 2 : 1;
