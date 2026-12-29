@@ -624,6 +624,11 @@ class Desert extends Phaser.Scene{
   // Единая точка смены маршрута без фоновой диагностики.
   this.setMovementPath = path => {
     this.path = Array.isArray(path) ? path : [];
+    if (this.path.length) {
+      this.lastMoveDirection8 = this.heroDirection8 || 'down';
+      this.lastMoveDX = 0;
+      this.lastMoveDY = 0;
+    }
     return this.path;
   };
 
@@ -666,7 +671,7 @@ class Desert extends Phaser.Scene{
         duration,
         elapsed: 0,
         animationElapsed: 0,
-        kind: /^Создание:/.test(label) ? 'craft' : /бинт/i.test(label) ? 'heal' : 'generic',
+        kind: /применение бинта/i.test(label) ? 'heal' : /^Создание:/.test(label) ? 'craft' : 'generic',
         onComplete,
         onCancel
       };
@@ -1293,6 +1298,18 @@ class Desert extends Phaser.Scene{
     const dy = ty - this.hero.y;
     const dist = Math.hypot(dx, dy);
 
+    // Направление обновляем и на последнем коротком отрезке, иначе герой
+    // останавливался в позе предыдущего сегмента маршрута.
+    if (dist > 0.5) {
+      const angle = Math.atan2(dy, dx);
+      const sector = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
+      this.lastMoveDX = dx;
+      this.lastMoveDY = dy;
+      this.lastMoveDirection8 = DIRECTIONS_8[sector];
+      this.heroDirection8 = this.lastMoveDirection8;
+      this.heroDirection = CARDINAL_FALLBACK[sector];
+    }
+
     if (dist < 3) {
       this.hero.setPosition(tx, ty);
       this.path.shift();
@@ -1301,30 +1318,29 @@ class Desert extends Phaser.Scene{
       this.hero.x += dx / dist * step;
       this.hero.y += dy / dist * step;
 
-      const angle = Math.atan2(dy, dx);
-      const sector = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
-      this.heroDirection8 = DIRECTIONS_8[sector];
-      this.heroDirection = CARDINAL_FALLBACK[sector];
-
       this.heroWalkElapsed += delta;
       const frame = 1 + Math.floor(this.heroWalkElapsed / 115) % 4;
-      const diagonalKey = `hero_${this.heroDirection8}_${frame}`;
-      const diagonalRow=this.diagonalDirectionRow(this.heroDirection8);
-      if(diagonalRow>=0&&this.textures.exists('hero_diagonal')) this.hero.setTexture('hero_diagonal',diagonalRow*5+frame);
-      else {
-        const textureKey=this.textures.exists(diagonalKey)?diagonalKey:`hero_${this.heroDirection}_${frame}`;
-        if(this.hero.texture.key!==textureKey)this.hero.setTexture(textureKey);
-      }
+      this.setHeroFrame(this.heroDirection8, frame);
       this.heroWalkFrame = frame;
     }
   }
 
-  // При остановке оставляем персонажа в спокойной стойке
-  // последнего направления движения.
+  // После обычного маршрута ставим героя в одну из четырёх базовых стоек
+  // по последнему вектору движения. Для сбора и боя направление задаёт цель.
+  if (wasMoving && !this.path.length && !this.collection && !this.combatTarget && !this.worldTask) {
+    const lastDX = Number.isFinite(this.lastMoveDX) ? this.lastMoveDX : 0;
+    const lastDY = Number.isFinite(this.lastMoveDY) ? this.lastMoveDY : 0;
+    const cardinalFacing = Math.abs(lastDX) >= Math.abs(lastDY)
+      ? (lastDX >= 0 ? 'right' : 'left')
+      : (lastDY >= 0 ? 'down' : 'up');
+    this.heroDirection = cardinalFacing;
+    this.heroDirection8 = cardinalFacing;
+    this.setHeroFrame(cardinalFacing, 0);
+  }
   if (!this.path.length) {
     this.heroWalkElapsed = 0;
     this.heroWalkFrame = 0;
-    this.setHeroFrame(this.heroDirection8,0);
+    if (!this.collection && !this.worldTask) this.setHeroFrame(this.heroDirection8,0);
   }
 
   // Координата персонажа — точка опоры под ногами.
@@ -1351,16 +1367,31 @@ class Desert extends Phaser.Scene{
       }
     }
   }
-  if(this.heldToolSprite){
-    const equippedTool=equipment.pickaxe?'pickaxe':equipment.axe?'axe':equipment.staff?'staff':null;
-    const toolFrame=equippedTool==='pickaxe'?0:equippedTool==='axe'?1:2;
-    const offsets={right:[15,-29,35],down_right:[13,-26,55],down:[8,-23,80],down_left:[-8,-25,115],left:[-15,-29,145],up_left:[-12,-35,205],up:[0,-38,260],up_right:[12,-35,315]};
-    const [ox,oy,angle]=offsets[this.heroDirection8]||offsets.down;
-    if(equippedTool){
-      this.heldToolSprite.setTexture('held_tools',toolFrame);
-      const swinging=this.collection?.stage==='working'&&['mine','chop'].includes(this.collection.action.kind);
-      this.heldToolSprite.setPosition(this.hero.x+ox,this.hero.y+oy).setAngle(angle+(swinging?Math.sin(this.collection.elapsed/95)*32:0)).setDepth(depthBucket(this.hero.y)+103).setVisible(true);
-    }else this.heldToolSprite.setVisible(false);
+  if (this.heldToolSprite) {
+    const equippedItem = equipment.rightHand;
+    const equippedTool = equippedItem === 'pickaxe' ? 'pickaxe'
+      : equippedItem === 'axe' ? 'axe'
+      : equippedItem === 'lehas_staff' ? 'staff' : null;
+    const toolFrame = equippedTool === 'pickaxe' ? 0 : equippedTool === 'axe' ? 1 : 2;
+    const offsets = {
+      right:[17,-33,35], down_right:[15,-31,55], down:[12,-29,80],
+      down_left:[-10,-30,115], left:[-17,-33,145],
+      up_left:[-14,-39,205], up:[-2,-42,260], up_right:[14,-39,315]
+    };
+    const [ox,oy,angle] = offsets[this.heroDirection8] || offsets.down;
+    if (equippedTool) {
+      this.heldToolSprite.setTexture('held_tools', toolFrame);
+      const swinging = this.collection?.stage === 'working'
+        && ['mine','chop'].includes(this.collection.action.kind);
+      this.heldToolSprite
+        .setPosition(this.hero.x + ox, this.hero.y + oy)
+        .setScale(1.08)
+        .setAngle(angle + (swinging ? Math.sin(this.collection.elapsed / 75) * 48 : 0))
+        .setDepth(depthBucket(this.hero.y) + 103)
+        .setVisible(true);
+    } else {
+      this.heldToolSprite.setVisible(false);
+    }
   }
   // Плавно подтягиваем удалённых персонажей к последним серверным координатам.
   const remoteNow = performance.now();
@@ -1642,16 +1673,15 @@ class Desert extends Phaser.Scene{
         // Кадры действий подключаются по соглашению:
         // hero_<gather|mine|chop>_<direction>_<frame>.
         // Если комплект ещё не добавлен, оставляем штатную стойку без фальшивой анимации.
-        const actionKey8 = `hero_${action.kind}_${this.heroDirection8}_${frame}`;
-        const actionKey4 = `hero_${action.kind}_${this.heroDirection}_${frame}`;
-        const idleKey = `hero_${this.heroDirection}_0`;
-        const diagonalRow=this.diagonalDirectionRow(this.heroDirection8);
-        if(diagonalRow>=0&&this.textures.exists('hero_diagonal')){
-          const actionFrame=gathering.stage==='preparing'?1:gathering.stage==='working'?2+(Math.floor(gathering.elapsed/170)%3):1;
-          this.hero.setTexture('hero_diagonal',diagonalRow*5+actionFrame);
-        }else{
-          const nextKey=this.textures.exists(actionKey8)?actionKey8:this.textures.exists(actionKey4)?actionKey4:idleKey;
-          if(this.hero.texture.key!==nextKey)this.hero.setTexture(nextKey);
+        // Не подменяем рабочее действие циклом ходьбы: оставляем стойку
+        // выбранного направления и показываем подготовку/удар отдельной анимацией.
+        this.setHeroFrame(this.heroDirection8, 0);
+        if (gathering.stage === 'preparing') {
+          this.hero.setAngle(-3.5);
+        } else if (gathering.stage === 'working') {
+          this.hero.setAngle(Math.sin(gathering.elapsed / 75) * 6.5);
+        } else {
+          this.hero.setAngle(1.5 * (1 - gathering.elapsed / action.recover));
         }
         if(gathering.stage==='working'){
           const impactBucket=Math.floor(gathering.elapsed/260);
@@ -1677,9 +1707,15 @@ class Desert extends Phaser.Scene{
   if (this.worldTask) {
     const action = this.worldTask;
     action.elapsed += delta;
-    // Крафт и лечение не должны проигрывать цикл ходьбы:
-    // до появления специализированных кадров персонаж остаётся в стойке.
+    action.animationElapsed += delta;
+    // Крафт и лечение используют отдельную процедурную анимацию рук,
+    // а не цикл ходьбы.
     this.setHeroFrame(this.heroDirection8,0);
+    if (action.kind === 'craft') {
+      this.hero.setAngle(Math.sin(action.animationElapsed / 145) * 2.2);
+    } else if (action.kind === 'heal') {
+      this.hero.setAngle(-1.5 + Math.sin(action.animationElapsed / 210) * 1.5);
+    }
     activeLabel = action.label;
     activeProgress = Math.min(1, action.elapsed / action.duration);
     canCancel = true;
@@ -1691,21 +1727,62 @@ class Desert extends Phaser.Scene{
     }
   }
 
-  // Верстак и визуальный маркер бинтовки появляются только во время задачи.
+  // Отдельные визуальные действия без верстака: ручной крафт, лечение и удар.
   this.taskActionGraphics.clear();
-  this.taskActionGraphics.setDepth(depthBucket(this.hero.y)+98);
-  if(this.worldTask?.kind==='craft'){
-    const g=this.taskActionGraphics,x=this.hero.x+29,y=this.hero.y-23;
-    g.fillStyle(0x24180f,1);g.fillRect(x-19,y+15,39,5);
-    g.fillStyle(0x80512d,1);g.fillRect(x-18,y+10,37,5);
-    g.fillStyle(0xb27b45,1);g.fillRect(x-18,y+8,37,3);
-    g.fillStyle(0x4b2e1c,1);g.fillRect(x-15,y+20,4,17);g.fillRect(x+11,y+20,4,17);
-    g.fillStyle(0xc3a16b,1);g.fillRect(x-7,y+6,9,2);
-    if(Math.floor(this.worldTask.animationElapsed/220)%3===0){g.fillStyle(0xf1bd62,1);g.fillRect(x+4,y+2,2,3);g.fillRect(x+8,y-2,2,3);}
-  }else if(this.worldTask?.kind==='heal'){
-    const g=this.taskActionGraphics,x=this.hero.x+7,y=this.hero.y-42;
-    g.fillStyle(0xe9dfc8,1);g.fillRect(x-2,y-7,5,15);g.fillRect(x-7,y-2,15,5);
-    g.lineStyle(1,0x6c4b35,.9);g.strokeRect(x-2,y-7,5,15);g.strokeRect(x-7,y-2,15,5);
+  this.taskActionGraphics.setDepth(depthBucket(this.hero.y)+104);
+  if (this.collection && this.collection.stage !== 'walking' && this.collection.stage !== 'turning') {
+    const gathering = this.collection;
+    const g = this.taskActionGraphics;
+    const target = gathering.target;
+    const angle = Math.atan2(target.y - this.hero.y, target.x - this.hero.x);
+    const swing = Math.sin(gathering.elapsed / 75);
+    const cx = this.hero.x + Math.cos(angle) * 17;
+    const cy = this.hero.y - this.hero.displayHeight * 0.48 + Math.sin(angle) * 4;
+    if (gathering.stage === 'working') {
+      const tint = gathering.action.kind === 'mine' ? 0xc2cbce : gathering.action.kind === 'chop' ? 0xd2a16d : 0xa7c77c;
+      g.lineStyle(3, tint, 0.9);
+      g.beginPath();
+      g.arc(cx, cy, 15, angle - 0.8 + swing * 0.28, angle + 0.8 + swing * 0.28, false);
+      g.strokePath();
+      g.fillStyle(tint, 0.85);
+      g.fillCircle(cx + Math.cos(angle + swing) * 10, cy + Math.sin(angle + swing) * 7, 2);
+    } else {
+      g.lineStyle(2, 0xc4a574, 0.7);
+      g.beginPath();
+      g.arc(cx, cy, 8, angle - 0.5, angle + 0.5, false);
+      g.strokePath();
+    }
+  } else if (this.worldTask?.kind === 'craft') {
+    const g = this.taskActionGraphics;
+    const t = this.worldTask.animationElapsed;
+    const handY = this.hero.y - this.hero.displayHeight * 0.47;
+    const pulse = Math.sin(t / 95);
+    const side = Math.sin(t / 135) * 4;
+    // Материал и руки находятся перед персонажем; никакой стол/верстак не рисуется.
+    g.lineStyle(3, 0x9c7048, 0.95);
+    g.lineBetween(this.hero.x - 8 + side, handY + 4, this.hero.x + 7 - side, handY + 3);
+    g.fillStyle(0xd7b77d, 0.95);
+    g.fillCircle(this.hero.x + side, handY + pulse * 3, 3);
+    g.fillStyle(0xf0c77a, 0.85);
+    g.fillCircle(this.hero.x + Math.sin(t / 75) * 7, handY - 7 - Math.abs(pulse) * 4, 1.8);
+    g.fillCircle(this.hero.x - Math.sin(t / 82) * 6, handY - 5 - Math.abs(pulse) * 3, 1.4);
+  } else if (this.worldTask?.kind === 'heal') {
+    const g = this.taskActionGraphics;
+    const t = this.worldTask.animationElapsed;
+    const handX = this.hero.x + 10 + Math.sin(t / 190) * 3;
+    const handY = this.hero.y - this.hero.displayHeight * 0.46;
+    const wrap = (t / 520) % 1;
+    g.lineStyle(3, 0xe9dfc8, 0.95);
+    g.beginPath();
+    g.arc(handX, handY, 7 + wrap * 4, wrap * Math.PI * 2, wrap * Math.PI * 2 + Math.PI * 1.35, false);
+    g.strokePath();
+    g.lineStyle(2, 0x6c4b35, 0.9);
+    g.lineBetween(handX - 5, handY, handX + 5, handY);
+    g.lineBetween(handX, handY - 5, handX, handY + 5);
+    g.fillStyle(0xe9dfc8, 0.9);
+    g.fillCircle(handX + Math.cos(t / 120) * 4, handY + Math.sin(t / 120) * 3, 2);
+  } else if (!this.worldTask && !this.collection) {
+    this.hero.setAngle(0);
   }
 
   // Дублирующий экранный HUD скрыт: единый прогресс отображается под персонажем.
