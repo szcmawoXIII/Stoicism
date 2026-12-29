@@ -651,15 +651,18 @@ class Desert extends Phaser.Scene{
       return true;
     },
 
-    cancel: () => {
+    cancel: (reason = 'manual') => {
       const task = this.worldTask;
-      if (!task) return;
+      if (!task) return false;
 
+      // Сначала снимаем задачу, чтобы callbacks не могли завершить её повторно.
       this.worldTask = null;
       this.taskGraphics.clear();
+      this.taskActionGraphics.clear();
       this.taskLabel.setText('');
       this.taskCancelLabel.setVisible(false);
-      task.onCancel?.();
+      task.onCancel?.(reason);
+      return true;
     },
 
     isActive: () => Boolean(this.worldTask)
@@ -1054,13 +1057,18 @@ class Desert extends Phaser.Scene{
   this.input.on('pointerdown', p => {
     const world = this.cameras.main.getWorldPoint(p.x, p.y);
     window.dispatchEvent(new Event('stoicism-map-click'));
-    // Новый приказ движения немедленно отменяет текущее занятие.
-    if (this.worldTask) window.StoicismTasks?.cancel();
+    // Любое касание игрового мира — новый приказ игрока.
+    // Прерываем длительные действия до расчёта маршрута: отменённая задача
+    // не должна продолжать прогресс или выдавать предметы во время ходьбы.
+    window.StoicismTasks?.cancel('movement');
     if (this.collection) {
-      this.collection.target.gathering=false;
-      this.collection=null;
-      this.setHeroFrame(this.heroDirection8,0);
+      this.collection.target.gathering = false;
+      this.collection = null;
+      this.setHeroFrame(this.heroDirection8, 0);
     }
+    this.taskActionGraphics?.clear();
+    this.taskGraphics?.clear();
+    this.taskLabel?.setText('');
 
     const sourceEvent = p.event;
     const clickX = Number.isFinite(sourceEvent?.clientX)
