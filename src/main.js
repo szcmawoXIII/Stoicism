@@ -460,6 +460,29 @@ class Desert extends Phaser.Scene{
    .setDepth(start.y*10+100);
   this.hero.setScale(0.78);
 
+  // Если внешний лист инструментов ещё не загружен, создаём совместимый
+  // временный лист, чтобы экипировка не ссылалась на отсутствующую текстуру.
+  if (!this.textures.exists('held_tools')) {
+    const art=this.make.graphics({x:0,y:0,add:false});
+    const drawTool=(x,kind)=>{
+      art.lineStyle(4,0x49301d,1);
+      art.lineBetween(x+15,43,x+19,12);
+      art.lineStyle(2,0x9b7444,1);
+      art.lineBetween(x+15,43,x+19,12);
+      if(kind==='pickaxe'){
+        art.lineStyle(5,0x747d80,1);art.lineBetween(x+7,12,x+27,7);
+        art.lineStyle(2,0xc0c5c5,1);art.lineBetween(x+7,10,x+27,5);
+      }else if(kind==='axe'){
+        art.fillStyle(0x7c8588,1);art.fillTriangle(x+17,13,x+29,5,x+27,22);
+        art.lineStyle(1,0xc1c5c4,1);art.lineBetween(x+19,13,x+27,8);
+      }else{
+        art.lineStyle(4,0x9a7845,1);art.lineBetween(x+18,42,x+18,5);
+        art.fillStyle(0xc5a15b,1);art.fillCircle(x+18,6,5);
+      }
+    };
+    drawTool(0,'pickaxe');drawTool(32,'axe');drawTool(64,'staff');
+    art.generateTexture('held_tools',96,48);art.destroy();
+  }
   this.heldToolSprite=this.add.image(this.hero.x+14,this.hero.y-26,'held_tools',0)
     .setOrigin(.5,1).setScale(.72).setDepth(this.hero.depth+1).setVisible(false);
   this.taskActionGraphics=this.add.graphics().setDepth(this.hero.depth-1);
@@ -1654,8 +1677,9 @@ class Desert extends Phaser.Scene{
   if (this.worldTask) {
     const action = this.worldTask;
     action.elapsed += delta;
-    action.animationElapsed += delta;
-    this.setHeroFrame(this.heroDirection8,1+(Math.floor(action.animationElapsed/180)%4));
+    // Крафт и лечение не должны проигрывать цикл ходьбы:
+    // до появления специализированных кадров персонаж остаётся в стойке.
+    this.setHeroFrame(this.heroDirection8,0);
     activeLabel = action.label;
     activeProgress = Math.min(1, action.elapsed / action.duration);
     canCancel = true;
