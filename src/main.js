@@ -62,6 +62,13 @@ class Desert extends Phaser.Scene{
     this.time.delayedCall(900,()=>mark.destroy());
    }
   }
+  spawnCombatSlash(target){
+   const dx=target.x-this.hero.x,dy=target.y-this.hero.y,angle=Math.atan2(dy,dx);
+   const g=this.add.graphics().setDepth(depthBucket(this.hero.y)+104);
+   g.lineStyle(4,0xe3e8eb,.9);g.beginPath();g.arc(this.hero.x+Math.cos(angle)*22,this.hero.y-28+Math.sin(angle)*8,23,angle-.9,angle+.9,false);g.strokePath();
+   g.lineStyle(1,0x9caab3,.9);g.beginPath();g.arc(this.hero.x+Math.cos(angle)*22,this.hero.y-28+Math.sin(angle)*8,17,angle-.75,angle+.75,false);g.strokePath();
+   this.tweens.add({targets:g,alpha:0,duration:180,onComplete:()=>g.destroy()});
+  }
  preload(){
   this.load.setBaseURL(import.meta.env.BASE_URL);
   this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
@@ -1353,9 +1360,12 @@ class Desert extends Phaser.Scene{
     const moving = distance > 2;
     const frame = moving ? 1 + Math.floor(performance.now() / 115) % 4 : 0;
     const diagonal = moving ? remote.direction : cardinal;
-    const key = this.textures.exists(`hero_${diagonal}_${frame}`)
-      ? `hero_${diagonal}_${frame}` : `hero_${cardinal}_${frame}`;
-    if (remote.sprite.texture.key !== key) remote.sprite.setTexture(key);
+    const remoteRow=this.diagonalDirectionRow(diagonal);
+    if(remoteRow>=0&&this.textures.exists('hero_diagonal')) remote.sprite.setTexture('hero_diagonal',remoteRow*5+frame);
+    else {
+      const key=this.textures.exists(`hero_${diagonal}_${frame}`)?`hero_${diagonal}_${frame}`:`hero_${cardinal}_${frame}`;
+      if(remote.sprite.texture.key!==key)remote.sprite.setTexture(key);
+    }
   }
 
   // Преследование выбранного игрока и серверная атака с кулдауном.
@@ -1387,7 +1397,11 @@ class Desert extends Phaser.Scene{
         this.setMovementPath([],null,'combat-unreachable');
       }
     }
+    if(distance<=62&&this.combatAttackElapsed>=1050&&this.combatAttackElapsed<1350){
+      this.setHeroFrame(this.heroDirection8,1+(Math.floor(this.combatAttackElapsed/80)%4));
+    }
     if(distance<=62&&this.combatAttackElapsed>=1350&&window.StoicismSession?.api){
+      this.spawnCombatSlash(target);
       this.combatAttackElapsed=0;
       const parts=['torso','leftArm','rightArm','leftLeg','rightLeg'];
       const part=parts[Math.floor(Math.random()*parts.length)];
