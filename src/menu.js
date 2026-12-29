@@ -332,7 +332,10 @@ function renderCraft() {
           inventory.craft(recipe.ingredients, recipe.id);
           openSection('craft');
         },
-        () => openSection('craft')
+        reason => {
+          // Приказ идти не должен повторно открывать окно крафта.
+          if (reason !== 'movement') openSection('craft');
+        }
       );
 
       if (!started) renderCraft();
