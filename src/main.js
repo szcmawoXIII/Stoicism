@@ -103,6 +103,8 @@ class Desert extends Phaser.Scene{
     this.load.image(`hero_${d}_${i}`,`assets/player/animated/hero_${d}_${i}.png`);
    }
   }
+  this.load.spritesheet('hero_diagonal','assets/player/animated/hero_diagonal.png',{frameWidth:64,frameHeight:88});
+  this.load.spritesheet('held_tools','assets/player/animated/tools.png',{frameWidth:32,frameHeight:48});
  }
  create(){
   // Краш-репорт: сбор ошибок идёт в фоне, интерфейс появляется только при сбое.
@@ -458,16 +460,9 @@ class Desert extends Phaser.Scene{
    .setDepth(start.y*10+100);
   this.hero.setScale(0.78);
 
-  // Временная процедурная текстура Посоха Лёхи — без внешнего изображения.
-  const staffArt=this.make.graphics({x:0,y:0,add:false});
-  staffArt.fillStyle(0x4a2b19,1);staffArt.fillRoundedRect(13,9,7,76,3);
-  staffArt.lineStyle(2,0xb58a4b,1);staffArt.strokeRoundedRect(13,9,7,76,3);
-  staffArt.fillStyle(0xc9a15b,1);staffArt.fillTriangle(9,12,16,0,24,12);
-  staffArt.fillStyle(0x34231a,1);staffArt.fillCircle(16,7,4);
-  staffArt.lineStyle(2,0xd5b36e,1);staffArt.lineBetween(11,25,22,25);
-  staffArt.generateTexture('lehas_staff_texture',32,92);staffArt.destroy();
-  this.staffSprite=this.add.image(this.hero.x+17,this.hero.y-25,'lehas_staff_texture')
-    .setOrigin(.5,1).setScale(.42).setDepth(this.hero.depth+1).setVisible(equipment.staff);
+  this.heldToolSprite=this.add.image(this.hero.x+14,this.hero.y-26,'held_tools',0)
+    .setOrigin(.5,1).setScale(.72).setDepth(this.hero.depth+1).setVisible(false);
+  this.taskActionGraphics=this.add.graphics().setDepth(this.hero.depth-1);
 
   // Восстанавливаем позицию только в пределах проходимой части текущей карты.
   const savedGame = window.StoicismSession?.save;
@@ -647,6 +642,8 @@ class Desert extends Phaser.Scene{
         label,
         duration,
         elapsed: 0,
+        animationElapsed: 0,
+        kind: /^Создание:/.test(label) ? 'craft' : /бинт/i.test(label) ? 'heal' : 'generic',
         onComplete,
         onCancel
       };
@@ -1057,12 +1054,12 @@ class Desert extends Phaser.Scene{
   this.input.on('pointerdown', p => {
     const world = this.cameras.main.getWorldPoint(p.x, p.y);
     window.dispatchEvent(new Event('stoicism-map-click'));
-    // Во время крафта и лечения игрок может передвигаться: задача продолжает идти.
+    // Новый приказ движения немедленно отменяет текущее занятие.
+    if (this.worldTask) window.StoicismTasks?.cancel();
     if (this.collection) {
       this.collection.target.gathering=false;
       this.collection=null;
-      const idleKey=`hero_${this.heroDirection}_0`;
-      if(this.textures.exists(idleKey))this.hero.setTexture(idleKey);
+      this.setHeroFrame(this.heroDirection8,0);
     }
 
     const sourceEvent = p.event;
@@ -1281,12 +1278,11 @@ class Desert extends Phaser.Scene{
       this.heroWalkElapsed += delta;
       const frame = 1 + Math.floor(this.heroWalkElapsed / 115) % 4;
       const diagonalKey = `hero_${this.heroDirection8}_${frame}`;
-      const textureKey = this.textures.exists(diagonalKey)
-        ? diagonalKey
-        : `hero_${this.heroDirection}_${frame}`;
-
-      if (this.hero.texture.key !== textureKey) {
-        this.hero.setTexture(textureKey);
+      const diagonalRow=this.diagonalDirectionRow(this.heroDirection8);
+      if(diagonalRow>=0&&this.textures.exists('hero_diagonal')) this.hero.setTexture('hero_diagonal',diagonalRow*5+frame);
+      else {
+        const textureKey=this.textures.exists(diagonalKey)?diagonalKey:`hero_${this.heroDirection}_${frame}`;
+        if(this.hero.texture.key!==textureKey)this.hero.setTexture(textureKey);
       }
       this.heroWalkFrame = frame;
     }
@@ -1297,10 +1293,7 @@ class Desert extends Phaser.Scene{
   if (!this.path.length) {
     this.heroWalkElapsed = 0;
     this.heroWalkFrame = 0;
-    const idleKey = `hero_${this.heroDirection}_0`;
-    if (this.hero.texture.key !== idleKey) {
-      this.hero.setTexture(idleKey);
-    }
+    this.setHeroFrame(this.heroDirection8,0);
   }
 
   // Координата персонажа — точка опоры под ногами.
@@ -1327,12 +1320,16 @@ class Desert extends Phaser.Scene{
       }
     }
   }
-  if(this.staffSprite){
-    const staffX = this.hero.x + 17, staffY = this.hero.y - 22;
-    if (Math.abs(this.staffSprite.x - staffX) > 0.01 || Math.abs(this.staffSprite.y - staffY) > 0.01) this.staffSprite.setPosition(staffX, staffY);
-    const staffDepth = depthBucket(this.hero.y) + 103;
-    if (Math.abs(this.staffSprite.depth - staffDepth) > 0.01) this.staffSprite.setDepth(staffDepth);
-    if (this.staffSprite.visible !== Boolean(equipment.staff)) this.staffSprite.setVisible(equipment.staff);
+  if(this.heldToolSprite){
+    const equippedTool=equipment.pickaxe?'pickaxe':equipment.axe?'axe':equipment.staff?'staff':null;
+    const toolFrame=equippedTool==='pickaxe'?0:equippedTool==='axe'?1:2;
+    const offsets={right:[15,-29,35],down_right:[13,-26,55],down:[8,-23,80],down_left:[-8,-25,115],left:[-15,-29,145],up_left:[-12,-35,205],up:[0,-38,260],up_right:[12,-35,315]};
+    const [ox,oy,angle]=offsets[this.heroDirection8]||offsets.down;
+    if(equippedTool){
+      this.heldToolSprite.setTexture('held_tools',toolFrame);
+      const swinging=this.collection?.stage==='working'&&['mine','chop'].includes(this.collection.action.kind);
+      this.heldToolSprite.setPosition(this.hero.x+ox,this.hero.y+oy).setAngle(angle+(swinging?Math.sin(this.collection.elapsed/95)*32:0)).setDepth(depthBucket(this.hero.y)+103).setVisible(true);
+    }else this.heldToolSprite.setVisible(false);
   }
   // Плавно подтягиваем удалённых персонажей к последним серверным координатам.
   const remoteNow = performance.now();
