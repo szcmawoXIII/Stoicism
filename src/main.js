@@ -35,6 +35,33 @@ const RESOURCE_ACTIONS = {
  tree:      { kind:'chop',   label:'Рубка дерева', prepare:420, work:1250, recover:430 }
 };
 class Desert extends Phaser.Scene{
+  diagonalDirectionRow(direction){return ({down_right:0,down_left:1,up_left:2,up_right:3})[direction]??-1;}
+  setHeroFrame(direction,frame=0){
+   if(!this.hero?.active)return;
+   const row=this.diagonalDirectionRow(direction);
+   if(row>=0&&this.textures.exists('hero_diagonal')){this.hero.setTexture('hero_diagonal',row*5+Math.max(0,Math.min(4,frame)));return;}
+   const index=DIRECTIONS_8.indexOf(direction),cardinal=CARDINAL_FALLBACK[index]||this.heroDirection||'down';
+   const key=`hero_${cardinal}_${Math.max(0,Math.min(4,frame))}`;
+   if(this.textures.exists(key))this.hero.setTexture(key);
+  }
+  spawnResourceImpact(gathering){
+   const target=gathering?.target;if(!target?.gameObject?.active)return;
+   const kind=gathering.action.kind;
+   const colors=kind==='mine'?[0x9da2a3,0x777e82,0xc0b9a8]:kind==='chop'?[0xb77b43,0xe0b16d,0x79502f]:[0x7caa54,0x9fca65,0x6f8d45];
+   const ox=target.x,oy=target.y-12;
+   for(let i=0;i<5;i++){
+    const size=kind==='mine'?3+Math.random()*3:2+Math.random()*3;
+    const particle=this.add.rectangle(ox+(Math.random()-.5)*12,oy+(Math.random()-.5)*7,size,size,colors[i%colors.length]).setDepth(depthBucket(oy)+104);
+    this.tweens.add({targets:particle,x:particle.x+(Math.random()-.5)*34,y:particle.y-8-Math.random()*18,angle:Math.random()*180,alpha:0,duration:260+Math.random()*220,onComplete:()=>particle.destroy()});
+   }
+   target.gameObject.setTint(kind==='mine'?0xd6d8d8:kind==='chop'?0xd6a06a:0xaed27a);
+   this.time.delayedCall(100,()=>{if(target.gameObject?.active)target.gameObject.clearTint();});
+   if(kind==='chop'){
+    const mark=this.add.graphics().setDepth(depthBucket(target.y)+2);
+    mark.lineStyle(2,0x352116,.9);mark.lineBetween(target.x-4,target.y-24,target.x+5,target.y-17);
+    this.time.delayedCall(900,()=>mark.destroy());
+   }
+  }
  preload(){
   this.load.setBaseURL(import.meta.env.BASE_URL);
   this.load.image('water_pool','assets/desert_wilderness/water/water_pool.png');
@@ -1528,8 +1555,7 @@ class Desert extends Phaser.Scene{
     if (!gathering.target.active || !gathering.target.gameObject?.active) {
       gathering.target.gathering = false;
       this.collection = null;
-      const idleKey = `hero_${this.heroDirection}_0`;
-      if (this.textures.exists(idleKey)) this.hero.setTexture(idleKey);
+      this.setHeroFrame(this.heroDirection8,0);
     } else {
       if (gathering.stage === 'walking' && this.path.length === 0) {
         const faceX = gathering.target.x - this.hero.x;
@@ -1541,8 +1567,7 @@ class Desert extends Phaser.Scene{
         this.heroDirection = CARDINAL_FALLBACK[sector];
         gathering.stage = 'turning';
         gathering.elapsed = 0;
-        const idleKey = `hero_${this.heroDirection}_0`;
-        if (this.hero.texture.key !== idleKey) this.hero.setTexture(idleKey);
+        this.setHeroFrame(this.heroDirection8,0);
       } else if (gathering.stage === 'turning') {
         gathering.elapsed += delta;
         if (gathering.elapsed >= 180) {
@@ -1578,12 +1603,18 @@ class Desert extends Phaser.Scene{
         const actionKey8 = `hero_${action.kind}_${this.heroDirection8}_${frame}`;
         const actionKey4 = `hero_${action.kind}_${this.heroDirection}_${frame}`;
         const idleKey = `hero_${this.heroDirection}_0`;
-        const nextKey = this.textures.exists(actionKey8)
-          ? actionKey8
-          : this.textures.exists(actionKey4)
-            ? actionKey4
-            : idleKey;
-        if (this.hero.texture.key !== nextKey) this.hero.setTexture(nextKey);
+        const diagonalRow=this.diagonalDirectionRow(this.heroDirection8);
+        if(diagonalRow>=0&&this.textures.exists('hero_diagonal')){
+          const actionFrame=gathering.stage==='preparing'?1:gathering.stage==='working'?2+(Math.floor(gathering.elapsed/170)%3):1;
+          this.hero.setTexture('hero_diagonal',diagonalRow*5+actionFrame);
+        }else{
+          const nextKey=this.textures.exists(actionKey8)?actionKey8:this.textures.exists(actionKey4)?actionKey4:idleKey;
+          if(this.hero.texture.key!==nextKey)this.hero.setTexture(nextKey);
+        }
+        if(gathering.stage==='working'){
+          const impactBucket=Math.floor(gathering.elapsed/260);
+          if(gathering.lastImpactBucket!==impactBucket){gathering.lastImpactBucket=impactBucket;this.spawnResourceImpact(gathering);}
+        }
 
         if (gathering.elapsed >= phaseDuration) {
           if (gathering.stage === 'preparing') {
@@ -1604,6 +1635,8 @@ class Desert extends Phaser.Scene{
   if (this.worldTask) {
     const action = this.worldTask;
     action.elapsed += delta;
+    action.animationElapsed += delta;
+    this.setHeroFrame(this.heroDirection8,1+(Math.floor(action.animationElapsed/180)%4));
     activeLabel = action.label;
     activeProgress = Math.min(1, action.elapsed / action.duration);
     canCancel = true;
@@ -1613,6 +1646,23 @@ class Desert extends Phaser.Scene{
       action.onComplete?.();
       activeLabel = '';
     }
+  }
+
+  // Верстак и визуальный маркер бинтовки появляются только во время задачи.
+  this.taskActionGraphics.clear();
+  this.taskActionGraphics.setDepth(depthBucket(this.hero.y)+98);
+  if(this.worldTask?.kind==='craft'){
+    const g=this.taskActionGraphics,x=this.hero.x+29,y=this.hero.y-23;
+    g.fillStyle(0x24180f,1);g.fillRect(x-19,y+15,39,5);
+    g.fillStyle(0x80512d,1);g.fillRect(x-18,y+10,37,5);
+    g.fillStyle(0xb27b45,1);g.fillRect(x-18,y+8,37,3);
+    g.fillStyle(0x4b2e1c,1);g.fillRect(x-15,y+20,4,17);g.fillRect(x+11,y+20,4,17);
+    g.fillStyle(0xc3a16b,1);g.fillRect(x-7,y+6,9,2);
+    if(Math.floor(this.worldTask.animationElapsed/220)%3===0){g.fillStyle(0xf1bd62,1);g.fillRect(x+4,y+2,2,3);g.fillRect(x+8,y-2,2,3);}
+  }else if(this.worldTask?.kind==='heal'){
+    const g=this.taskActionGraphics,x=this.hero.x+7,y=this.hero.y-42;
+    g.fillStyle(0xe9dfc8,1);g.fillRect(x-2,y-7,5,15);g.fillRect(x-7,y-2,15,5);
+    g.lineStyle(1,0x6c4b35,.9);g.strokeRect(x-2,y-7,5,15);g.strokeRect(x-7,y-2,15,5);
   }
 
   // Дублирующий экранный HUD скрыт: единый прогресс отображается под персонажем.
