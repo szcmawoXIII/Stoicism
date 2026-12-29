@@ -624,7 +624,11 @@ class Desert extends Phaser.Scene{
   // Единая точка смены маршрута без фоновой диагностики.
   this.setMovementPath = path => {
     this.path = Array.isArray(path) ? path : [];
-    if (this.path.length) this.lastMoveDirection8 = this.heroDirection8 || 'down';
+    if (this.path.length) {
+      this.lastMoveDirection8 = this.heroDirection8 || 'down';
+      this.lastMoveDX = 0;
+      this.lastMoveDY = 0;
+    }
     return this.path;
   };
 
@@ -1299,6 +1303,8 @@ class Desert extends Phaser.Scene{
     if (dist > 0.5) {
       const angle = Math.atan2(dy, dx);
       const sector = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
+      this.lastMoveDX = dx;
+      this.lastMoveDY = dy;
       this.lastMoveDirection8 = DIRECTIONS_8[sector];
       this.heroDirection8 = this.lastMoveDirection8;
       this.heroDirection = CARDINAL_FALLBACK[sector];
@@ -1322,8 +1328,11 @@ class Desert extends Phaser.Scene{
   // После обычного маршрута ставим героя в одну из четырёх базовых стоек
   // по последнему вектору движения. Для сбора и боя направление задаёт цель.
   if (wasMoving && !this.path.length && !this.collection && !this.combatTarget && !this.worldTask) {
-    const lastSector = DIRECTIONS_8.indexOf(this.lastMoveDirection8 || this.heroDirection8);
-    const cardinalFacing = CARDINAL_FALLBACK[lastSector] || this.heroDirection || 'down';
+    const lastDX = Number.isFinite(this.lastMoveDX) ? this.lastMoveDX : 0;
+    const lastDY = Number.isFinite(this.lastMoveDY) ? this.lastMoveDY : 0;
+    const cardinalFacing = Math.abs(lastDX) >= Math.abs(lastDY)
+      ? (lastDX >= 0 ? 'right' : 'left')
+      : (lastDY >= 0 ? 'down' : 'up');
     this.heroDirection = cardinalFacing;
     this.heroDirection8 = cardinalFacing;
     this.setHeroFrame(cardinalFacing, 0);
