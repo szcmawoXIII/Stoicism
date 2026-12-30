@@ -40,10 +40,11 @@ class Desert extends Phaser.Scene{
    return ({down:0,down_right:1,right:2,up_right:3,up:4,up_left:5,left:6,down_left:7})[direction]??0;
   }
   setHeroFrame(direction,frame=0){
-   if(!this.hero?.active||!this.textures.exists('hero_walk_8dir'))return;
+   if(!this.hero?.active||!this.textures.exists('hero_walk_8dir_clean'))return;
    const row=this.movementDirectionRow(direction);
    const frameIndex=row*8+Math.max(0,Math.min(7,Math.floor(frame)));
-   this.hero.setTexture('hero_walk_8dir',frameIndex).setOrigin(0.5,0.94).setScale(0.48).setAngle(0);
+   const originY=this.heroFrameOrigins?.[frameIndex]??0.94;
+   this.hero.setTexture('hero_walk_8dir_clean',frameIndex).setOrigin(0.5,originY).setScale(0.48).setAngle(0);
   }
   actionDirectionRow(direction=this.heroDirection8){
    const index=DIRECTIONS_8.indexOf(direction);
@@ -114,15 +115,69 @@ class Desert extends Phaser.Scene{
   this.load.spritesheet('hero_walk_8dir','assets/player/animated/hero_walk_8dir_v2.png',{frameWidth:160,frameHeight:160});
  }
  prepareHeroSpriteSheet(){
-  // Новый атлас уже собран в точную сетку 8x8. Никакой runtime-нарезки,
-  // сегментации силуэта или смещения пикселей: Phaser читает готовые кадры 1:1.
   const texture=this.textures.get('hero_walk_8dir');
   const source=texture?.getSourceImage();
   if(!source||source.width!==1280||source.height!==1280){
    console.error('Hero atlas must be 1280x1280 (8x8 frames of 160x160).');
    return false;
   }
-  return true;
+
+  // Очистка выполняется независимо для каждого кадра. Убираются
+  // отсоединённые артефакты, а точка опоры считается по нижнему пикселю.
+  const canvas=document.createElement('canvas');
+  canvas.width=1280;canvas.height=1280;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(source,0,0);
+  const image=ctx.getImageData(0,0,1280,1280),pixels=image.data;
+  this.heroFrameOrigins=[];
+  const fw=160,fh=160,size=fw*fh;
+  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+   const mask=new Uint8Array(size),visited=new Uint8Array(size),components=[];
+   const x0=col*fw,y0=row*fh;
+   for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){
+    if(pixels[((y0+y)*1280+x0+x)*4+3]>8)mask[y*fw+x]=1;
+   }
+   for(let i=0;i<size;i++){
+    if(!mask[i]||visited[i])continue;
+    const stack=[i],points=[];visited[i]=1;
+    let minX=fw,minY=fh,maxX=0,maxY=0;
+    while(stack.length){
+     const n=stack.pop(),x=n%fw,y=Math.floor(n/fw);
+     points.push(n);minX=Math.min(minX,x);minY=Math.min(minY,y);
+     maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+     for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+      if(!ox&&!oy)continue;
+      const nx=x+ox,ny=y+oy;
+      if(nx<0||nx>=fw||ny<0||ny>=fh)continue;
+      const ni=ny*fw+nx;
+      if(mask[ni]&&!visited[ni]){visited[ni]=1;stack.push(ni);}
+     }
+    }
+    components.push({points,minX,minY,maxX,maxY,area:points.length});
+   }
+   components.sort((a,b)=>b.area-a.area);
+   const main=components[0];
+   if(!main){this.heroFrameOrigins.push(0.94);continue;}
+   const minKeep=Math.max(4,Math.floor(main.area*0.002));
+   let baseline=main.maxY;
+   for(const part of components){
+    const near=part.minX>=main.minX-3&&part.maxX<=main.maxX+3&&
+     part.minY>=main.minY-3&&part.maxY<=main.maxY+3;
+    if(part===main||(near&&part.area>=minKeep)){
+     baseline=Math.max(baseline,part.maxY);
+     continue;
+    }
+    for(const n of part.points){
+     const x=n%fw,y=Math.floor(n/fw);
+     pixels[((y0+y)*1280+x0+x)*4+3]=0;
+    }
+   }
+   this.heroFrameOrigins.push(Math.min(0.995,(baseline+1)/fh));
+  }
+  ctx.putImageData(image,0,0);
+  if(this.textures.exists('hero_walk_8dir_clean'))this.textures.remove('hero_walk_8dir_clean');
+  this.textures.addSpriteSheet('hero_walk_8dir_clean',canvas,{frameWidth:fw,frameHeight:fh});
+  return this.textures.exists('hero_walk_8dir_clean');
  }
  create(){
   this.prepareHeroSpriteSheet();
@@ -474,8 +529,8 @@ class Desert extends Phaser.Scene{
   this.heroDirection8='down';
   this.heroWalkElapsed=0;
   this.heroWalkFrame=0;
-  this.hero=this.add.image(start.x,start.y,'hero_walk_8dir',0)
-   .setOrigin(0.5,0.94)
+  this.hero=this.add.image(start.x,start.y,'hero_walk_8dir_clean',0)
+   .setOrigin(0.5,this.heroFrameOrigins?.[0]??0.94)
    .setDepth(start.y*10+100);
   this.hero.setScale(0.48);
   this.movement = new MovementController(this, {
@@ -545,8 +600,8 @@ class Desert extends Phaser.Scene{
         let remote = this.remotePlayers.get(player.username);
         if (!remote) {
           const shadow = this.add.ellipse(player.x, player.y - 3, 27, 7, 0x17130f, 0.25);
-          const sprite = this.add.image(player.x, player.y, 'hero_walk_8dir', 0)
-            .setOrigin(0.5, 0.94).setScale(0.48);
+          const sprite = this.add.image(player.x, player.y, 'hero_walk_8dir_clean', 0)
+            .setOrigin(0.5, this.heroFrameOrigins?.[0] ?? 0.94).setScale(0.48);
           const label = this.add.text(player.x, player.y - sprite.displayHeight - 10, player.username, {
             fontFamily: 'Arial', fontSize: '13px', fontStyle: 'bold',
             color: '#b9d9f2', stroke: '#171412', strokeThickness: 4,
@@ -799,7 +854,7 @@ class Desert extends Phaser.Scene{
     canvasTexture.refresh();
     return tintedKey;
   };
-  this.damageHeroOverlay=this.add.image(this.hero.x,this.hero.y,'hero_walk_8dir',0)
+  this.damageHeroOverlay=this.add.image(this.hero.x,this.hero.y,'hero_walk_8dir_clean',0)
     .setOrigin(.5,0.94).setScale(this.hero.scaleX,this.hero.scaleY)
     .setDepth(this.hero.depth+.5).setAlpha(0).setVisible(false);
   this.damageHeroRemaining=0;
@@ -1235,7 +1290,11 @@ class Desert extends Phaser.Scene{
     const frame = moving ? Math.floor(remote.walkElapsed / 82) % 8 : 0;
     const diagonal = moving ? remote.direction : cardinal;
     const remoteRow=this.movementDirectionRow(diagonal);
-    if(this.textures.exists('hero_walk_8dir')) remote.sprite.setTexture('hero_walk_8dir',remoteRow*8+frame).setOrigin(0.5,0.94).setScale(0.48);
+    if(this.textures.exists('hero_walk_8dir_clean')){
+     const remoteFrame=remoteRow*8+frame;
+     remote.sprite.setTexture('hero_walk_8dir_clean',remoteFrame)
+      .setOrigin(0.5,this.heroFrameOrigins?.[remoteFrame]??0.94).setScale(0.48);
+    }
   }
 
   // Преследование выбранного игрока и серверная атака с кулдауном.
