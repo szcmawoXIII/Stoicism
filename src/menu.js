@@ -114,7 +114,7 @@ function renderCharacter(tab = 'equipment') {
         }).join('')}
       </div>
       <div class="equipment-footnote">Нажми на активный слот, чтобы надеть или снять предмет.</div>
-    `; `;
+    `;
 
     body.querySelectorAll('[data-hand]').forEach(slot => {
       slot.addEventListener('click', () => {
