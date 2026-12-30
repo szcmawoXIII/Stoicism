@@ -1178,6 +1178,7 @@ class Desert extends Phaser.Scene{
 
   // Отдельный контроллер движения: один вектор — одно из 8 направлений,
   // один atlas row — соответствующая сторона персонажа.
+  const wasMoving = this.movement.isMoving;
   this.movement.update(delta);
 
    // Координата персонажа — точка опоры под ногами.
