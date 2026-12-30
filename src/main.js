@@ -112,7 +112,45 @@ class Desert extends Phaser.Scene{
   loadGroup('bush',11,'desert_bushes');
   this.load.spritesheet('hero_walk_8dir','assets/player/animated/hero_walk_8dir.png',{frameWidth:96,frameHeight:160});
  }
+ prepareHeroSpriteSheet(){
+  const key='hero_walk_8dir';
+  const sourceTexture=this.textures.get(key);
+  if(!sourceTexture)return;
+  const source=sourceTexture.getSourceImage();
+  if(!source||source.width!==576||source.height!==1280)return;
+
+  // Isolate every 96x160 frame inside its own transparent gutter.
+  // This prevents GPU sampling from picking pixels from the neighbouring row
+  // when the sprite is scaled to a fractional size on mobile screens.
+  const sourceFrameWidth=96;
+  const sourceFrameHeight=160;
+  const gutter=2;
+  const frameWidth=sourceFrameWidth+gutter*2;
+  const frameHeight=sourceFrameHeight+gutter*2;
+  const columns=6;
+  const rows=8;
+  const canvas=document.createElement('canvas');
+  canvas.width=columns*frameWidth;
+  canvas.height=rows*frameHeight;
+  const context=canvas.getContext('2d');
+  if(!context)return;
+  context.imageSmoothingEnabled=false;
+  for(let row=0;row<rows;row++){
+   for(let column=0;column<columns;column++){
+    context.drawImage(
+     source,
+     column*sourceFrameWidth,row*sourceFrameHeight,
+     sourceFrameWidth,sourceFrameHeight,
+     column*frameWidth+gutter,row*frameHeight+gutter,
+     sourceFrameWidth,sourceFrameHeight
+    );
+   }
+  }
+  this.textures.remove(key);
+  this.textures.addSpriteSheet(key,canvas,{frameWidth,frameHeight});
+ }
  create(){
+  this.prepareHeroSpriteSheet();
   // Краш-репорт: сбор ошибок идёт в фоне, интерфейс появляется только при сбое.
   const crashLog = window.StoicismCrashLog || (window.StoicismCrashLog = []);
   const makeCrashReport = () => ({
