@@ -761,14 +761,20 @@
   }
 }
 
-/* Match the status tab to the full desktop panel width. */
-#health-hud .health-panel{
-  left:12px;
-  right:auto;
-  width:min(560px,calc(100vw - 24px));
-  max-width:none;
-  box-sizing:border-box;
+/* Match the status tab to the same fixed footprint as the other menu tabs. */
+#health-hud #health-panel.health-panel {
+  left: 12px;
+  right: auto;
+  width: min(560px, calc(100vw - 24px));
+  max-width: none;
+  box-sizing: border-box;
 }
-@media(max-width:600px){
- #health-hud .health-panel{left:6px;right:6px;width:auto}
+@media (max-width: 600px) {
+  #health-hud #health-panel.health-panel {
+    left: 12px;
+    right: auto;
+    width: min(360px, calc(100vw - 24px));
+    max-width: none;
+    transform: none;
+  }
 }
