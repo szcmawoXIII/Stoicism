@@ -713,3 +713,22 @@
   #health-hud .character-skill { padding: 5px 3px; font-size: 7.5px; }
   #health-hud .core-skills-row { gap: 3px; }
 }
+
+
+/* Final mobile status composition: body condition left, development right. */
+@media (max-width: 600px) {
+#health-hud .character-status-columns{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:start;gap:10px}
+#health-hud .character-status-health,#health-hud .character-status-development{min-width:0;width:auto}
+#health-hud .character-status-development{padding:0 0 0 10px;border:0;border-left:1px solid #514940}
+#health-hud #health-list{display:flex;flex-direction:column;gap:0}
+#health-hud .health-row{padding:6px 0 7px}
+#health-hud .health-row-top,#health-hud .health-row-top strong{font-size:10px}
+#health-hud .health-bar{height:5px;margin-top:5px}
+#health-hud .core-skills-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#health-hud .core-skill{min-width:0;min-height:34px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:8px;line-height:1}
+#health-hud .core-skill strong{font-size:11px}
+#health-hud .skills-title{margin-top:12px;padding-top:8px;border-top:1px solid #514940}
+#health-hud .character-skills-list{display:flex;flex-direction:column;gap:5px}
+#health-hud .character-skill{min-height:25px;box-sizing:border-box;padding:6px 8px;border:1px solid #443b31;border-radius:4px;background:linear-gradient(110deg,#29231e,#1c1916);font-size:9px;line-height:1.2}
+}
+@media (max-width:360px){#health-hud .character-status-columns{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:7px}#health-hud .character-status-development{padding-left:7px}#health-hud .character-status-section-title{font-size:7.5px}#health-hud .health-row-top,#health-hud .health-row-top strong{font-size:9px}#health-hud .core-skill{font-size:7px}#health-hud .core-skill strong{font-size:10px}#health-hud .character-skill{padding:5px 6px;font-size:8px}}
