@@ -40,10 +40,6 @@ export default class MovementController {
     return DIRECTIONS[sector].name;
   }
 
-  arrivalFacing(dx, dy) {
-    if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'left' : 'right';
-    return dy > 0 ? 'up' : 'down';
-  }
 
   canStep(from, to) {
     const dx = to.x - from.x, dy = to.y - from.y;
@@ -208,14 +204,13 @@ export default class MovementController {
       this.onFrame(this.direction, this.frame);
     }
     if (!this.route.length) {
+      // Не разворачиваем персонажа после прибытия: он сохраняет последнее
+      // направление шага. Останавливается только цикл ходьбы.
       this.state = 'idle';
       this.walkElapsed = 0;
       this.frame = 0;
-      const facing = this.arrivalFacing(this.lastVector.x, this.lastVector.y);
-      this.direction = facing;
-      this.onDirection(facing);
-      this.onFrame(facing, 0);
-      this.onArrival(facing);
+      this.onFrame(this.direction, 0);
+      this.onArrival(this.direction);
     }
     return moved;
   }
