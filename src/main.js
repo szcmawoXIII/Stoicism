@@ -850,7 +850,7 @@ class Desert extends Phaser.Scene{
     canvasTexture.refresh();
     return tintedKey;
   };
-  this.damageHeroOverlay=this.add.image(this.hero.x,this.hero.y,'hero_walk_8dir',0)
+  this.damageHeroOverlay=this.add.image(this.hero.x,this.hero.y,'hero_walk_8dir_clean',0)
     .setOrigin(.5,0.94).setScale(this.hero.scaleX,this.hero.scaleY)
     .setDepth(this.hero.depth+.5).setAlpha(0).setVisible(false);
   this.damageHeroRemaining=0;
