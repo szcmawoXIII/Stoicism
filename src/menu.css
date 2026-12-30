@@ -1262,9 +1262,9 @@ body.ui-booting #game-menu {
   border-radius: 4px;
 }
 .wow-gear-icon {
-  width: 20px;
-  height: 18px;
-  font-size: 16px;
+  width: 18px;
+  height: 16px;
+  font-size: 14px;
 }
 .wow-gear-label { font-size: 7px; line-height: 1.05; }
 .wow-gear-slot small { font-size: 5.5px; line-height: 1; }
@@ -1299,7 +1299,7 @@ body.ui-booting #game-menu {
     padding: 4px 2px;
   }
   .wow-gear-column { gap: 3px; }
-  .wow-gear-slot { height: clamp(27px, 5.3dvh, 40px); }
+  .wow-gear-slot { height: clamp(25px, 5.3dvh, 38px); }
   .wow-gear-label { font-size: 6.5px; }
   .wow-gear-slot small { font-size: 5px; }
   .wow-paperdoll-figure { height: 86%; max-width: 88px; }
