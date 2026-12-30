@@ -141,3 +141,13 @@ body.game-active #game {
 #welcome-enter:active {
   transform:translateY(calc(30vh + 1px)) scale(.985);
 }
+
+/* Версия сборки располагается непосредственно под кнопкой входа. */
+.welcome-version {
+  margin: 8px 0 0;
+  color: rgba(240,216,178,.88);
+  font: 12px/1.2 Arial,sans-serif;
+  letter-spacing: .7px;
+  text-shadow: 0 2px 5px #000, 0 0 9px #000;
+  transform: translateY(30vh);
+}
