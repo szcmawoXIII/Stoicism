@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import MovementController from './movement/MovementController.js';
 import './style.css';
 import {inventory, equipment, playerCondition, itemNames, itemIcons} from './inventory.js';
 inventory.restore(window.StoicismSession?.character);
@@ -35,43 +36,6 @@ const RESOURCE_ACTIONS = {
  tree:      { kind:'chop',   label:'Рубка дерева', prepare:420, work:1250, recover:430 }
 };
 class Desert extends Phaser.Scene{
-  directionFromVector(dx,dy){
-   if(Math.abs(dx)+Math.abs(dy)<0.001)return this.heroDirection8||'down';
-   const angle=Math.atan2(dy,dx);
-   const sector=(Math.round(angle/(Math.PI/4))+8)%8;
-   return DIRECTIONS_8[sector];
-  }
-  arrivalFacing(dx,dy){
-   if(Math.abs(dx)>Math.abs(dy))return dx>0?'left':'right';
-   return dy>0?'up':'down';
-  }
-  updateHeroMovement(delta){
-   if(!this.path?.length||!this.hero?.active)return false;
-   const next=this.path[0];
-   const point=this.iso(next.x,next.y);
-   const dx=point.x-this.hero.x;
-   const dy=point.y-this.hero.y;
-   const distance=Math.hypot(dx,dy);
-   if(distance<=0.75){
-    this.hero.setPosition(point.x,point.y);
-    this.path.shift();
-    return true;
-   }
-   const direction=this.directionFromVector(dx,dy);
-   this.lastMoveDX=dx;
-   this.lastMoveDY=dy;
-   this.lastMoveDirection8=direction;
-   this.heroDirection8=direction;
-   this.heroDirection=CARDINAL_FALLBACK[DIRECTIONS_8.indexOf(direction)]||'down';
-   const dt=Math.min(Math.max(delta,0),40)/1000;
-   const step=Math.min(distance,Math.max(1,this.speed||137)*dt);
-   this.hero.setPosition(this.hero.x+(dx/distance)*step,this.hero.y+(dy/distance)*step);
-   this.heroWalkElapsed=(this.heroWalkElapsed||0)+delta;
-   const frame=Math.floor(this.heroWalkElapsed/82)%8;
-   this.heroWalkFrame=frame;
-   this.setHeroFrame(direction,frame);
-   return true;
-  }
   movementDirectionRow(direction){
    return ({down:0,down_right:1,right:2,up_right:3,up:4,up_left:5,left:6,down_left:7})[direction]??0;
   }
@@ -514,6 +478,17 @@ class Desert extends Phaser.Scene{
    .setOrigin(0.5,0.94)
    .setDepth(start.y*10+100);
   this.hero.setScale(0.48);
+  this.movement = new MovementController(this, {
+   toCell: (x,y) => this.worldToCell(x,y),
+   toWorld: (x,y) => this.iso(x,y),
+   isBlocked: (x,y) => this.blocked(x,y),
+   speed: 137.18, frameDuration: 82,
+   onDirection: direction => {
+    this.heroDirection8 = direction;
+    this.heroDirection = CARDINAL_FALLBACK[DIRECTIONS_8.indexOf(direction)] || direction;
+   },
+   onFrame: (direction,frame) => this.setHeroFrame(direction,frame)
+  });
 
 
   // Восстанавливаем позицию только в пределах проходимой части текущей карты.
@@ -652,19 +627,7 @@ class Desert extends Phaser.Scene{
     if (document.visibilityState === 'hidden') this.persistPosition();
   });
 
-  this.speed=137.18;
   this.cameras.main.startFollow(this.hero,true,.08,.08);this.cameras.main.setZoom(1.0);
-  this.path=[];
-  // Единая точка смены маршрута без фоновой диагностики.
-  this.setMovementPath = path => {
-    this.path = Array.isArray(path) ? path : [];
-    if (this.path.length) {
-      this.lastMoveDirection8 = this.heroDirection8 || 'down';
-      this.lastMoveDX = 0;
-      this.lastMoveDY = 0;
-    }
-    return this.path;
-  };
 
   // Состояние сбора и общая система длительных действий.
   this.collection = null;
@@ -916,7 +879,7 @@ class Desert extends Phaser.Scene{
   const toggleAttackMode=()=>{
     if(this.combatTarget){
       this.combatTarget=null;
-      this.setMovementPath([],null,'combat-cancel');
+      this.movement.stop('combat-cancel');
       this.selectingAttack=false;
     }else{
       this.selectingAttack=!this.selectingAttack;
@@ -929,7 +892,7 @@ class Desert extends Phaser.Scene{
     this.selectingInteraction=!this.selectingInteraction;
     this.selectingAttack=false;
     this.combatTarget=null;
-    this.setMovementPath([],null,'interaction-mode');
+    this.movement.stop('interaction-mode');
     syncActionButtons();
     context.hidden=true;
   };
@@ -971,31 +934,8 @@ class Desert extends Phaser.Scene{
   // Если герой уже стоит рядом, разрешаем начать действие без лишнего шага.
   const findApproachPath = target => {
     const from = this.worldToCell(this.hero.x, this.hero.y);
-    const candidates = [];
-
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        if (!dx && !dy) continue;
-
-        const x = target.cellX + dx;
-        const y = target.cellY + dy;
-        if (this.blocked(x, y)) continue;
-
-        const alreadyThere = x === from.x && y === from.y;
-        const path = alreadyThere ? [] : this.findPath(from, {x, y});
-        if (!alreadyThere && !path.length) continue;
-
-        const sideDistance = Math.hypot(x - from.x, y - from.y);
-        candidates.push({path, routeLength: path.length, sideDistance});
-      }
-    }
-
-    candidates.sort((a, b) =>
-      a.routeLength - b.routeLength || a.sideDistance - b.sideDistance
-    );
-    return candidates.length ? candidates[0].path : null;
+    return this.movement.findBestAdjacentPath(from, {x: target.cellX, y: target.cellY});
   };
-
   const beginGathering = target => {
     if (!target.active || this.collection) return;
 
@@ -1018,8 +958,7 @@ class Desert extends Phaser.Scene{
       duration: action.prepare + action.work + action.recover
     };
 
-    const endpoint = path.length ? this.iso(path[path.length-1].x,path[path.length-1].y) : null;
-    this.setMovementPath(path,endpoint,'collection');
+    this.movement.startPath(path);
     context.hidden = true;
   };
 
@@ -1159,7 +1098,7 @@ class Desert extends Phaser.Scene{
     if (remoteTarget) {
       if(this.selectingAttack){
         this.combatTarget=remoteTarget.username;
-        this.setMovementPath([],null,'combat-start');
+        this.movement.stop('combat-start');
         this.combatRepathElapsed=1000;this.combatAttackElapsed=0;
         this.selectingAttack=false;syncActionButtons();
         this.resourceToast.setText('Цель: '+remoteTarget.username).setColor('#f0c27b').setAlpha(1);
@@ -1180,7 +1119,7 @@ class Desert extends Phaser.Scene{
     this.combatTarget=null;
     this.selectingAttack=false;
     this.selectingInteraction=false;
-    this.setMovementPath([],null,'manual-override');
+    this.movement.stop('manual-override');
     syncActionButtons();
     const target = this.objects
       .filter(o => o.active && o.gameObject?.active &&
@@ -1213,14 +1152,7 @@ class Desert extends Phaser.Scene{
     }
 
     context.hidden = true;
-    const cell = this.worldToCell(world.x, world.y);
-    if (this.blocked(cell.x, cell.y)) {
-      this.setMovementPath([],null,'blocked-destination');
-      return;
-    }
-    const from = this.worldToCell(this.hero.x, this.hero.y);
-    const path = this.findPath(from, cell);
-    this.setMovementPath(path, path.length ? this.iso(cell.x,cell.y) : null, 'manual');
+    this.movement.moveToWorld(world.x, world.y);
   });
 
  }
@@ -1229,90 +1161,6 @@ class Desert extends Phaser.Scene{
  blocked(x,y){
   if(x<0||x>=W||y<0||y>=H)return true;
   return isOutsideIslandCell(x,y);
- }
-
- findPath(start,goal){
-  const key=(x,y)=>x+','+y;
-  const dirs=[
-   [1,0,1],[-1,0,1],[0,1,1],[0,-1,1],
-   [1,1,Math.SQRT2],[1,-1,Math.SQRT2],
-   [-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]
-  ];
-  const heuristic=(x,y)=>
-   Math.max(Math.abs(goal.x-x),Math.abs(goal.y-y))+
-   (Math.SQRT2-1)*Math.min(Math.abs(goal.x-x),Math.abs(goal.y-y));
-
-  const open=[{x:start.x,y:start.y,g:0,f:heuristic(start.x,start.y)}];
-  const came=new Map();
-  const costs=new Map([[key(start.x,start.y),0]]);
-  const closed=new Set();
-  let found=false;
-
-  while(open.length){
-   open.sort((a,b)=>a.f-b.f);
-   const c=open.shift(), ck=key(c.x,c.y);
-   if(closed.has(ck))continue;
-   if(c.x===goal.x&&c.y===goal.y){found=true;break;}
-   closed.add(ck);
-
-   for(const [dx,dy,cost] of dirs){
-    const x=c.x+dx,y=c.y+dy,k=key(x,y);
-    if(this.blocked(x,y)||closed.has(k))continue;
-
-    // Не позволяем проходить по диагонали сквозь углы препятствий.
-    if(dx&&dy&&(this.blocked(c.x+dx,c.y)||this.blocked(c.x,c.y+dy)))continue;
-
-    const ng=c.g+cost;
-    if(ng>=(costs.get(k)??Infinity))continue;
-    costs.set(k,ng);
-    came.set(k,ck);
-    open.push({x,y,g:ng,f:ng+heuristic(x,y)});
-   }
-  }
-
-  if(!found)return [];
-
-  const raw=[];
-  let k=key(goal.x,goal.y);
-  while(k){
-   const [x,y]=k.split(',').map(Number);
-   raw.push({x,y});
-   k=came.get(k);
-  }
-  raw.reverse();
-
-  // Сглаживаем путь: пропускаем промежуточные клетки,
-  // если между точками есть безопасная прямая.
-  const clearLine=(a,b)=>{
-   const dx=b.x-a.x,dy=b.y-a.y;
-   const steps=Math.max(Math.abs(dx),Math.abs(dy))*10;
-   let prev={x:a.x,y:a.y};
-   for(let i=1;i<=steps;i++){
-    const t=i/steps;
-    const cur={
-     x:Math.round(a.x+dx*t),
-     y:Math.round(a.y+dy*t)
-    };
-    if(this.blocked(cur.x,cur.y))return false;
-    if(cur.x!==prev.x&&cur.y!==prev.y){
-     if(this.blocked(cur.x,prev.y)||this.blocked(prev.x,cur.y))return false;
-    }
-    prev=cur;
-   }
-   return true;
-  };
-
-  const smooth=[];
-  let anchor=0;
-  while(anchor<raw.length-1){
-   let far=anchor+1;
-   for(let j=raw.length-1;j>anchor+1;j--){
-    if(clearLine(raw[anchor],raw[j])){far=j;break;}
-   }
-   smooth.push(raw[far]);
-   anchor=far;
-  }
-  return smooth;
  }
 
  update(time, delta) {
@@ -1330,25 +1178,10 @@ class Desert extends Phaser.Scene{
 
   // Отдельный контроллер движения: один вектор — одно из 8 направлений,
   // один atlas row — соответствующая сторона персонажа.
-  const wasMoving=this.path.length>0;
-  if(wasMoving)this.updateHeroMovement(delta);
+  const wasMoving = this.movement.isMoving;
+  this.movement.update(delta);
 
-  // После прибытия персонаж разворачивается к точке, откуда пришёл.
-  if(wasMoving&&!this.path.length&&!this.collection&&!this.combatTarget&&!this.worldTask){
-   const dx=Number.isFinite(this.lastMoveDX)?this.lastMoveDX:0;
-   const dy=Number.isFinite(this.lastMoveDY)?this.lastMoveDY:0;
-   const facing=this.arrivalFacing(dx,dy);
-   this.heroDirection=facing;
-   this.heroDirection8=facing;
-   this.setHeroFrame(facing,0);
-  }
-  if(!this.path.length){
-   this.heroWalkElapsed=0;
-   this.heroWalkFrame=0;
-   if(!this.collection&&!this.worldTask)this.setHeroFrame(this.heroDirection8,0);
-  }
-
-  // Координата персонажа — точка опоры под ногами.
+   // Координата персонажа — точка опоры под ногами.
   // Тень следует за этой точкой независимо от текущего кадра анимации.
   const heroDepth = depthBucket(this.hero.y) + 100;
   if (Math.abs(this.hero.depth - heroDepth) > 0.01) this.hero.setDepth(heroDepth);
@@ -1408,7 +1241,7 @@ class Desert extends Phaser.Scene{
   // Преследование выбранного игрока и серверная атака с кулдауном.
   if(this.combatTarget){
     const target=this.remotePlayers?.get(this.combatTarget);
-    if(!target){this.combatTarget=null;this.setMovementPath([],null,'combat-target-lost');}
+    if(!target){this.combatTarget=null;this.movement.stop('combat-target-lost');}
     else {
     this.combatRepathElapsed=(this.combatRepathElapsed||0)+delta;
     this.combatAttackElapsed=(this.combatAttackElapsed||0)+delta;
@@ -1417,22 +1250,9 @@ class Desert extends Phaser.Scene{
       this.combatRepathElapsed=0;
       const from=this.worldToCell(this.hero.x,this.hero.y);
       const targetCell=this.worldToCell(target.x,target.y);
-      const candidates=[];
-      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-        if(!dx&&!dy)continue;
-        const x=targetCell.x+dx,y=targetCell.y+dy;
-        if(this.blocked(x,y))continue;
-        const path=this.findPath(from,{x,y});
-        if(path.length)candidates.push(path);
-      }
-      candidates.sort((a,b)=>a.length-b.length);
-      if(candidates.length){
-        const route=candidates[0];
-        const endpoint=this.iso(route[route.length-1].x,route[route.length-1].y);
-        this.setMovementPath(route,endpoint,'combat');
-      }else{
-        this.setMovementPath([],null,'combat-unreachable');
-      }
+      const route=this.movement.findBestAdjacentPath(from,targetCell);
+      if(route!==null) this.movement.startPath(route);
+      else this.movement.stop('combat-unreachable');
     }
     if(distance<=62&&this.combatAttackElapsed>=1050&&this.combatAttackElapsed<1350){
        this.setHeroFrame(this.heroDirection8,0);
@@ -1608,7 +1428,7 @@ class Desert extends Phaser.Scene{
       this.collection = null;
       this.setHeroFrame(this.heroDirection8,0);
     } else {
-      if (gathering.stage === 'walking' && this.path.length === 0) {
+      if (gathering.stage === 'walking' && !this.movement.isMoving) {
         const faceX = gathering.target.x - this.hero.x;
         const faceY = gathering.target.y - this.hero.y;
         const angle = Math.atan2(faceY, faceX);
