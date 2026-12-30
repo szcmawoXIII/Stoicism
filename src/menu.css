@@ -1581,3 +1581,44 @@ body.ui-booting #game-menu {
     right: 8px !important;
   }
 }
+
+
+/* Match the separate health panel's real mobile footprint exactly.
+   The health window uses 6px side gutters and the full available width;
+   menu tabs must not retain their older 12px / 360px constraints. */
+.menu-panel:not([hidden]) {
+  position: fixed !important;
+  left: 12px !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px) !important;
+  transform: none !important;
+  width: min(560px, calc(100vw - 24px)) !important;
+  max-width: none !important;
+  height: auto !important;
+  max-height: 65vh !important;
+  box-sizing: border-box !important;
+  padding: 14px !important;
+  overflow: hidden !important;
+}
+@media (max-width: 600px) {
+  .menu-panel:not([hidden]) {
+    left: 6px !important;
+    right: 6px !important;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px) !important;
+    width: auto !important;
+    max-width: none !important;
+    height: min(66dvh, 520px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 92px) !important;
+    padding: 10px !important;
+    border-radius: 7px !important;
+  }
+}
+@media (max-width: 380px) {
+  .menu-panel:not([hidden]) {
+    left: 6px !important;
+    right: 6px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
