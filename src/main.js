@@ -596,8 +596,8 @@ class Desert extends Phaser.Scene{
         let remote = this.remotePlayers.get(player.username);
         if (!remote) {
           const shadow = this.add.ellipse(player.x, player.y - 3, 27, 7, 0x17130f, 0.25);
-          const sprite = this.add.image(player.x, player.y, 'hero_walk_8dir', 0)
-            .setOrigin(0.5, 0.94).setScale(0.48);
+          const sprite = this.add.image(player.x, player.y, 'hero_walk_8dir_clean', 0)
+            .setOrigin(0.5, this.heroFrameOrigins?.[0] ?? 0.94).setScale(0.48);
           const label = this.add.text(player.x, player.y - sprite.displayHeight - 10, player.username, {
             fontFamily: 'Arial', fontSize: '13px', fontStyle: 'bold',
             color: '#b9d9f2', stroke: '#171412', strokeThickness: 4,
