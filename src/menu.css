@@ -1218,3 +1218,93 @@ body.ui-booting #game-menu {
  .wow-paperdoll{min-height:280px}
  .wow-paperdoll-figure{height:240px}
 }
+
+
+/* Compact equipment paper-doll: all slots visible without inner scrolling. */
+.menu-panel:has(.wow-loadout-stage) {
+  height: auto !important;
+  max-height: min(76dvh, 520px) !important;
+  overflow: hidden !important;
+  padding: 8px !important;
+  display: flex;
+  flex-direction: column;
+}
+.menu-panel:has(.wow-loadout-stage) .menu-panel-content {
+  min-height: 0;
+  overflow: hidden !important;
+  padding-top: 6px;
+  line-height: 1.2;
+}
+.menu-panel:has(.wow-loadout-stage) .character-tabs {
+  flex: 0 0 auto;
+  margin: 0 0 6px;
+  gap: 5px;
+}
+.menu-panel:has(.wow-loadout-stage) .character-tab {
+  min-height: 27px;
+  padding: 4px 5px;
+  font-size: 10px;
+}
+.wow-loadout-stage {
+  min-height: 0;
+  height: min(48dvh, 330px);
+  box-sizing: border-box;
+  padding: 5px 4px;
+  gap: 5px;
+  grid-template-columns: minmax(0,1fr) minmax(76px,.82fr) minmax(0,1fr);
+}
+.wow-gear-column { gap: 4px; justify-content: center; }
+.wow-gear-slot {
+  min-height: 0;
+  height: clamp(29px, 5.7dvh, 43px);
+  padding: 2px 1px;
+  gap: 1px;
+  border-radius: 4px;
+}
+.wow-gear-icon {
+  width: 20px;
+  height: 18px;
+  font-size: 16px;
+}
+.wow-gear-label { font-size: 7px; line-height: 1.05; }
+.wow-gear-slot small { font-size: 5.5px; line-height: 1; }
+.wow-paperdoll {
+  min-height: 0;
+  height: 100%;
+  justify-content: center;
+}
+.wow-paperdoll-figure {
+  width: 100%;
+  height: 88%;
+  max-width: 100px;
+  max-height: 245px;
+  object-fit: contain;
+}
+.wow-paperdoll-glow { top: 8%; bottom: 8%; }
+.wow-paperdoll-caption { display: none; }
+@media (max-width: 600px) {
+  .menu-panel:has(.wow-loadout-stage) {
+    left: 6px;
+    right: 6px;
+    width: auto;
+    max-width: none;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px);
+    transform: none;
+    max-height: min(76dvh, calc(100dvh - env(safe-area-inset-top) - 68px)) !important;
+  }
+  .wow-loadout-stage {
+    height: min(48dvh, 330px);
+    grid-template-columns: minmax(0,1fr) minmax(76px,.82fr) minmax(0,1fr);
+    gap: 4px;
+    padding: 4px 2px;
+  }
+  .wow-gear-column { gap: 3px; }
+  .wow-gear-slot { height: clamp(27px, 5.3dvh, 40px); }
+  .wow-gear-label { font-size: 6.5px; }
+  .wow-gear-slot small { font-size: 5px; }
+  .wow-paperdoll-figure { height: 86%; max-width: 88px; }
+}
+@media (max-height: 420px) {
+  .wow-loadout-stage { height: 43dvh; }
+  .wow-gear-slot { height: clamp(25px, 5dvh, 32px); }
+}
