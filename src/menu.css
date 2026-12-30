@@ -1094,3 +1094,83 @@ body.ui-booting #game-menu {
   .equipment-slot-type{font-size:6px}
   .equipment-slot-name{font-size:8px}
 }
+
+
+/* Equipment panel refresh: a clear active loadout and quieter reserved slots. */
+.loadout-banner {
+  display:flex;align-items:center;gap:11px;margin:2px 0 16px;padding:12px;
+  border:1px solid #766044;border-radius:7px;
+  background:linear-gradient(125deg,#3a2d20 0%,#262019 48%,#191613 100%);
+  box-shadow:inset 0 1px #d9bd8b18,0 5px 14px #0005;
+}
+.loadout-banner-emblem {
+  width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;
+  border:1px solid #92744d;border-radius:6px;background:#171512;
+  color:#d9b77f;font-size:25px;text-shadow:0 2px 6px #000;
+}
+.loadout-banner-text{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.loadout-banner-text span{color:#ead5b1;font-size:10px;font-weight:700;letter-spacing:1px}
+.loadout-banner-text small{color:#a99a83;font-size:9px}
+.loadout-counter{display:flex;align-items:baseline;gap:2px;color:#a99980}
+.loadout-counter strong{color:#f0d3a1;font-size:23px;font-variant-numeric:tabular-nums}
+.loadout-counter span{font-size:11px}
+.loadout-counter small{display:none}
+.loadout-section-heading{display:flex;align-items:center;gap:9px;margin:0 0 8px;color:#c8ad82;font-size:9px;font-weight:700;letter-spacing:1px}
+.loadout-section-heading i{height:1px;flex:1;background:linear-gradient(90deg,#66543d,transparent)}
+.loadout-active-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.loadout-slot {
+  position:relative;min-width:0;min-height:132px;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:10px 5px 9px;border:1px solid #66543d;border-radius:6px;
+  background:linear-gradient(150deg,#30271e,#1b1814 75%);
+  color:#d9c7aa;text-align:center;overflow:hidden;
+  box-shadow:inset 0 1px #fff1,0 3px 8px #0005;
+}
+.loadout-slot::before{content:"";position:absolute;inset:3px;border:1px solid #b3945b20;border-radius:4px;pointer-events:none}
+.loadout-slot.has-item{border-color:#b08c58;background:linear-gradient(150deg,#51402a,#211b15 78%)}
+.loadout-slot-state{position:absolute;top:8px;left:0;right:0;color:#94836b;font-size:7px;letter-spacing:.8px}
+.loadout-slot.has-item .loadout-slot-state{color:#e0bd82}
+.loadout-slot-art{width:48px;height:47px;display:grid;place-items:center;margin-top:10px;color:#c6ae89;font-size:34px;line-height:1;text-shadow:0 3px 7px #000}
+.loadout-slot.has-item .loadout-slot-art{color:#f0d6a9}
+.loadout-slot strong{max-width:100%;color:#e2d0b1;font-size:10px;line-height:1.2}
+.loadout-slot small{max-width:100%;color:#9c8d77;font-size:8px;line-height:1.2;overflow-wrap:anywhere}
+.loadout-slot.has-item small{color:#e0c18f}
+.loadout-slot-corner{position:absolute;right:7px;bottom:5px;color:#806a4a;font-size:9px;opacity:.65}
+.loadout-slot:active{transform:translateY(1px);filter:brightness(1.15)}
+.reserve-heading{margin-top:17px}
+.loadout-reserve-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.loadout-reserve-slot {
+  min-width:0;min-height:55px;box-sizing:border-box;display:grid;
+  grid-template-columns:25px minmax(0,1fr);grid-template-rows:auto auto;
+  align-content:center;align-items:center;column-gap:6px;padding:6px 7px;
+  border:1px solid #3e3932;border-radius:5px;background:linear-gradient(120deg,#25211c,#1a1815);
+  color:#b0a28d;opacity:.78;
+}
+.loadout-reserve-art{grid-row:1/3;display:grid;place-items:center;color:#8c7b63;font-size:19px}
+.loadout-reserve-slot span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
+.loadout-reserve-slot small{color:#6f665b;font-size:6px;letter-spacing:.55px}
+.loadout-hint{display:flex;align-items:center;gap:7px;margin-top:12px;padding:8px 9px;border-left:2px solid #8b7048;background:#211c17;color:#a99a84;font-size:9px;line-height:1.35}
+.loadout-hint span{color:#d0ad77;font-size:13px}
+@media(max-width:600px){
+  .loadout-banner{gap:8px;margin-bottom:12px;padding:9px}
+  .loadout-banner-emblem{width:34px;height:34px;flex-basis:34px;font-size:21px}
+  .loadout-banner-text span{font-size:9px;letter-spacing:.65px}
+  .loadout-banner-text small{font-size:8px}
+  .loadout-counter strong{font-size:20px}
+  .loadout-active-grid{gap:5px}
+  .loadout-slot{min-height:112px;padding:8px 3px}
+  .loadout-slot-art{width:38px;height:39px;font-size:28px}
+  .loadout-slot strong{font-size:9px}
+  .loadout-slot small{font-size:7px}
+  .loadout-reserve-grid{gap:5px}
+  .loadout-reserve-slot{min-height:48px;grid-template-columns:19px minmax(0,1fr);column-gap:4px;padding:5px}
+  .loadout-reserve-art{font-size:16px}
+  .loadout-reserve-slot span:nth-child(2){font-size:8px}
+  .loadout-reserve-slot small{font-size:5.5px}
+}
+@media(max-width:360px){
+  .loadout-slot{min-height:103px}
+  .loadout-slot-state{font-size:6px;letter-spacing:.45px}
+  .loadout-slot strong{font-size:8px}
+  .loadout-reserve-slot{grid-template-columns:16px minmax(0,1fr);padding:4px}
+}
