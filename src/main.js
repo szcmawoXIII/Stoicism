@@ -1351,8 +1351,9 @@ class Desert extends Phaser.Scene{
       this.hero.x += dx / dist * step;
       this.hero.y += dy / dist * step;
 
+      // Полный шестикадровый цикл: равномерная смена поз без пропуска кадров.
       this.heroWalkElapsed += delta;
-      const frame = 1 + Math.floor(this.heroWalkElapsed / 115) % 4;
+      const frame = Math.floor(this.heroWalkElapsed / 90) % 6;
       this.setHeroFrame(this.heroDirection8, frame);
       this.heroWalkFrame = frame;
     }
@@ -1363,9 +1364,10 @@ class Desert extends Phaser.Scene{
   if (wasMoving && !this.path.length && !this.collection && !this.combatTarget && !this.worldTask) {
     const lastDX = Number.isFinite(this.lastMoveDX) ? this.lastMoveDX : 0;
     const lastDY = Number.isFinite(this.lastMoveDY) ? this.lastMoveDY : 0;
+    // После прибытия герой смотрит назад — навстречу тому, откуда пришёл.
     const cardinalFacing = Math.abs(lastDX) >= Math.abs(lastDY)
-      ? (lastDX >= 0 ? 'right' : 'left')
-      : (lastDY >= 0 ? 'down' : 'up');
+      ? (lastDX >= 0 ? 'left' : 'right')
+      : (lastDY >= 0 ? 'up' : 'down');
     this.heroDirection = cardinalFacing;
     this.heroDirection8 = cardinalFacing;
     this.setHeroFrame(cardinalFacing, 0);
