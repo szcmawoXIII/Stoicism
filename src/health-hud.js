@@ -329,6 +329,7 @@ window.StoicismHealth = {
     panel.hidden = true;
     openButton.setAttribute('aria-expanded', 'false');
     openButton.classList.remove('active');
+    if (selectionMode) cancelBandageApplication();
   },
 
   setBodyCondition(values) {
