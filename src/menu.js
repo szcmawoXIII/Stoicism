@@ -45,7 +45,18 @@ panel.innerHTML = `
 `;
 
 const healthButton = document.getElementById('health-open');
-if (healthButton) menu.prepend(healthButton);
+if (healthButton) {
+  menu.prepend(healthButton);
+  healthButton.addEventListener('click', () => {
+    // health-hud.js handles its own toggle first; then close any other panel.
+    if (!document.getElementById('health-panel')?.hidden) {
+      panel.hidden = true;
+      menu.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.querySelectorAll('.equipment-popover').forEach(el => el.remove());
+    }
+  });
+}
 const vitalsBar = document.getElementById('vitals');
 if (vitalsBar) menu.append(vitalsBar);
 document.body.append(menu, panel);
@@ -427,6 +438,8 @@ const sections = {
 };
 
 function openSection(name) {
+  // The health panel is a peer of the other hotbar panels: only one may be open.
+  window.StoicismHealth?.closePanel();
   if (name === currentSection && !panel.hidden) {
     panel.hidden = true;
     return;

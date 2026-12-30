@@ -282,3 +282,11 @@
 .player-action-button[aria-label]{touch-action:manipulation}
 #object-context-description .remote-health-inline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #514538}
 .remote-health-inline button{padding:3px 7px;border:1px solid #80694d;border-radius:4px;background:#443a2d;color:#f0d9b6}
+
+@media (max-width: 600px) {
+  #interaction-button { right: 8px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 50px); width: 46px; height: 46px; }
+  #interaction-button .interaction-icon { width: 24px; height: 24px; }
+  #task-hud { width: min(250px, calc(100vw - 32px)); padding: 8px 38px 8px 10px; font-size: 10px; }
+  .task-hud-label { margin-bottom: 5px; }
+  .task-hud-track { height: 6px; }
+}
