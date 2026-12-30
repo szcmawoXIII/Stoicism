@@ -602,7 +602,7 @@
 /* Всплывающее меню экипировки поверх всех панелей */
 .equipment-popover {
   position: fixed;
-  z-index: 10020;
+  z-index: 11020;
   transform: none;
   bottom: auto;
   max-width: min(160px, calc(100vw - 16px));
