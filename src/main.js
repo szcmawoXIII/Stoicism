@@ -510,8 +510,13 @@ class Desert extends Phaser.Scene{
         direction: this.heroDirection8
       });
       const visible = new Set();
+      // The sync response may include the current account. Never render the
+      // local character a second time as a remote player (most visible while moving).
+      const ownUsername = String(session.profile?.username || '').trim().toLocaleLowerCase();
       for (const player of (result.players || [])) {
         if (!player.username || !Number.isFinite(player.x) || !Number.isFinite(player.y)) continue;
+        const remoteUsername = String(player.username).trim().toLocaleLowerCase();
+        if (ownUsername && remoteUsername === ownUsername) continue;
         visible.add(player.username);
         let remote = this.remotePlayers.get(player.username);
         if (!remote) {
