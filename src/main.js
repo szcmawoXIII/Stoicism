@@ -41,8 +41,8 @@ class Desert extends Phaser.Scene{
   setHeroFrame(direction,frame=0){
    if(!this.hero?.active||!this.textures.exists('hero_walk_8dir'))return;
    const row=this.movementDirectionRow(direction);
-   const frameIndex=row*6+Math.max(0,Math.min(5,Math.floor(frame)));
-   this.hero.setTexture('hero_walk_8dir',frameIndex).setScale(.48).setAngle(0);
+   const frameIndex=row*8+Math.max(0,Math.min(7,Math.floor(frame)));
+   this.hero.setTexture('hero_walk_8dir',frameIndex).setOrigin(0.5,0.94).setScale(0.48).setAngle(0);
   }
   actionDirectionRow(direction=this.heroDirection8){
    const index=DIRECTIONS_8.indexOf(direction);
@@ -110,90 +110,18 @@ class Desert extends Phaser.Scene{
   loadGroup('rock',15,'desert_rocks');
   loadGroup('cactus',11,'desert_cacti');
   loadGroup('bush',11,'desert_bushes');
-  this.load.spritesheet('hero_walk_8dir','assets/player/animated/hero_walk_8dir.png',{frameWidth:96,frameHeight:160});
+  this.load.spritesheet('hero_walk_8dir','assets/player/animated/hero_walk_8dir_v2.png',{frameWidth:160,frameHeight:160});
  }
  prepareHeroSpriteSheet(){
-  const key='hero_walk_8dir';
-  const sourceTexture=this.textures.get(key);
-  if(!sourceTexture)return;
-  const source=sourceTexture.getSourceImage();
-  if(!source||source.width!==576||source.height!==1280)return;
-
-  // The source is a 6x8 atlas of 96x160 frames. Rebuild each frame
-  // independently: keep its main connected opaque silhouette, discard
-  // detached pixels, center it, and align its lowest foot to one baseline.
-  // Original pixels are copied 1:1; no resampling or frame-to-frame bleed.
-  const sw=96,sh=160,gutter=2,fw=100,fh=164,columns=6,rows=8;
-  const sourceCanvas=document.createElement('canvas');
-  sourceCanvas.width=576;sourceCanvas.height=1280;
-  const sourceContext=sourceCanvas.getContext('2d',{willReadFrequently:true});
-  if(!sourceContext)return;
-  sourceContext.imageSmoothingEnabled=false;
-  sourceContext.drawImage(source,0,0);
-  const atlas=document.createElement('canvas');
-  atlas.width=columns*fw;atlas.height=rows*fh;
-  const context=atlas.getContext('2d',{willReadFrequently:true});
-  if(!context)return;
-  context.imageSmoothingEnabled=false;
-
-  for(let row=0;row<rows;row++){
-   for(let column=0;column<columns;column++){
-    const pixels=sourceContext.getImageData(column*sw,row*sh,sw,sh);
-    const rgba=pixels.data;
-    const visited=new Uint8Array(sw*sh);
-    const queue=new Int32Array(sw*sh);
-    let best=null,bestCount=0,bestMinX=sw,bestMinY=sh,bestMaxX=-1,bestMaxY=-1;
-
-    for(let start=0;start<sw*sh;start++){
-     if(visited[start]||rgba[start*4+3]===0)continue;
-     let head=0,tail=0,minX=sw,minY=sh,maxX=-1,maxY=-1;
-     queue[tail++]=start;visited[start]=1;
-     while(head<tail){
-      const index=queue[head++],x=index%sw,y=(index/sw)|0;
-      if(x<minX)minX=x;if(x>maxX)maxX=x;
-      if(y<minY)minY=y;if(y>maxY)maxY=y;
-      for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
-       if(ox===0&&oy===0)continue;
-       const nx=x+ox,ny=y+oy;
-       if(nx<0||nx>=sw||ny<0||ny>=sh)continue;
-       const ni=ny*sw+nx;
-       if(!visited[ni]&&rgba[ni*4+3]>0){
-        visited[ni]=1;queue[tail++]=ni;
-       }
-      }
-     }
-     if(tail>bestCount){
-      bestCount=tail;best=queue.slice(0,tail);
-      bestMinX=minX;bestMinY=minY;bestMaxX=maxX;bestMaxY=maxY;
-     }
-    }
-
-    const output=context.createImageData(fw,fh);
-    if(best&&bestCount>80){
-     const boxWidth=bestMaxX-bestMinX+1;
-     const offsetX=gutter+Math.floor((sw-boxWidth)/2)-bestMinX;
-     const offsetY=gutter+(sh-1)-bestMaxY;
-     for(let i=0;i<best.length;i++){
-      const sourceIndex=best[i],sx=sourceIndex%sw,sy=(sourceIndex/sw)|0;
-      const dx=sx+offsetX,dy=sy+offsetY;
-      if(dx<gutter||dx>=fw-gutter||dy<gutter||dy>=fh-gutter)continue;
-      const si=sourceIndex*4,di=(dy*fw+dx)*4;
-      output.data[di]=rgba[si];output.data[di+1]=rgba[si+1];
-      output.data[di+2]=rgba[si+2];output.data[di+3]=rgba[si+3];
-     }
-    }else{
-     // Safety fallback: retain the complete source frame if segmentation fails.
-     for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){
-      const si=(y*sw+x)*4,di=((y+gutter)*fw+x+gutter)*4;
-      output.data[di]=rgba[si];output.data[di+1]=rgba[si+1];
-      output.data[di+2]=rgba[si+2];output.data[di+3]=rgba[si+3];
-     }
-    }
-    context.putImageData(output,column*fw,row*fh);
-   }
+  // Новый атлас уже собран в точную сетку 8x8. Никакой runtime-нарезки,
+  // сегментации силуэта или смещения пикселей: Phaser читает готовые кадры 1:1.
+  const texture=this.textures.get('hero_walk_8dir');
+  const source=texture?.getSourceImage();
+  if(!source||source.width!==1280||source.height!==1280){
+   console.error('Hero atlas must be 1280x1280 (8x8 frames of 160x160).');
+   return false;
   }
-  this.textures.remove(key);
-  this.textures.addSpriteSheet(key,atlas,{frameWidth:fw,frameHeight:fh});
+  return true;
  }
  create(){
   this.prepareHeroSpriteSheet();
@@ -546,7 +474,7 @@ class Desert extends Phaser.Scene{
   this.heroWalkElapsed=0;
   this.heroWalkFrame=0;
   this.hero=this.add.image(start.x,start.y,'hero_walk_8dir',0)
-   .setOrigin(0.5,1)
+   .setOrigin(0.5,0.94)
    .setDepth(start.y*10+100);
   this.hero.setScale(0.48);
 
@@ -606,7 +534,7 @@ class Desert extends Phaser.Scene{
         if (!remote) {
           const shadow = this.add.ellipse(player.x, player.y - 3, 27, 7, 0x17130f, 0.25);
           const sprite = this.add.image(player.x, player.y, 'hero_walk_8dir', 0)
-            .setOrigin(0.5, 1).setScale(0.48);
+            .setOrigin(0.5, 0.94).setScale(0.48);
           const label = this.add.text(player.x, player.y - sprite.displayHeight - 10, player.username, {
             fontFamily: 'Arial', fontSize: '13px', fontStyle: 'bold',
             color: '#b9d9f2', stroke: '#171412', strokeThickness: 4,
@@ -1399,7 +1327,7 @@ class Desert extends Phaser.Scene{
 
       // Полный шестикадровый цикл: равномерная смена поз без пропуска кадров.
       this.heroWalkElapsed += delta;
-      const frame = Math.floor(this.heroWalkElapsed / 90) % 6;
+      const frame = Math.floor(this.heroWalkElapsed / 82) % 8;
       this.setHeroFrame(this.heroDirection8, frame);
       this.heroWalkFrame = frame;
     }
@@ -1475,10 +1403,10 @@ class Desert extends Phaser.Scene{
     const moving = distance > 2;
     if(moving) remote.walkElapsed=(remote.walkElapsed||0)+delta;
     else remote.walkElapsed=0;
-    const frame = moving ? Math.floor(remote.walkElapsed / 90) % 6 : 0;
+    const frame = moving ? Math.floor(remote.walkElapsed / 82) % 8 : 0;
     const diagonal = moving ? remote.direction : cardinal;
     const remoteRow=this.movementDirectionRow(diagonal);
-    if(this.textures.exists('hero_walk_8dir')) remote.sprite.setTexture('hero_walk_8dir',remoteRow*6+frame).setScale(.48);
+    if(this.textures.exists('hero_walk_8dir')) remote.sprite.setTexture('hero_walk_8dir',remoteRow*8+frame).setOrigin(0.5,0.94).setScale(0.48);
   }
 
   // Преследование выбранного игрока и серверная атака с кулдауном.
