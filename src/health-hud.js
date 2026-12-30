@@ -52,10 +52,10 @@ hud.innerHTML = `
       <section class="character-status-development">
         <div class="character-status-section-title">ОСНОВНЫЕ ХАРАКТЕРИСТИКИ</div>
         <div class="core-skills-row" aria-label="Основные характеристики">
-          <div class="core-skill"><strong>СИЛ</strong><span>1 ур.</span></div>
-          <div class="core-skill"><strong>ЛОВ</strong><span>1 ур.</span></div>
-          <div class="core-skill"><strong>ИНТ</strong><span>1 ур.</span></div>
-          <div class="core-skill"><strong>ВЫН</strong><span>1 ур.</span></div>
+          <span class="core-skill">СИЛ <strong>1</strong></span>
+          <span class="core-skill">ЛОВ <strong>1</strong></span>
+          <span class="core-skill">ИНТ <strong>1</strong></span>
+          <span class="core-skill">ВЫН <strong>1</strong></span>
         </div>
         <div class="character-status-section-title professions-title">ПРОФЕССИИ</div>
         <div class="professions-empty">Профессии пока не освоены</div>
