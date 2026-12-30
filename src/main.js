@@ -159,16 +159,20 @@ class Desert extends Phaser.Scene{
    const main=components[0];
    if(!main){this.heroFrameOrigins.push(0.94);continue;}
    const minKeep=Math.max(4,Math.floor(main.area*0.002));
+   let baseline=main.maxY;
    for(const part of components){
     const near=part.minX>=main.minX-3&&part.maxX<=main.maxX+3&&
      part.minY>=main.minY-3&&part.maxY<=main.maxY+3;
-    if(part===main||(near&&part.area>=minKeep))continue;
+    if(part===main||(near&&part.area>=minKeep)){
+     baseline=Math.max(baseline,part.maxY);
+     continue;
+    }
     for(const n of part.points){
      const x=n%fw,y=Math.floor(n/fw);
      pixels[((y0+y)*1280+x0+x)*4+3]=0;
     }
    }
-   this.heroFrameOrigins.push(Math.min(0.995,(main.maxY+1)/fh));
+   this.heroFrameOrigins.push(Math.min(0.995,(baseline+1)/fh));
   }
   ctx.putImageData(image,0,0);
   if(this.textures.exists('hero_walk_8dir_clean'))this.textures.remove('hero_walk_8dir_clean');
