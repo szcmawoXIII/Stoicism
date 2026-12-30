@@ -49,18 +49,6 @@ class Desert extends Phaser.Scene{
    const cardinal=index>=0?CARDINAL_FALLBACK[index]:direction;
    return ({down:0,up:1,left:2,right:3})[cardinal]??0;
   }
-  setHeroActionFrame(action,frame=0,direction=this.heroDirection8){
-   if(!this.hero?.active||!this.textures.exists('hero_animations'))return false;
-   const facing=this.actionDirectionRow(direction);
-   const rows={heal:0,gather:4,mine:8,chop:12,punch:16,craft:20};
-   let row=rows[action];
-   if(row===undefined)return false;
-   if(action==='craft')row+=(facing===1||facing===3)?1:0;
-   else row+=facing;
-   const frameIndex=row*5+Math.max(0,Math.min(4,Math.floor(frame)));
-   this.hero.setTexture('hero_animations',frameIndex).setScale(1.248).setAngle(0);
-   return true;
-  }
   spawnResourceImpact(gathering){
    const target=gathering?.target;if(!target?.gameObject?.active)return;
    const kind=gathering.action.kind;
@@ -123,8 +111,6 @@ class Desert extends Phaser.Scene{
   loadGroup('cactus',11,'desert_cacti');
   loadGroup('bush',11,'desert_bushes');
   this.load.spritesheet('hero_walk_8dir','assets/player/animated/hero_walk_8dir.png',{frameWidth:96,frameHeight:160});
-  this.load.spritesheet('hero_animations','assets/player/animated/hero_animations.png',{frameWidth:40,frameHeight:55});
-  this.load.spritesheet('held_tools','assets/player/animated/held_tools.png',{frameWidth:32,frameHeight:48});
  }
  create(){
   // Краш-репорт: сбор ошибок идёт в фоне, интерфейс появляется только при сбое.
@@ -480,32 +466,6 @@ class Desert extends Phaser.Scene{
    .setDepth(start.y*10+100);
   this.hero.setScale(0.48);
 
-  // Fallback atlas: isolated staff plus hand grips for the one- and two-handed tools.
-  if(!this.textures.exists('held_tools')){
-   const art=this.make.graphics({x:0,y:0,add:false});
-   const drawTool=(x,kind)=>{
-    art.lineStyle(4,0x49301d,1);art.lineBetween(x+15,43,x+19,12);
-    art.lineStyle(2,0x9b7444,1);art.lineBetween(x+15,43,x+19,12);
-    if(kind==='pickaxe'){
-     art.lineStyle(5,0x747d80,1);art.lineBetween(x+7,12,x+27,7);
-     art.lineStyle(2,0xc0c5c5,1);art.lineBetween(x+7,10,x+27,5);
-    }else if(kind==='axe'){
-     art.fillStyle(0x7c8588,1);art.fillTriangle(x+17,13,x+29,5,x+27,22);
-     art.lineStyle(1,0xc1c5c4,1);art.lineBetween(x+19,13,x+27,8);
-    }else{
-     art.lineStyle(4,0x9a7845,1);art.lineBetween(x+18,42,x+18,5);
-     art.fillStyle(0xc5a15b,1);art.fillCircle(x+18,6,5);
-    }
-   };
-   drawTool(0,'pickaxe');drawTool(32,'axe');drawTool(64,'staff');
-   drawTool(96,'pickaxe');drawTool(128,'axe');
-   art.fillStyle(0xb9825c,1);art.fillRoundedRect(102,24,8,7,2);art.fillRoundedRect(116,18,8,7,2);
-   art.fillStyle(0xb9825c,1);art.fillRoundedRect(144,22,8,8,2);
-   art.generateTexture('held_tools',160,48);art.destroy();
-  }
-  this.heldToolSprite=this.add.image(this.hero.x+14,this.hero.y-26,'held_tools',0)
-   .setOrigin(.5,1).setScale(1).setDepth(this.hero.depth+1).setVisible(false);
-  this.taskActionGraphics=this.add.graphics().setDepth(this.hero.depth-1);
 
   // Восстанавливаем позицию только в пределах проходимой части текущей карты.
   const savedGame = window.StoicismSession?.save;
@@ -1396,37 +1356,8 @@ class Desert extends Phaser.Scene{
       }
     }
   }
-  if(this.heldToolSprite){
-    const equippedItem=equipment.rightHand||equipment.leftHand;
-    const equippedTool=equippedItem==='pickaxe'?'pickaxe':equippedItem==='axe'?'axe':equippedItem==='lehas_staff'?'staff':null;
-    const toolFrame=equippedTool==='pickaxe'?3:equippedTool==='axe'?4:2;
-    const offsets={
-     pickaxe:{
-      right:[7,-30,26],down_right:[5,-31,20],down:[0,-31,0],down_left:[-5,-31,-20],
-      left:[-7,-30,-26],up_left:[-5,-39,-10],up:[0,-40,0],up_right:[5,-39,10]
-     },
-     axe:{
-      right:[15,-29,32],down_right:[13,-30,42],down:[11,-30,58],down_left:[-3,-30,95],
-      left:[-13,-29,145],up_left:[-10,-40,205],up:[0,-40,260],up_right:[13,-40,315]
-     },
-     staff:{
-      right:[15,-33,25],down_right:[12,-33,40],down:[9,-33,75],down_left:[-3,-34,110],
-      left:[-14,-33,150],up_left:[-11,-42,205],up:[0,-43,260],up_right:[13,-42,315]
-     }
-    };
-    const actionPose=Boolean(this.worldTask)||(this.collection&&!['walking','turning'].includes(this.collection.stage));
-    const punchPose=Boolean(this.combatTarget&&this.combatAttackElapsed>=1050&&this.combatAttackElapsed<1350);
-    if(equippedTool&&!actionPose&&!punchPose){
-     const [ox,oy,angle]=offsets[equippedTool][this.heroDirection8]||offsets[equippedTool].down;
-     this.heldToolSprite.setTexture('held_tools',toolFrame)
-      .setPosition(this.hero.x+ox,this.hero.y+oy)
-      .setScale(1)
-      .setAngle(angle)
-      .setDepth(depthBucket(this.hero.y)+103)
-      .setVisible(true);
-    }else this.heldToolSprite.setVisible(false);
-  }
-  // Плавно подтягиваем удалённых персонажей к последним серверным координатам.
+   // Старые отдельные спрайты инструментов отключены: персонаж использует единый атлас ходьбы.
+   // Плавно подтягиваем удалённых персонажей к последним серверным координатам.
   const remoteNow = performance.now();
   for (const remote of this.remotePlayers?.values() || []) {
     const elapsed = remoteNow - (remote.segmentStarted || remoteNow);
@@ -1486,8 +1417,7 @@ class Desert extends Phaser.Scene{
       }
     }
     if(distance<=62&&this.combatAttackElapsed>=1050&&this.combatAttackElapsed<1350){
-      const punchFrame=Math.min(4,Math.floor((this.combatAttackElapsed-1050)/60));
-      this.setHeroActionFrame('punch',punchFrame);
+       this.setHeroFrame(this.heroDirection8,0);
     }
     if(distance<=62&&this.combatAttackElapsed>=1350&&window.StoicismSession?.api){
       this.spawnCombatSlash(target);
@@ -1686,17 +1616,7 @@ class Desert extends Phaser.Scene{
         gathering.actionElapsed += delta;
 
         const phaseDuration=gathering.stage==='preparing'?action.prepare:gathering.stage==='working'?action.work:action.recover;
-        let actionFrame;
-        if(action.kind==='gather'){
-         actionFrame=gathering.stage==='preparing'
-          ?Math.min(2,Math.floor(gathering.elapsed/Math.max(1,action.prepare/3)))
-          :gathering.stage==='working'?3:4;
-        }else{
-         actionFrame=gathering.stage==='preparing'
-          ?Math.min(2,Math.floor(gathering.elapsed/Math.max(1,action.prepare/3)))
-          :gathering.stage==='working'?2+(Math.floor(gathering.elapsed/210)%2):4;
-        }
-        this.setHeroActionFrame(action.kind,actionFrame);
+         this.setHeroFrame(this.heroDirection8,0);
         if(gathering.stage==='working'){
          const impactBucket=Math.floor(gathering.elapsed/260);
          if(gathering.lastImpactBucket!==impactBucket){
@@ -1725,9 +1645,7 @@ class Desert extends Phaser.Scene{
     const action = this.worldTask;
     action.elapsed += delta;
     action.animationElapsed += delta;
-    const actionFrame=Math.floor(action.animationElapsed/135)%5;
-    if(action.kind==='craft'||action.kind==='heal')this.setHeroActionFrame(action.kind,actionFrame);
-    else this.setHeroFrame(this.heroDirection8,0);
+     this.setHeroFrame(this.heroDirection8,0);
     activeLabel = action.label;
     activeProgress = Math.min(1, action.elapsed / action.duration);
     canCancel = true;
