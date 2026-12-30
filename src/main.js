@@ -35,6 +35,43 @@ const RESOURCE_ACTIONS = {
  tree:      { kind:'chop',   label:'Рубка дерева', prepare:420, work:1250, recover:430 }
 };
 class Desert extends Phaser.Scene{
+  directionFromVector(dx,dy){
+   if(Math.abs(dx)+Math.abs(dy)<0.001)return this.heroDirection8||'down';
+   const angle=Math.atan2(dy,dx);
+   const sector=(Math.round(angle/(Math.PI/4))+8)%8;
+   return DIRECTIONS_8[sector];
+  }
+  arrivalFacing(dx,dy){
+   if(Math.abs(dx)>Math.abs(dy))return dx>0?'left':'right';
+   return dy>0?'up':'down';
+  }
+  updateHeroMovement(delta){
+   if(!this.path?.length||!this.hero?.active)return false;
+   const next=this.path[0];
+   const point=this.iso(next.x,next.y);
+   const dx=point.x-this.hero.x;
+   const dy=point.y-this.hero.y;
+   const distance=Math.hypot(dx,dy);
+   if(distance<=0.75){
+    this.hero.setPosition(point.x,point.y);
+    this.path.shift();
+    return true;
+   }
+   const direction=this.directionFromVector(dx,dy);
+   this.lastMoveDX=dx;
+   this.lastMoveDY=dy;
+   this.lastMoveDirection8=direction;
+   this.heroDirection8=direction;
+   this.heroDirection=CARDINAL_FALLBACK[DIRECTIONS_8.indexOf(direction)]||'down';
+   const dt=Math.min(Math.max(delta,0),40)/1000;
+   const step=Math.min(distance,Math.max(1,this.speed||137)*dt);
+   this.hero.setPosition(this.hero.x+(dx/distance)*step,this.hero.y+(dy/distance)*step);
+   this.heroWalkElapsed=(this.heroWalkElapsed||0)+delta;
+   const frame=Math.floor(this.heroWalkElapsed/82)%8;
+   this.heroWalkFrame=frame;
+   this.setHeroFrame(direction,frame);
+   return true;
+  }
   movementDirectionRow(direction){
    return ({down:0,down_right:1,right:2,up_right:3,up:4,up_left:5,left:6,down_left:7})[direction]??0;
   }
@@ -800,7 +837,7 @@ class Desert extends Phaser.Scene{
     return tintedKey;
   };
   this.damageHeroOverlay=this.add.image(this.hero.x,this.hero.y,'hero_walk_8dir',0)
-    .setOrigin(.5,1).setScale(this.hero.scaleX,this.hero.scaleY)
+    .setOrigin(.5,0.94).setScale(this.hero.scaleX,this.hero.scaleY)
     .setDepth(this.hero.depth+.5).setAlpha(0).setVisible(false);
   this.damageHeroRemaining=0;
   this.heroHurtRemaining=0;
@@ -1291,65 +1328,24 @@ class Desert extends Phaser.Scene{
  updateFrame(_, delta) {
   const task = this.collection;
 
-  // Запоминаем, двигался ли персонаж в этом кадре.
-  const wasMoving = this.path.length > 0;
+  // Отдельный контроллер движения: один вектор — одно из 8 направлений,
+  // один atlas row — соответствующая сторона персонажа.
+  const wasMoving=this.path.length>0;
+  if(wasMoving)this.updateHeroMovement(delta);
 
-  // Движение к объекту.
-  if (this.path.length) {
-    const dt = Math.min(delta, 40) / 1000;
-    const next = this.path[0];
-    const p = this.iso(next.x, next.y);
-    const tx = p.x;
-    const ty = p.y;
-    const dx = tx - this.hero.x;
-    const dy = ty - this.hero.y;
-    const dist = Math.hypot(dx, dy);
-
-    // Направление обновляем и на последнем коротком отрезке, иначе герой
-    // останавливался в позе предыдущего сегмента маршрута.
-    if (dist > 0.5) {
-      const angle = Math.atan2(dy, dx);
-      const sector = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
-      this.lastMoveDX = dx;
-      this.lastMoveDY = dy;
-      this.lastMoveDirection8 = DIRECTIONS_8[sector];
-      this.heroDirection8 = this.lastMoveDirection8;
-      this.heroDirection = CARDINAL_FALLBACK[sector];
-    }
-
-    if (dist < 3) {
-      this.hero.setPosition(tx, ty);
-      this.path.shift();
-    } else {
-      const step = Math.min(dist, this.speed * dt);
-      this.hero.x += dx / dist * step;
-      this.hero.y += dy / dist * step;
-
-      // Полный шестикадровый цикл: равномерная смена поз без пропуска кадров.
-      this.heroWalkElapsed += delta;
-      const frame = Math.floor(this.heroWalkElapsed / 82) % 8;
-      this.setHeroFrame(this.heroDirection8, frame);
-      this.heroWalkFrame = frame;
-    }
+  // После прибытия персонаж разворачивается к точке, откуда пришёл.
+  if(wasMoving&&!this.path.length&&!this.collection&&!this.combatTarget&&!this.worldTask){
+   const dx=Number.isFinite(this.lastMoveDX)?this.lastMoveDX:0;
+   const dy=Number.isFinite(this.lastMoveDY)?this.lastMoveDY:0;
+   const facing=this.arrivalFacing(dx,dy);
+   this.heroDirection=facing;
+   this.heroDirection8=facing;
+   this.setHeroFrame(facing,0);
   }
-
-  // После обычного маршрута ставим героя в одну из четырёх базовых стоек
-  // по последнему вектору движения. Для сбора и боя направление задаёт цель.
-  if (wasMoving && !this.path.length && !this.collection && !this.combatTarget && !this.worldTask) {
-    const lastDX = Number.isFinite(this.lastMoveDX) ? this.lastMoveDX : 0;
-    const lastDY = Number.isFinite(this.lastMoveDY) ? this.lastMoveDY : 0;
-    // После прибытия герой смотрит назад — навстречу тому, откуда пришёл.
-    const cardinalFacing = Math.abs(lastDX) > Math.abs(lastDY)
-      ? (lastDX > 0 ? 'left' : 'right')
-      : (lastDY > 0 ? 'up' : 'down');
-    this.heroDirection = cardinalFacing;
-    this.heroDirection8 = cardinalFacing;
-    this.setHeroFrame(cardinalFacing, 0);
-  }
-  if (!this.path.length) {
-    this.heroWalkElapsed = 0;
-    this.heroWalkFrame = 0;
-    if (!this.collection && !this.worldTask) this.setHeroFrame(this.heroDirection8,0);
+  if(!this.path.length){
+   this.heroWalkElapsed=0;
+   this.heroWalkFrame=0;
+   if(!this.collection&&!this.worldTask)this.setHeroFrame(this.heroDirection8,0);
   }
 
   // Координата персонажа — точка опоры под ногами.
