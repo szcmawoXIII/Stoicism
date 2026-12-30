@@ -1605,7 +1605,7 @@ body.ui-booting #game-menu {
   .menu-panel:not([hidden]) {
     left: 12px !important;
     right: auto !important;
-    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 102px) !important;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 135px) !important;
     width: min(360px, calc(100vw - 24px)) !important;
     max-width: none !important;
     height: min(66dvh, 520px) !important;
