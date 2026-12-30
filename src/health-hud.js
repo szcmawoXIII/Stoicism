@@ -44,7 +44,23 @@ hud.innerHTML = `
       <button id="health-close" aria-label="Закрыть">×</button>
     </div>
     <div id="bandage-prompt"></div>
-    <div id="health-list"></div>
+    <div class="character-status-columns">
+      <section class="character-status-health">
+        <div class="character-status-section-title">СОСТОЯНИЕ ЧАСТЕЙ ТЕЛА</div>
+        <div id="health-list"></div>
+      </section>
+      <section class="character-status-development">
+        <div class="character-status-section-title">ОСНОВНЫЕ ХАРАКТЕРИСТИКИ</div>
+        <div class="core-skills-row" aria-label="Основные характеристики">
+          <div class="core-skill"><strong>СИЛ</strong><span>1 ур.</span></div>
+          <div class="core-skill"><strong>ЛОВ</strong><span>1 ур.</span></div>
+          <div class="core-skill"><strong>ИНТ</strong><span>1 ур.</span></div>
+          <div class="core-skill"><strong>ВЫН</strong><span>1 ур.</span></div>
+        </div>
+        <div class="character-status-section-title professions-title">ПРОФЕССИИ</div>
+        <div class="professions-empty">Профессии пока не освоены</div>
+      </section>
+    </div>
   </div>
 `;
 
