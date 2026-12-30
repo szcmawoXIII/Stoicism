@@ -168,7 +168,13 @@ class Desert extends Phaser.Scene{
    for(const part of components){
     const near=part.minX>=main.minX-3&&part.maxX<=main.maxX+3&&
      part.minY>=main.minY-3&&part.maxY<=main.maxY+3;
-    if(part===main||(near&&part.area>=minKeep)){
+    // Preserve a detached upper hair piece in the down-right row.
+    // Detached pixels below the body/feet are never part of the silhouette.
+    const headPiece=row===1&&part!==main&&part.area>=minKeep&&
+     part.minY<=main.minY+5&&part.maxY<=main.minY+34&&
+     part.maxX>=main.minX+Math.floor((main.maxX-main.minX)*0.2)&&
+     part.minX<=main.maxX-Math.floor((main.maxX-main.minX)*0.2);
+    if(part===main||(near&&part.area>=minKeep)||headPiece){
      baseline=Math.max(baseline,part.maxY);
      continue;
     }
