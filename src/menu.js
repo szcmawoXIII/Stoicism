@@ -87,54 +87,53 @@ function renderCharacter(tab = 'equipment') {
 
   if (tab === 'equipment') {
     const equippedCount = Object.values(equipment).filter(Boolean).length;
-    const activeSlots = [
+    const leftSlots = [
+      { name: 'Голова', symbol: '♙' },
+      { name: 'Шея', symbol: '◇' },
       { name: 'Спина', hand: 'back', symbol: '▱' },
+      { name: 'Палец', symbol: '○' }
+    ];
+    const rightSlots = [
+      { name: 'Плечи', symbol: '⌑' },
+      { name: 'Тело', symbol: '▤' },
       { name: 'Правая рука', hand: 'rightHand', symbol: '⚔' },
-      { name: 'Левая рука', hand: 'leftHand', symbol: '◈' }
+      { name: 'Левая рука', hand: 'leftHand', symbol: '◈' },
+      { name: 'Пояс', symbol: '═' },
+      { name: 'Ноги', symbol: '⋀' }
     ];
-    const reservedSlots = [
-      { name: 'Голова', symbol: '♙' }, { name: 'Шея', symbol: '◇' },
-      { name: 'Тело', symbol: '▤' }, { name: 'Кольцо I', symbol: '○' },
-      { name: 'Ноги', symbol: '⋀' }, { name: 'Кольцо II', symbol: '○' }
-    ];
+    const renderGearSlot = slot => {
+      const item = slot.hand ? equipment[slot.hand] : null;
+      return `<button type="button" class="wow-gear-slot ${slot.hand ? 'wow-slot-active' : 'wow-slot-locked'} ${item ? 'has-item' : ''}" ${slot.hand ? `data-hand="${slot.hand}"` : 'disabled'} aria-label="${slot.name}">
+        <span class="wow-gear-icon">${item ? itemIcons[item] : slot.symbol}</span>
+        <span class="wow-gear-label">${slot.name}</span>
+        <small>${item ? itemNames[item] : (slot.hand ? 'Пусто' : 'Скоро')}</small>
+      </button>`;
+    };
     body.innerHTML = `
-      <section class="loadout-banner">
-        <div class="loadout-banner-emblem">⚒</div>
-        <div class="loadout-banner-text">
-          <span>СНАРЯЖЕНИЕ ПЕРСОНАЖА</span>
-          <small>Экипировка и защитное оснащение</small>
-        </div>
-        <div class="loadout-counter"><strong>${equippedCount}</strong><span>/ 3</span><small>ЗАНЯТО</small></div>
+      <section class="wow-loadout-head">
+        <div><span class="wow-kicker">ПЕРСОНАЖ</span><strong>Экипировка</strong></div>
+        <span class="wow-equipped-count">${equippedCount}<small> / 3</small></span>
       </section>
-      <div class="loadout-section-heading"><span>АКТИВНЫЕ СЛОТЫ</span><i></i></div>
-      <div class="loadout-active-grid">
-        ${activeSlots.map(slot => {
-          const item = equipment[slot.hand];
-          return `
-            <button type="button" class="loadout-slot ${item ? 'has-item' : 'is-empty'}"
-              data-hand="${slot.hand}" aria-label="${slot.name}: ${item ? itemNames[item] : 'пусто'}">
-              <span class="loadout-slot-state">${item ? 'ЭКИПИРОВАНО' : 'СВОБОДНО'}</span>
-              <span class="loadout-slot-art">${item ? itemIcons[item] : slot.symbol}</span>
-              <strong>${slot.name}</strong>
-              <small>${item ? itemNames[item] : 'Выбрать предмет'}</small>
-              <span class="loadout-slot-corner">✦</span>
-            </button>
-          `;
-        }).join('')}
+      <div class="wow-loadout-stage">
+        <div class="wow-gear-column wow-gear-left">${leftSlots.map(renderGearSlot).join('')}</div>
+        <div class="wow-paperdoll">
+          <div class="wow-paperdoll-glow"></div>
+          <svg viewBox="0 0 120 250" role="img" aria-label="Силуэт персонажа" class="wow-paperdoll-figure">
+            <ellipse cx="60" cy="239" rx="39" ry="7" fill="#080706" opacity=".65"/>
+            <path d="M43 23 Q60 8 77 23 L82 48 Q78 61 60 62 Q42 61 38 48Z" fill="#a18b6c" stroke="#d1b58a" stroke-width="2"/>
+            <path d="M39 56 L21 68 L8 119 Q7 129 17 131 L29 94 L35 142 L29 213 Q28 224 40 224 L51 151 L60 157 L69 224 Q82 228 88 218 L84 142 L89 94 L103 131 Q114 128 111 117 L98 68 L81 56 L72 65 L48 65Z" fill="#65533d" stroke="#b39569" stroke-width="2"/>
+            <path d="M43 65 L60 82 L77 65 L72 124 L60 138 L48 124Z" fill="#40372c" stroke="#c0a078" stroke-width="2"/>
+            <path d="M48 125 L72 125 L83 143 L37 143Z" fill="#8a704e" stroke="#c0a078" stroke-width="2"/>
+            <path d="M38 145 L59 151 L50 220 L36 220Z M62 151 L83 145 L84 220 L70 220Z" fill="#4b4032" stroke="#a98a60" stroke-width="2"/>
+            <path d="M34 220 L51 220 L49 239 L25 239Z M69 220 L86 220 L95 239 L71 239Z" fill="#29231c" stroke="#9c8059" stroke-width="2"/>
+            <path d="M39 58 L20 69 L13 113 M81 58 L100 69 L107 113" fill="none" stroke="#d0b58b" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <span class="wow-paperdoll-caption">ОБРАЗ ПЕРСОНАЖА</span>
+        </div>
+        <div class="wow-gear-column wow-gear-right">${rightSlots.map(renderGearSlot).join('')}</div>
       </div>
-      <div class="loadout-section-heading reserve-heading"><span>ЗАЩИТА И АКСЕССУАРЫ</span><i></i></div>
-      <div class="loadout-reserve-grid">
-        ${reservedSlots.map(slot => `
-          <div class="loadout-reserve-slot">
-            <span class="loadout-reserve-art">${slot.symbol}</span>
-            <span>${slot.name}</span>
-            <small>НЕДОСТУПНО</small>
-          </div>
-        `).join('')}
-      </div>
-      <div class="loadout-hint"><span>ⓘ</span> Выбери активный слот, чтобы надеть или снять предмет.</div>
+      <div class="wow-loadout-foot"><span>◇</span> Нажми на активную ячейку, чтобы надеть или снять предмет.</div>
     `;
-
     body.querySelectorAll('[data-hand]').forEach(slot => {
       slot.addEventListener('click', () => {
         const hand = slot.dataset.hand;
