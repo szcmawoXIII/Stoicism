@@ -3,6 +3,14 @@ import './welcome.css';
 const screen = document.getElementById('welcome-screen');
 const enterButton = document.getElementById('welcome-enter');
 const errorMessage = document.getElementById('welcome-error');
+const versionLabel = document.getElementById('welcome-version');
+const buildTime = import.meta.env.VITE_VERSION_TIME;
+if (versionLabel && buildTime) {
+  const date = new Date(buildTime);
+  if (!Number.isNaN(date.getTime())) {
+    versionLabel.textContent = `Версия от ${date.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit', hour12:false})}`;
+  }
+}
 const nicknamePanel = document.getElementById('nickname-panel');
 const nicknameInput = document.getElementById('nickname-input');
 const nicknameSubmit = document.getElementById('nickname-submit');

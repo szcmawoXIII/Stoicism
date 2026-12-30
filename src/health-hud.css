@@ -382,3 +382,86 @@
   line-height: 1;
   border-radius: 3px;
 }
+
+
+/* Расширенное окно состояния персонажа: тело слева, развитие справа. */
+.health-panel {
+  width: min(560px, calc(100vw - 20px));
+  max-height: min(470px, calc(100dvh - 110px));
+  overflow: auto;
+  padding: 12px;
+}
+.character-status-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.character-status-health,
+.character-status-development { min-width: 0; }
+.character-status-section-title {
+  margin: 3px 0 10px;
+  color: #c9ad83;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .65px;
+}
+.character-status-health .condition-list { padding: 4px 0; }
+.character-status-health .health-row { padding: 5px 0; }
+.character-status-development {
+  min-height: 100%;
+  padding-left: 12px;
+  border-left: 1px solid #514940;
+}
+.core-skills-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+.core-skill {
+  min-width: 0;
+  flex: 1;
+  padding: 8px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #51483e;
+  border-radius: 4px;
+  background: #211d19;
+  color: #bca98f;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.core-skill strong {
+  color: #eee0c7;
+  font-size: 10px;
+}
+.professions-title {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid #514940;
+}
+.professions-empty {
+  padding: 12px 8px;
+  border: 1px dashed #51483e;
+  border-radius: 4px;
+  color: #918575;
+  font-size: 10px;
+  line-height: 1.45;
+}
+@media (max-width: 460px) {
+  .health-panel { width: calc(100vw - 16px); padding: 10px; }
+  .character-status-columns { gap: 9px; }
+  .character-status-development { padding-left: 8px; }
+  .character-status-section-title { font-size: 9px; letter-spacing: .3px; }
+  .core-skills-row { gap: 3px; }
+  .core-skill { padding: 7px 1px; }
+  .core-skill strong { font-size: 9px; }
+  .core-skill span { font-size: 8px; }
+}
+@media (max-width: 340px) {
+  .character-status-columns { grid-template-columns: 1fr; }
+  .character-status-development { padding: 12px 0 0; border-left: 0; border-top: 1px solid #514940; }
+}
