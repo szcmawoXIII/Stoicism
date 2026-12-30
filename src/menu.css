@@ -1490,3 +1490,52 @@ body.ui-booting #game-menu {
     padding: 8px !important;
   }
 }
+
+
+/* Menu windows follow the established status-window placement.
+   Keep the health panel itself unchanged. */
+.menu-panel {
+  position: fixed !important;
+  z-index: 10002 !important;
+  left: 12px !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px) !important;
+  transform: none !important;
+  width: min(560px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  height: auto !important;
+  max-height: min(470px, calc(100dvh - 110px)) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+}
+.menu-panel[hidden] { display: none !important; }
+.menu-panel:not([hidden]) .menu-panel-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 600px) {
+  .menu-panel {
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px) !important;
+    width: min(360px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    height: min(66dvh, 520px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 92px) !important;
+    padding: 10px !important;
+  }
+}
+@media (max-width: 380px) {
+  .menu-panel {
+    left: 8px !important;
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    padding: 8px !important;
+  }
+}
