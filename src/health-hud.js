@@ -52,13 +52,24 @@ hud.innerHTML = `
       <section class="character-status-development">
         <div class="character-status-section-title">ОСНОВНЫЕ ХАРАКТЕРИСТИКИ</div>
         <div class="core-skills-row" aria-label="Основные характеристики">
-          <span class="core-skill">СИЛ <strong>1</strong></span>
-          <span class="core-skill">ЛОВ <strong>1</strong></span>
-          <span class="core-skill">ИНТ <strong>1</strong></span>
-          <span class="core-skill">ВЫН <strong>1</strong></span>
+          <span class="core-skill" title="Сила">СИЛ <strong>1</strong></span>
+          <span class="core-skill" title="Ловкость">ЛОВ <strong>1</strong></span>
+          <span class="core-skill" title="Интеллект">ИНТ <strong>1</strong></span>
+          <span class="core-skill" title="Выносливость">ВЫН <strong>1</strong></span>
+          <span class="core-skill" title="Харизма">ХАР <strong>1</strong></span>
         </div>
-        <div class="character-status-section-title professions-title">ПРОФЕССИИ</div>
-        <div class="professions-empty">Профессии пока не освоены</div>
+        <div class="character-status-section-title skills-title">НАВЫКИ</div>
+        <div class="character-skills-list" aria-label="Профессиональные навыки">
+          <div class="character-skill">Владение оружием</div>
+          <div class="character-skill">Горное дело</div>
+          <div class="character-skill">Кузнечное дело</div>
+          <div class="character-skill">Фермерство</div>
+          <div class="character-skill">Кулинария</div>
+          <div class="character-skill">Врачевание</div>
+          <div class="character-skill">Кожевничество</div>
+          <div class="character-skill">Рыболовство</div>
+          <div class="character-skill">Травничество</div>
+        </div>
       </section>
     </div>
   </div>
