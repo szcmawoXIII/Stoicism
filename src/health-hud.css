@@ -732,3 +732,31 @@
 #health-hud .character-skill{min-height:25px;box-sizing:border-box;padding:6px 8px;border:1px solid #443b31;border-radius:4px;background:linear-gradient(110deg,#29231e,#1c1916);font-size:9px;line-height:1.2}
 }
 @media (max-width:360px){#health-hud .character-status-columns{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:7px}#health-hud .character-status-development{padding-left:7px}#health-hud .character-status-section-title{font-size:7.5px}#health-hud .health-row-top,#health-hud .health-row-top strong{font-size:9px}#health-hud .core-skill{font-size:7px}#health-hud .core-skill strong{font-size:10px}#health-hud .character-skill{padding:5px 6px;font-size:8px}}
+
+
+/* Status window uses the exact footprint of the other game panels. */
+#health-hud .health-panel {
+  left:12px;
+  right:auto;
+  top:auto;
+  bottom:calc(max(12px, env(safe-area-inset-bottom)) + 66px);
+  width:min(280px, calc(100vw - 24px));
+  max-width:none;
+  height:auto;
+  max-height:65vh;
+  box-sizing:border-box;
+  padding:14px;
+  border-radius:9px;
+}
+@media(max-width:600px){
+  #health-hud .health-panel{
+    left:6px;
+    right:6px;
+    bottom:calc(max(6px, env(safe-area-inset-bottom)) + 54px);
+    width:auto;
+    height:min(66dvh,520px);
+    max-height:calc(100dvh - env(safe-area-inset-top) - 92px);
+    padding:10px;
+    border-radius:7px;
+  }
+}

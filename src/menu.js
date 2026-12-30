@@ -87,33 +87,52 @@ function renderCharacter(tab = 'equipment') {
 
   if (tab === 'equipment') {
     const equippedCount = Object.values(equipment).filter(Boolean).length;
+    const activeSlots = [
+      { name: 'Спина', hand: 'back', symbol: '▱' },
+      { name: 'Правая рука', hand: 'rightHand', symbol: '⚔' },
+      { name: 'Левая рука', hand: 'leftHand', symbol: '◈' }
+    ];
+    const reservedSlots = [
+      { name: 'Голова', symbol: '♙' }, { name: 'Шея', symbol: '◇' },
+      { name: 'Тело', symbol: '▤' }, { name: 'Кольцо I', symbol: '○' },
+      { name: 'Ноги', symbol: '⋀' }, { name: 'Кольцо II', symbol: '○' }
+    ];
     body.innerHTML = `
-      <div class="equipment-overview">
-        <div class="equipment-overview-mark">⚒</div>
-        <div class="equipment-overview-copy">
-          <strong>КОМПЛЕКТ СНАРЯЖЕНИЯ</strong>
-          <span>Защита и предметы персонажа</span>
+      <section class="loadout-banner">
+        <div class="loadout-banner-emblem">⚒</div>
+        <div class="loadout-banner-text">
+          <span>СНАРЯЖЕНИЕ ПЕРСОНАЖА</span>
+          <small>Экипировка и защитное оснащение</small>
         </div>
-        <div class="equipment-overview-count">${equippedCount}<small>/ 3</small></div>
-      </div>
-      <div class="equipment-grid">
-        ${equipmentSlots.map((name, index) => {
-          const hand = index === 0 ? 'back' : index === 3 ? 'rightHand' :
-                       index === 5 ? 'leftHand' : null;
-          const item = hand ? equipment[hand] : null;
-          const slotClass = hand ? (item ? 'is-equipped' : 'is-interactive') : 'is-locked';
+        <div class="loadout-counter"><strong>${equippedCount}</strong><span>/ 3</span><small>ЗАНЯТО</small></div>
+      </section>
+      <div class="loadout-section-heading"><span>АКТИВНЫЕ СЛОТЫ</span><i></i></div>
+      <div class="loadout-active-grid">
+        ${activeSlots.map(slot => {
+          const item = equipment[slot.hand];
           return `
-            <div class="equipment-slot ${slotClass} ${hand ? 'hand-slot' : ''}"
-              ${hand ? `data-hand="${hand}"` : ''}>
-              <span class="equipment-slot-type">${hand ? (item ? 'НАДЕТО' : 'СЛОТ') : 'СЛОТ'}</span>
-              <div class="equipment-icon">${item ? itemIcons[item] : '◇'}</div>
-              <span class="equipment-slot-name">${name}</span>
-              <small>${item ? itemNames[item] : (hand ? 'Нажми, чтобы выбрать' : 'Пусто')}</small>
-            </div>
+            <button type="button" class="loadout-slot ${item ? 'has-item' : 'is-empty'}"
+              data-hand="${slot.hand}" aria-label="${slot.name}: ${item ? itemNames[item] : 'пусто'}">
+              <span class="loadout-slot-state">${item ? 'ЭКИПИРОВАНО' : 'СВОБОДНО'}</span>
+              <span class="loadout-slot-art">${item ? itemIcons[item] : slot.symbol}</span>
+              <strong>${slot.name}</strong>
+              <small>${item ? itemNames[item] : 'Выбрать предмет'}</small>
+              <span class="loadout-slot-corner">✦</span>
+            </button>
           `;
         }).join('')}
       </div>
-      <div class="equipment-footnote">Нажми на активный слот, чтобы надеть или снять предмет.</div>
+      <div class="loadout-section-heading reserve-heading"><span>ЗАЩИТА И АКСЕССУАРЫ</span><i></i></div>
+      <div class="loadout-reserve-grid">
+        ${reservedSlots.map(slot => `
+          <div class="loadout-reserve-slot">
+            <span class="loadout-reserve-art">${slot.symbol}</span>
+            <span>${slot.name}</span>
+            <small>НЕДОСТУПНО</small>
+          </div>
+        `).join('')}
+      </div>
+      <div class="loadout-hint"><span>ⓘ</span> Выбери активный слот, чтобы надеть или снять предмет.</div>
     `;
 
     body.querySelectorAll('[data-hand]').forEach(slot => {
