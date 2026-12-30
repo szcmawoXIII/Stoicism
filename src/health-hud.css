@@ -556,3 +556,72 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Mobile-first compact status panel */
+@media (max-width: 600px) {
+  #health-hud .health-panel {
+    left: 6px;
+    right: 6px;
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 62px);
+    top: auto;
+    width: auto;
+    max-width: none;
+    max-height: min(72dvh, 560px);
+    padding: 10px;
+    border-radius: 7px;
+    overscroll-behavior: contain;
+  }
+  #health-hud .health-panel-head {
+    font-size: 9px;
+    padding-bottom: 6px;
+  }
+  #health-hud .character-status-columns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #health-hud .character-status-health,
+  #health-hud .character-status-development {
+    width: 100%;
+  }
+  #health-hud .character-status-development {
+    padding: 9px 0 0;
+    border-left: 0;
+    border-top: 1px solid #514940;
+  }
+  #health-hud .character-status-section-title {
+    margin: 2px 0 6px;
+    font-size: 9px;
+    letter-spacing: .25px;
+  }
+  #health-hud #health-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  #health-hud .health-row {
+    min-width: 0;
+    padding: 5px 0 4px;
+  }
+  #health-hud .health-row-top,
+  #health-hud .health-row-top strong {
+    font-size: 10px;
+  }
+  #health-hud .health-bar { height: 4px; margin-top: 4px; }
+  #health-hud .health-detail { display: none; }
+  #health-hud .core-skills-row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  #health-hud .core-skill { min-height: 29px; padding: 4px 1px; font-size: 8px; }
+  #health-hud .core-skill strong { font-size: 10px; }
+  #health-hud .skills-title { margin-top: 9px; padding-top: 7px; }
+  #health-hud .character-skills-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  #health-hud .character-skill { padding: 6px; font-size: 9px; line-height: 1.2; }
+  #health-hud #bandage-prompt { font-size: 9px; }
+}
+@media (max-width: 360px) {
+  #health-hud #health-list { column-gap: 8px; }
+  #health-hud .health-row-top,
+  #health-hud .health-row-top strong { font-size: 9px; }
+  #health-hud .core-skills-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #health-hud .character-skills-list { grid-template-columns: 1fr 1fr; }
+}
