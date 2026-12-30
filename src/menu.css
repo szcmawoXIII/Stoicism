@@ -1308,3 +1308,58 @@ body.ui-booting #game-menu {
   .wow-loadout-stage { height: 43dvh; }
   .wow-gear-slot { height: clamp(25px, 5dvh, 32px); }
 }
+
+
+/* Anatomical paper-doll placement: head above, matching hands beside the body. */
+.wow-loadout-stage {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(76px,.82fr) minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr);
+  grid-template-areas:
+    ". head ."
+    "left figure right";
+  align-items: stretch;
+  column-gap: 8px;
+  row-gap: 5px;
+}
+.wow-gear-head-position {
+  grid-area: head;
+  width: min(100%, 104px);
+  justify-self: center;
+}
+.wow-gear-left { grid-area: left; }
+.wow-gear-right { grid-area: right; }
+.wow-paperdoll { grid-area: figure; }
+.wow-gear-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+.wow-gear-head-position .wow-gear-slot {
+  height: clamp(27px, 5dvh, 36px);
+}
+.wow-gear-column .wow-gear-slot {
+  height: clamp(25px, 5dvh, 36px);
+}
+.wow-gear-left .wow-gear-slot[data-hand="leftHand"],
+.wow-gear-right .wow-gear-slot[data-hand="rightHand"] {
+  border-color: #b18b55;
+  background: linear-gradient(145deg,#493821,#211a14);
+}
+@media (max-width: 600px) {
+  .wow-loadout-stage {
+    grid-template-columns: minmax(0,1fr) minmax(76px,.82fr) minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr);
+    column-gap: 4px;
+    row-gap: 3px;
+  }
+  .wow-gear-head-position { width: min(100%, 88px); }
+  .wow-gear-head-position .wow-gear-slot {
+    height: clamp(24px, 4.6dvh, 32px);
+  }
+  .wow-gear-column { gap: 3px; }
+  .wow-gear-column .wow-gear-slot {
+    height: clamp(23px, 4.7dvh, 33px);
+  }
+}

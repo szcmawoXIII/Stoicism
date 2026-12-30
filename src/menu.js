@@ -86,19 +86,21 @@ function renderCharacter(tab = 'equipment') {
   const body = document.getElementById('character-body');
 
   if (tab === 'equipment') {
+    // Paper-doll positions follow body anatomy: head above, left/right hands
+    // on their matching sides and lower than the shoulder/body slots.
+    const headSlot = { name: 'Голова', symbol: '♙' };
     const leftSlots = [
-      { name: 'Голова', symbol: '♙' },
       { name: 'Шея', symbol: '◇' },
       { name: 'Спина', hand: 'back', symbol: '▱' },
-      { name: 'Палец', symbol: '○' }
+      { name: 'Палец', symbol: '○' },
+      { name: 'Левая рука', hand: 'leftHand', symbol: '◈' }
     ];
     const rightSlots = [
       { name: 'Плечи', symbol: '⌑' },
       { name: 'Тело', symbol: '▤' },
-      { name: 'Правая рука', hand: 'rightHand', symbol: '⚔' },
-      { name: 'Левая рука', hand: 'leftHand', symbol: '◈' },
       { name: 'Пояс', symbol: '═' },
-      { name: 'Ноги', symbol: '⋀' }
+      { name: 'Ноги', symbol: '⋀' },
+      { name: 'Правая рука', hand: 'rightHand', symbol: '⚔' }
     ];
     const renderGearSlot = slot => {
       const item = slot.hand ? equipment[slot.hand] : null;
@@ -110,6 +112,7 @@ function renderCharacter(tab = 'equipment') {
     };
     body.innerHTML = `
       <div class="wow-loadout-stage">
+        <div class="wow-gear-head-position">${renderGearSlot(headSlot)}</div>
         <div class="wow-gear-column wow-gear-left">${leftSlots.map(renderGearSlot).join('')}</div>
         <div class="wow-paperdoll">
           <div class="wow-paperdoll-glow"></div>
