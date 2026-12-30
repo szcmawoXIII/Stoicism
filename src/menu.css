@@ -1539,3 +1539,45 @@ body.ui-booting #game-menu {
     padding: 8px !important;
   }
 }
+
+
+/* Match every other tab to the established character-status window geometry. */
+.menu-panel:not([hidden]) {
+  position: fixed !important;
+  left: 12px !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px) !important;
+  transform: none !important;
+  width: min(560px, calc(100vw - 24px)) !important;
+  max-width: none !important;
+  height: auto !important;
+  max-height: 65vh !important;
+  box-sizing: border-box !important;
+  padding: 14px !important;
+  overflow: hidden !important;
+}
+.menu-panel:not([hidden]) .menu-panel-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+@media (max-width: 600px) {
+  .menu-panel:not([hidden]) {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px) !important;
+    width: auto !important;
+    max-width: none !important;
+    height: min(66dvh, 520px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 92px) !important;
+    padding: 10px !important;
+  }
+}
+@media (max-width: 380px) {
+  .menu-panel:not([hidden]) {
+    left: 8px !important;
+    right: 8px !important;
+  }
+}
