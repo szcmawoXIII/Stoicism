@@ -414,29 +414,29 @@
   border-left: 1px solid #514940;
 }
 .core-skills-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
   gap: 5px;
 }
 .core-skill {
   min-width: 0;
-  padding: 8px 3px;
+  flex: 1;
+  padding: 8px 2px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 4px;
   border: 1px solid #51483e;
   border-radius: 4px;
   background: #211d19;
-}
-.core-skill strong {
-  color: #d9c09a;
-  font-size: 10px;
-}
-.core-skill span {
-  color: #eee0c7;
+  color: #bca98f;
   font-size: 9px;
   white-space: nowrap;
+}
+.core-skill strong {
+  color: #eee0c7;
+  font-size: 10px;
 }
 .professions-title {
   margin-top: 20px;
