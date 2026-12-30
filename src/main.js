@@ -958,7 +958,6 @@ class Desert extends Phaser.Scene{
       duration: action.prepare + action.work + action.recover
     };
 
-    const endpoint = path.length ? this.iso(path[path.length-1].x,path[path.length-1].y) : null;
     this.movement.startPath(path);
     context.hidden = true;
   };
@@ -1250,22 +1249,9 @@ class Desert extends Phaser.Scene{
       this.combatRepathElapsed=0;
       const from=this.worldToCell(this.hero.x,this.hero.y);
       const targetCell=this.worldToCell(target.x,target.y);
-      const candidates=[];
-      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-        if(!dx&&!dy)continue;
-        const x=targetCell.x+dx,y=targetCell.y+dy;
-        if(this.blocked(x,y))continue;
-        const path=this.movement.findPath(from,{x,y});
-        if(path.length)candidates.push(path);
-      }
-      candidates.sort((a,b)=>a.length-b.length);
-      if(candidates.length){
-        const route=candidates[0];
-        const endpoint=this.iso(route[route.length-1].x,route[route.length-1].y);
-        this.movement.startPath(route);
-      }else{
-        this.movement.stop('combat-unreachable');
-      }
+      const route=this.movement.findBestAdjacentPath(from,targetCell);
+      if(route!==null) this.movement.startPath(route);
+      else this.movement.stop('combat-unreachable');
     }
     if(distance<=62&&this.combatAttackElapsed>=1050&&this.combatAttackElapsed<1350){
        this.setHeroFrame(this.heroDirection8,0);
