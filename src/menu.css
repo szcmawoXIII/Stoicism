@@ -1039,3 +1039,58 @@ body.ui-booting #game-menu {
   .menu-panel { padding: 8px; }
   .equipment-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+
+/* Equipment: framed loadout header and tactile gear slots. */
+.equipment-overview {
+  display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:10px 11px;
+  border:1px solid #66533d;border-radius:6px;
+  background:linear-gradient(115deg,rgba(66,52,36,.72),rgba(27,23,19,.96));
+  box-shadow:inset 0 1px rgba(232,204,161,.07),0 3px 10px #0005;
+}
+.equipment-overview-mark {
+  width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;
+  border:1px solid #806a4b;border-radius:5px;background:#1a1713;
+  color:#d4b17e;font-size:22px;
+}
+.equipment-overview-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.equipment-overview-copy strong{color:#e7cda5;font-size:10px;letter-spacing:.8px}
+.equipment-overview-copy span{color:#9d907e;font-size:9px}
+.equipment-overview-count{color:#f0d8b3;font-size:17px;font-weight:bold;font-variant-numeric:tabular-nums}
+.equipment-overview-count small{color:#857663;font-size:10px;font-weight:normal}
+.equipment-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.equipment-slot {
+  position:relative;min-width:0;min-height:94px;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:7px 5px;border:1px solid #514638;border-radius:6px;
+  background:linear-gradient(145deg,#29231d,#191613);
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 2px 5px #0004;
+  text-align:center;overflow:hidden;
+}
+.equipment-slot.is-interactive{border-color:#826b4c;background:linear-gradient(145deg,#33291f,#1d1915)}
+.equipment-slot.is-equipped{border-color:#a18459;background:linear-gradient(145deg,#443522,#211b15);box-shadow:inset 0 0 0 1px #b8945630,0 2px 7px #0006}
+.equipment-slot.is-locked{opacity:.72}
+.equipment-slot-type{position:absolute;top:5px;left:6px;color:#8c7b65;font-size:7px;letter-spacing:.7px}
+.equipment-slot.is-equipped .equipment-slot-type{color:#d1ad76}
+.equipment-icon{width:36px;height:34px;display:grid;place-items:center;margin-top:8px;color:#d6bd95;font-size:25px;line-height:1;text-shadow:0 2px 5px #000}
+.equipment-slot-name{color:#d9c7aa;font-size:10px;font-weight:bold}
+.equipment-slot small{max-width:100%;color:#918574;font-size:8px;line-height:1.2;overflow-wrap:anywhere}
+.equipment-slot.is-equipped small{color:#e0c49b}
+.equipment-footnote{margin-top:10px;padding:8px 9px;border-left:2px solid #806744;background:#211c17;color:#9e907d;font-size:9px;line-height:1.4}
+@media(max-width:600px){
+  .equipment-overview{gap:8px;margin-bottom:9px;padding:8px}
+  .equipment-overview-mark{width:30px;height:30px;flex-basis:30px;font-size:19px}
+  .equipment-overview-copy strong{font-size:9px;letter-spacing:.45px}
+  .equipment-grid{gap:6px}
+  .equipment-slot{min-height:83px;padding:6px 3px}
+  .equipment-icon{width:30px;height:29px;font-size:22px}
+  .equipment-slot-name{font-size:9px}
+  .equipment-slot small{font-size:7px}
+  .equipment-footnote{margin-top:8px;padding:7px;font-size:8px}
+}
+@media(max-width:380px){
+  .equipment-grid{gap:5px}
+  .equipment-slot{min-height:78px}
+  .equipment-slot-type{font-size:6px}
+  .equipment-slot-name{font-size:8px}
+}
