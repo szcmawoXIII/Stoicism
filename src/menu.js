@@ -86,7 +86,6 @@ function renderCharacter(tab = 'equipment') {
   const body = document.getElementById('character-body');
 
   if (tab === 'equipment') {
-    const equippedCount = Object.values(equipment).filter(Boolean).length;
     const leftSlots = [
       { name: 'Голова', symbol: '♙' },
       { name: 'Шея', symbol: '◇' },
@@ -110,10 +109,6 @@ function renderCharacter(tab = 'equipment') {
       </button>`;
     };
     body.innerHTML = `
-      <section class="wow-loadout-head">
-        <div><span class="wow-kicker">ПЕРСОНАЖ</span><strong>Экипировка</strong></div>
-        <span class="wow-equipped-count">${equippedCount}<small> / 3</small></span>
-      </section>
       <div class="wow-loadout-stage">
         <div class="wow-gear-column wow-gear-left">${leftSlots.map(renderGearSlot).join('')}</div>
         <div class="wow-paperdoll">
@@ -132,7 +127,6 @@ function renderCharacter(tab = 'equipment') {
         </div>
         <div class="wow-gear-column wow-gear-right">${rightSlots.map(renderGearSlot).join('')}</div>
       </div>
-      <div class="wow-loadout-foot"><span>◇</span> Нажми на активную ячейку, чтобы надеть или снять предмет.</div>
     `;
     body.querySelectorAll('[data-hand]').forEach(slot => {
       slot.addEventListener('click', () => {
