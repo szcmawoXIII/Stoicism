@@ -127,13 +127,6 @@ function colorFor(value) {
   return '#398b50';
 }
 
-function statusFor(value) {
-  if (value === 0) return 'Критическое состояние';
-  if (value <= 30) return 'Тяжёлое состояние';
-  if (value < 100) return 'Повреждение';
-  return 'Норма';
-}
-
 function canonicalValue(key) {
   return state[key] ?? 100;
 }
@@ -196,7 +189,6 @@ function render() {
             style="width:${value}%;background:${colorFor(value)}"></div>
           ${zoneMarkup}
         </div>
-        <div class="health-detail">${statusFor(value)}</div>
       </div>
     `;
   }).join('');
