@@ -1583,15 +1583,14 @@ body.ui-booting #game-menu {
 }
 
 
-/* Match the character menu to the actual status-panel footprint.
-   The status panel uses 12px mobile gutters, a 360px width cap,
-   and sits higher above the vitals/hotbar. */
+/* All menu tabs use the exact final geometry of #health-hud #health-panel. */
 .menu-panel:not([hidden]) {
   position: fixed !important;
+  z-index: 10002 !important;
   left: 12px !important;
   right: auto !important;
   top: auto !important;
-  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 102px) !important;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px) !important;
   transform: none !important;
   width: min(560px, calc(100vw - 24px)) !important;
   max-width: none !important;
@@ -1599,13 +1598,21 @@ body.ui-booting #game-menu {
   max-height: 65vh !important;
   box-sizing: border-box !important;
   padding: 14px !important;
+  border-radius: 9px !important;
   overflow: hidden !important;
+}
+.menu-panel:not([hidden]) .menu-panel-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
 }
 @media (max-width: 600px) {
   .menu-panel:not([hidden]) {
     left: 12px !important;
     right: auto !important;
-    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 120px) !important;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px) !important;
     width: min(360px, calc(100vw - 24px)) !important;
     max-width: none !important;
     height: min(66dvh, 520px) !important;
