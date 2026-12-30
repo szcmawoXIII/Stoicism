@@ -615,6 +615,7 @@ class Desert extends Phaser.Scene{
   // Состояние сбора и общая система длительных действий.
   this.collection = null;
   this.taskGraphics = this.add.graphics().setDepth(100001);
+  this.taskActionGraphics = this.add.graphics().setDepth(100001);
   this.taskGraphicsActive = false;
   this.taskLabel = this.add.text(0, 0, '', {
     fontFamily: 'Arial',
