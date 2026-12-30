@@ -39,11 +39,16 @@ class Desert extends Phaser.Scene{
   movementDirectionRow(direction){
    return ({down:0,down_right:1,right:2,up_right:3,up:4,up_left:5,left:6,down_left:7})[direction]??0;
   }
+  heroFrameOrigin(direction,frameIndex){
+   const base=this.heroFrameOrigins?.[frameIndex]??0.94;
+   // В направлении вправо-вниз силуэт визуально опущен на 3 экранных пикселя.
+   return direction==='down_right'?base-(3/(160*0.48)):base;
+  }
   setHeroFrame(direction,frame=0){
    if(!this.hero?.active||!this.textures.exists('hero_walk_8dir_clean'))return;
    const row=this.movementDirectionRow(direction);
    const frameIndex=row*8+Math.max(0,Math.min(7,Math.floor(frame)));
-   const originY=this.heroFrameOrigins?.[frameIndex]??0.94;
+   const originY=this.heroFrameOrigin(direction,frameIndex);
    this.hero.setTexture('hero_walk_8dir_clean',frameIndex).setOrigin(0.5,originY).setScale(0.48).setAngle(0);
   }
   actionDirectionRow(direction=this.heroDirection8){
@@ -1293,7 +1298,7 @@ class Desert extends Phaser.Scene{
     if(this.textures.exists('hero_walk_8dir_clean')){
      const remoteFrame=remoteRow*8+frame;
      remote.sprite.setTexture('hero_walk_8dir_clean',remoteFrame)
-      .setOrigin(0.5,this.heroFrameOrigins?.[remoteFrame]??0.94).setScale(0.48);
+      .setOrigin(0.5,this.heroFrameOrigin(diagonal,remoteFrame)).setScale(0.48);
     }
   }
 
