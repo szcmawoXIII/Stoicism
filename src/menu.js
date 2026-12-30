@@ -93,14 +93,14 @@ function renderCharacter(tab = 'equipment') {
       { name: 'Шея', symbol: '◇' },
       { name: 'Спина', hand: 'back', symbol: '▱' },
       { name: 'Палец', symbol: '○' },
-      { name: 'Левая рука', hand: 'leftHand', symbol: '◈' }
+      { name: 'Правая рука', hand: 'rightHand', symbol: '⚔' }
     ];
     const rightSlots = [
       { name: 'Плечи', symbol: '⌑' },
       { name: 'Тело', symbol: '▤' },
       { name: 'Пояс', symbol: '═' },
       { name: 'Ноги', symbol: '⋀' },
-      { name: 'Правая рука', hand: 'rightHand', symbol: '⚔' }
+      { name: 'Левая рука', hand: 'leftHand', symbol: '◈' }
     ];
     const renderGearSlot = slot => {
       const item = slot.hand ? equipment[slot.hand] : null;
