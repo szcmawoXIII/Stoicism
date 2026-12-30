@@ -61,6 +61,62 @@ const vitalsBar = document.getElementById('vitals');
 if (vitalsBar) menu.append(vitalsBar);
 document.body.append(menu, panel);
 
+// The character-status panel is the single source of truth for every window's
+// outer geometry. Measure its real rendered rectangle instead of duplicating
+// viewport offsets and dimensions in a second CSS cascade.
+const statusPanelForGeometry = document.getElementById('health-panel');
+
+function syncMenuPanelGeometry() {
+  if (!statusPanelForGeometry) return;
+
+  const wasHidden = statusPanelForGeometry.hidden;
+  const previousVisibility = statusPanelForGeometry.style.visibility;
+
+  // A hidden element has no layout rectangle. Reveal it invisibly for one
+  // synchronous measurement, then restore its original state before paint.
+  if (wasHidden) {
+    statusPanelForGeometry.style.visibility = 'hidden';
+    statusPanelForGeometry.hidden = false;
+  }
+
+  const referenceRect = statusPanelForGeometry.getBoundingClientRect();
+  const referenceStyle = window.getComputedStyle(statusPanelForGeometry);
+
+  if (wasHidden) {
+    statusPanelForGeometry.hidden = true;
+    statusPanelForGeometry.style.visibility = previousVisibility;
+  }
+
+  if (referenceRect.width <= 0 || referenceRect.height <= 0) return;
+
+  const geometry = [
+    ['position', 'fixed'],
+    ['left', `${referenceRect.left}px`],
+    ['right', 'auto'],
+    ['top', `${referenceRect.top}px`],
+    ['bottom', 'auto'],
+    ['width', `${referenceRect.width}px`],
+    ['height', `${referenceRect.height}px`],
+    ['max-width', 'none'],
+    ['max-height', 'none'],
+    ['box-sizing', 'border-box'],
+    ['transform', 'none'],
+    ['margin', '0'],
+    ['padding', referenceStyle.padding],
+    ['border-radius', referenceStyle.borderRadius],
+    ['overflow', 'hidden'],
+    ['z-index', '10002']
+  ];
+
+  for (const [property, value] of geometry) {
+    panel.style.setProperty(property, value, 'important');
+  }
+}
+
+syncMenuPanelGeometry();
+window.addEventListener('resize', syncMenuPanelGeometry, { passive: true });
+window.visualViewport?.addEventListener('resize', syncMenuPanelGeometry, { passive: true });
+
 const toggle = menu;
 const content = document.getElementById('menu-panel-content');
 const count = document.getElementById('inventory-count');
@@ -485,6 +541,7 @@ function openSection(name) {
   section.render();
 
   panel.hidden = false;
+  syncMenuPanelGeometry();
   menu.classList.remove('open');
   toggle.setAttribute('aria-expanded', 'false');
 }
