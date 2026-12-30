@@ -778,3 +778,47 @@
     transform: none;
   }
 }
+
+
+/* Authoritative shared geometry for the health/status window.
+   This panel is a separate element from .menu-panel, so it must receive
+   the same viewport geometry explicitly. */
+#health-hud #health-panel.health-panel {
+  position: fixed !important;
+  z-index: 10001 !important;
+  left: 50% !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 62px) !important;
+  transform: translateX(-50%) !important;
+  width: min(560px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  height: min(470px, calc(100dvh - 112px)) !important;
+  max-height: min(470px, calc(100dvh - 112px)) !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+#health-hud #health-panel.health-panel[hidden] {
+  display: none !important;
+}
+@media (max-width: 600px) {
+  #health-hud #health-panel.health-panel {
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px) !important;
+    transform: none !important;
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    height: min(66dvh, 520px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 94px) !important;
+    padding: 10px !important;
+  }
+}
+@media (max-width: 380px) {
+  #health-hud #health-panel.health-panel {
+    left: 8px !important;
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+  }
+}
