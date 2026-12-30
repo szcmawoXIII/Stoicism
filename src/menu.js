@@ -86,27 +86,34 @@ function renderCharacter(tab = 'equipment') {
   const body = document.getElementById('character-body');
 
   if (tab === 'equipment') {
+    const equippedCount = Object.values(equipment).filter(Boolean).length;
     body.innerHTML = `
+      <div class="equipment-overview">
+        <div class="equipment-overview-mark">⚒</div>
+        <div class="equipment-overview-copy">
+          <strong>КОМПЛЕКТ СНАРЯЖЕНИЯ</strong>
+          <span>Защита и предметы персонажа</span>
+        </div>
+        <div class="equipment-overview-count">${equippedCount}<small>/ 3</small></div>
+      </div>
       <div class="equipment-grid">
         ${equipmentSlots.map((name, index) => {
           const hand = index === 0 ? 'back' : index === 3 ? 'rightHand' :
                        index === 5 ? 'leftHand' : null;
           const item = hand ? equipment[hand] : null;
-
+          const slotClass = hand ? (item ? 'is-equipped' : 'is-interactive') : 'is-locked';
           return `
-            <div class="equipment-slot ${hand ? 'hand-slot' : ''}"
+            <div class="equipment-slot ${slotClass} ${hand ? 'hand-slot' : ''}"
               ${hand ? `data-hand="${hand}"` : ''}>
-              <div class="equipment-icon">
-                ${item ? itemIcons[item] : (hand ? '◇' : '◇')}
-              </div>
-              <span>${name}</span>
-              <small>${item ? itemNames[item] : 'Пусто'}</small>
+              <span class="equipment-slot-type">${hand ? (item ? 'НАДЕТО' : 'СЛОТ') : 'СЛОТ'}</span>
+              <div class="equipment-icon">${item ? itemIcons[item] : '◇'}</div>
+              <span class="equipment-slot-name">${name}</span>
+              <small>${item ? itemNames[item] : (hand ? 'Нажми, чтобы выбрать' : 'Пусто')}</small>
             </div>
           `;
         }).join('')}
       </div>
-
-
+      <div class="equipment-footnote">Нажми на активный слот, чтобы надеть или снять предмет.</div>
     `;
 
     body.querySelectorAll('[data-hand]').forEach(slot => {
