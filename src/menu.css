@@ -1363,3 +1363,47 @@ body.ui-booting #game-menu {
     height: clamp(23px, 4.7dvh, 33px);
   }
 }
+
+
+/* Shared panel geometry: every menu window matches the character status panel. */
+.menu-panel,
+.menu-panel:has(.wow-loadout-stage) {
+  left: 12px;
+  right: auto;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px);
+  width: min(560px, calc(100vw - 24px));
+  max-width: none;
+  height: auto;
+  max-height: min(470px, calc(100dvh - 110px));
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 8px;
+  overflow-y: auto;
+}
+.menu-panel:has(.wow-loadout-stage) {
+  height: auto !important;
+  max-height: min(470px, calc(100dvh - 110px)) !important;
+  overflow-y: auto !important;
+  padding: 12px !important;
+}
+@media (max-width: 600px) {
+  .menu-panel,
+  .menu-panel:has(.wow-loadout-stage) {
+    left: 12px;
+    right: auto;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px);
+    width: min(360px, calc(100vw - 24px));
+    max-width: none;
+    height: min(66dvh, 520px);
+    max-height: calc(100dvh - env(safe-area-inset-top) - 92px);
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 7px;
+  }
+  .menu-panel:has(.wow-loadout-stage) {
+    height: min(66dvh, 520px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 92px) !important;
+    overflow-y: auto !important;
+    padding: 10px !important;
+  }
+}

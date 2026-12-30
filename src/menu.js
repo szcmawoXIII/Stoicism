@@ -459,11 +459,21 @@ const sections = {
   }
 };
 
+function closeEquipmentPopovers() {
+  document.querySelectorAll('.equipment-popover').forEach(el => el.remove());
+}
+
+function closeMenuPanel() {
+  panel.hidden = true;
+  closeEquipmentPopovers();
+}
+
 function openSection(name) {
-  // The health panel is a peer of the other hotbar panels: only one may be open.
+  // All menu panels are mutually exclusive, and equipment popovers close with their parent.
   window.StoicismHealth?.closePanel();
+  closeEquipmentPopovers();
   if (name === currentSection && !panel.hidden) {
-    panel.hidden = true;
+    closeMenuPanel();
     return;
   }
   currentSection = name;
@@ -499,14 +509,12 @@ menu.querySelectorAll('[data-section]').forEach(button => {
   button.addEventListener('click', () => openSection(button.dataset.section));
 });
 
-document.getElementById('menu-panel-close').addEventListener('click', () => {
-  panel.hidden = true;
-});
+document.getElementById('menu-panel-close').addEventListener('click', closeMenuPanel);
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     closeInventoryContextMenu();
-    panel.hidden = true;
+    closeMenuPanel();
     menu.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
   }
@@ -523,7 +531,7 @@ window.addEventListener('stoicism-inventory-change', () => {
 
 
 window.addEventListener('stoicism-map-click', () => {
-  panel.hidden = true;
+  closeMenuPanel();
   menu.classList.remove('open');
   toggle.setAttribute('aria-expanded', 'false');
   document.querySelectorAll('.equipment-popover').forEach(el => el.remove());
@@ -531,7 +539,7 @@ window.addEventListener('stoicism-map-click', () => {
 
 window.StoicismMenuUI = {
   close() {
-    panel.hidden = true;
+    closeMenuPanel();
     menu.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
   }
