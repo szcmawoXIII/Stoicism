@@ -35,15 +35,14 @@ const RESOURCE_ACTIONS = {
  tree:      { kind:'chop',   label:'Рубка дерева', prepare:420, work:1250, recover:430 }
 };
 class Desert extends Phaser.Scene{
-  diagonalDirectionRow(direction){return ({down_right:0,down_left:1,up_left:2,up_right:3})[direction]??-1;}
+  movementDirectionRow(direction){
+   return ({down:0,down_right:1,right:2,up_right:3,up:4,up_left:5,left:6,down_left:7})[direction]??0;
+  }
   setHeroFrame(direction,frame=0){
-   if(!this.hero?.active)return;
-   const row=this.diagonalDirectionRow(direction);
-   if(row>=0&&this.textures.exists('hero_diagonal')){this.hero.setTexture('hero_diagonal',row*5+Math.max(0,Math.min(4,frame)));this.hero.setScale(.78);return;}
-   const index=DIRECTIONS_8.indexOf(direction),cardinal=CARDINAL_FALLBACK[index]||this.heroDirection||'down';
-   const key=`hero_${cardinal}_${Math.max(0,Math.min(4,frame))}`;
-   if(this.textures.exists(key))this.hero.setTexture(key);
-   this.hero.setScale(.78);
+   if(!this.hero?.active||!this.textures.exists('hero_walk_8dir'))return;
+   const row=this.movementDirectionRow(direction);
+   const frameIndex=row*6+Math.max(0,Math.min(5,Math.floor(frame)));
+   this.hero.setTexture('hero_walk_8dir',frameIndex).setScale(.48).setAngle(0);
   }
   actionDirectionRow(direction=this.heroDirection8){
    const index=DIRECTIONS_8.indexOf(direction);
@@ -123,12 +122,7 @@ class Desert extends Phaser.Scene{
   loadGroup('rock',15,'desert_rocks');
   loadGroup('cactus',11,'desert_cacti');
   loadGroup('bush',11,'desert_bushes');
-  for(const d of ['down','up','left','right']){
-   for(let i=0;i<5;i++){
-    this.load.image(`hero_${d}_${i}`,`assets/player/animated/hero_${d}_${i}.png`);
-   }
-  }
-  this.load.spritesheet('hero_diagonal','assets/player/animated/hero_diagonal.png',{frameWidth:64,frameHeight:88});
+  this.load.spritesheet('hero_walk_8dir','assets/player/animated/hero_walk_8dir.png',{frameWidth:96,frameHeight:160});
   this.load.spritesheet('hero_animations','assets/player/animated/hero_animations.png',{frameWidth:40,frameHeight:55});
   this.load.spritesheet('held_tools','assets/player/animated/held_tools.png',{frameWidth:32,frameHeight:48});
  }
@@ -481,10 +475,10 @@ class Desert extends Phaser.Scene{
   this.heroDirection8='down';
   this.heroWalkElapsed=0;
   this.heroWalkFrame=0;
-  this.hero=this.add.image(start.x,start.y,'hero_down_0')
+  this.hero=this.add.image(start.x,start.y,'hero_walk_8dir',0)
    .setOrigin(0.5,1)
    .setDepth(start.y*10+100);
-  this.hero.setScale(0.78);
+  this.hero.setScale(0.48);
 
   // Fallback atlas: isolated staff plus hand grips for the one- and two-handed tools.
   if(!this.textures.exists('held_tools')){
@@ -523,7 +517,7 @@ class Desert extends Phaser.Scene{
       if (directionIndex >= 0) {
         this.heroDirection8 = savedGame.direction;
         this.heroDirection = CARDINAL_FALLBACK[directionIndex];
-        this.hero.setTexture(`hero_${this.heroDirection}_0`);
+        this.setHeroFrame(this.heroDirection8,0);
       }
     }
   }
@@ -562,8 +556,8 @@ class Desert extends Phaser.Scene{
         let remote = this.remotePlayers.get(player.username);
         if (!remote) {
           const shadow = this.add.ellipse(player.x, player.y - 3, 27, 7, 0x17130f, 0.25);
-          const sprite = this.add.image(player.x, player.y, 'hero_down_0')
-            .setOrigin(0.5, 1).setScale(0.78);
+          const sprite = this.add.image(player.x, player.y, 'hero_walk_8dir', 0)
+            .setOrigin(0.5, 1).setScale(0.48);
           const label = this.add.text(player.x, player.y - sprite.displayHeight - 10, player.username, {
             fontFamily: 'Arial', fontSize: '13px', fontStyle: 'bold',
             color: '#b9d9f2', stroke: '#171412', strokeThickness: 4,
@@ -827,7 +821,7 @@ class Desert extends Phaser.Scene{
     canvasTexture.refresh();
     return tintedKey;
   };
-  this.damageHeroOverlay=this.add.image(this.hero.x,this.hero.y,'hero_down_0')
+  this.damageHeroOverlay=this.add.image(this.hero.x,this.hero.y,'hero_walk_8dir',0)
     .setOrigin(.5,1).setScale(this.hero.scaleX,this.hero.scaleY)
     .setDepth(this.hero.depth+.5).setAlpha(0).setVisible(false);
   this.damageHeroRemaining=0;
@@ -1458,12 +1452,8 @@ class Desert extends Phaser.Scene{
     const moving = distance > 2;
     const frame = moving ? 1 + Math.floor(performance.now() / 115) % 4 : 0;
     const diagonal = moving ? remote.direction : cardinal;
-    const remoteRow=this.diagonalDirectionRow(diagonal);
-    if(remoteRow>=0&&this.textures.exists('hero_diagonal')) remote.sprite.setTexture('hero_diagonal',remoteRow*5+frame);
-    else {
-      const key=this.textures.exists(`hero_${diagonal}_${frame}`)?`hero_${diagonal}_${frame}`:`hero_${cardinal}_${frame}`;
-      if(remote.sprite.texture.key!==key)remote.sprite.setTexture(key);
-    }
+    const remoteRow=this.movementDirectionRow(diagonal);
+    if(this.textures.exists('hero_walk_8dir')) remote.sprite.setTexture('hero_walk_8dir',remoteRow*6+Math.min(5,frame)).setScale(.48);
   }
 
   // Преследование выбранного игрока и серверная атака с кулдауном.
@@ -1906,8 +1896,7 @@ class Desert extends Phaser.Scene{
   } finally {
     target.gathering = false;
     this.collection = null;
-    const idleKey = `hero_${this.heroDirection}_0`;
-    if (this.textures.exists(idleKey)) this.hero.setTexture(idleKey);
+    this.setHeroFrame(this.heroDirection8,0);
   }
  }
 
