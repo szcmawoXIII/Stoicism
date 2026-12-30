@@ -1407,3 +1407,39 @@ body.ui-booting #game-menu {
     padding: 10px !important;
   }
 }
+
+
+/* Final menu panel rules: hidden must win over the flex layout above. */
+.menu-panel[hidden] {
+  display: none !important;
+}
+.menu-panel:not([hidden]) {
+  display: flex !important;
+  flex-direction: column;
+  box-sizing: border-box;
+  left: 12px !important;
+  right: auto !important;
+  width: min(560px, calc(100vw - 24px)) !important;
+  max-width: none !important;
+  height: min(470px, calc(100dvh - 110px)) !important;
+  max-height: min(470px, calc(100dvh - 110px)) !important;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px) !important;
+  overflow: hidden !important;
+}
+.menu-panel:not([hidden]) .menu-panel-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+@media (max-width: 600px) {
+  .menu-panel:not([hidden]) {
+    left: 12px !important;
+    right: auto !important;
+    width: calc(100vw - 24px) !important;
+    height: min(66dvh, 520px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 92px) !important;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px) !important;
+    padding: 10px !important;
+  }
+}
