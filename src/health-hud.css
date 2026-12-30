@@ -465,3 +465,94 @@
   .character-status-columns { grid-template-columns: 1fr; }
   .character-status-development { padding: 12px 0 0; border-left: 0; border-top: 1px solid #514940; }
 }
+
+
+/* Панель состояния: расширенная область развития персонажа. */
+.health-panel {
+  width: min(700px, calc(100vw - 20px));
+}
+.character-status-columns {
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: 16px;
+}
+.character-status-development {
+  padding-left: 14px;
+}
+.core-skills-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.core-skill {
+  min-height: 34px;
+  padding: 6px 2px;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 9px;
+}
+.core-skill strong {
+  font-size: 11px;
+}
+.skills-title {
+  margin-top: 16px;
+  padding-top: 11px;
+  border-top: 1px solid #514940;
+}
+.character-skills-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.character-skill {
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid #51483e;
+  border-radius: 4px;
+  background: #211d19;
+  color: #d0c0a5;
+  font-size: 10px;
+  line-height: 1.25;
+}
+@media (max-width: 560px) {
+  .health-panel {
+    width: calc(100vw - 12px);
+    padding: 9px;
+  }
+  .character-status-columns {
+    grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+    gap: 8px;
+  }
+  .character-status-development {
+    padding-left: 8px;
+  }
+  .core-skills-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .core-skill {
+    min-height: 30px;
+    padding: 4px 1px;
+    font-size: 8px;
+  }
+  .character-skills-list {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .character-skill {
+    padding: 6px;
+    font-size: 9px;
+  }
+}
+@media (max-width: 340px) {
+  .character-status-columns {
+    grid-template-columns: 1fr;
+  }
+  .character-status-development {
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid #514940;
+  }
+  .character-skills-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
