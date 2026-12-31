@@ -171,12 +171,14 @@ class Desert extends Phaser.Scene{
    const minKeep=Math.max(4,Math.floor(main.area*0.002));
    let baseline=main.maxY;
    for(const part of components){
-    const near=part.minX>=main.minX-3&&part.maxX<=main.maxX+3&&
-     part.minY>=main.minY-3&&part.maxY<=main.maxY+3;
-    // В строке вправо-вниз оставляем только единый основной силуэт.
-    // Отдельные компоненты этой строки — ошибочно отделённые фрагменты
-    // изображения (в том числе «призрачная» часть волос), их нельзя сохранять.
-    if(part===main||(row!==1&&near&&part.area>=minKeep)){
+    const overlapsSilhouette=part.maxX>=main.minX-10&&part.minX<=main.maxX+10;
+    const verticallyRelated=part.maxY>=main.minY-2&&part.minY<=main.maxY+18;
+    const detachedHairAbove=part.maxY<main.minY&&part.minX>=main.minX-14&&part.maxX<=main.maxX+14;
+    // Волосы могут быть отдельной альфа-компонентой из-за прозрачных
+    // промежутков между головой и шеей. Сохраняем такие верхние фрагменты,
+    // иначе очистка срезает макушку в предпросмотре и в самой игре.
+    const keepComponent=overlapsSilhouette&&(verticallyRelated||detachedHairAbove);
+    if(part===main||(keepComponent&&part.area>=minKeep)){
      baseline=Math.max(baseline,part.maxY);
      continue;
     }
