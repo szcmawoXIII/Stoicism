@@ -163,7 +163,9 @@ class Desert extends Phaser.Scene{
    for(let capY=0;capY<7;capY++){
     const progress=(capY+1)/7;
     const allowedHalf=Math.max(2,halfWidth*(0.54+0.46*progress));
-    const sourceY=14-capY;
+    // Последний ряд шапки повторяет исходную линию волос, чтобы новая часть
+    // гарантированно срослась с основной массой и не была удалена очисткой.
+    const sourceY=capY===6?7:14-capY;
     const left=Math.max(0,Math.floor(center-allowedHalf));
     const right=Math.min(fw-1,Math.ceil(center+allowedHalf));
     for(let x=left;x<=right;x++){
