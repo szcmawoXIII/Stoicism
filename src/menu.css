@@ -1426,3 +1426,20 @@ body.ui-booting #game-menu {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+
+/* Редактор внешности и живой предпросмотр игровой модели */
+.appearance-settings-entry,.appearance-editor{display:flex;flex-direction:column;gap:9px;color:#e3d2b5;font-size:11px}
+.appearance-settings-entry p{margin:0;color:#b8a88e}
+.appearance-settings-entry button,.appearance-editor>button{padding:10px;border:1px solid #8a704f;border-radius:5px;background:#493a2a;color:#f1d9b5;font-weight:700}
+.appearance-editor{gap:8px}
+.appearance-preview-wrap{display:flex;align-items:center;justify-content:space-around;gap:10px;padding:7px;border:1px solid #514537;border-radius:6px;background:radial-gradient(ellipse,#3a3025,#191613)}
+#appearance-preview{width:clamp(112px,36vw,160px);height:auto;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:transparent}
+.appearance-preview-wrap label{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;color:#d5c09d}
+.appearance-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.appearance-fields label{display:flex;flex-direction:column;gap:3px;min-width:0;color:#cbb898;font-size:10px}
+.appearance-fields select,.appearance-preview-wrap select{width:100%;min-width:0;padding:7px 5px;border:1px solid #66543f;border-radius:4px;background:#211d19;color:#eee0c7;font-size:10px}
+.appearance-preview-note{margin:0;color:#9c8e79;font-size:9px;line-height:1.35}
+#appearance-save-status{min-height:15px;color:#c8d5a8;font-size:10px}
+.appearance-editor [hidden]{display:none!important}
+@media(max-width:360px){.appearance-fields{gap:5px}.appearance-fields select{font-size:9px;padding:6px 3px}.appearance-preview-wrap{gap:6px}}
