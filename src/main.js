@@ -117,7 +117,7 @@ class Desert extends Phaser.Scene{
   loadGroup('rock',15,'desert_rocks');
   loadGroup('cactus',11,'desert_cacti');
   loadGroup('bush',11,'desert_bushes');
-  this.load.spritesheet('hero_walk_8dir','assets/player/animated/hero_walk_8dir_v2.png',{frameWidth:160,frameHeight:160});
+  this.load.spritesheet('hero_walk_8dir','assets/player/animated/hero_walk_8dir_v3.png',{frameWidth:160,frameHeight:160});
  }
  prepareHeroSpriteSheet(){
   const texture=this.textures.get('hero_walk_8dir');
