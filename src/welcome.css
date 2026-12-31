@@ -151,3 +151,31 @@ body.game-active #game {
   text-shadow: 0 2px 5px #000, 0 0 9px #000;
   transform: translateY(30vh);
 }
+
+
+/* Создание персонажа */
+.character-creator {
+  width:min(340px,calc(100vw - 36px));
+  max-height:min(76dvh,680px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:18px;
+  border:1px solid rgba(218,185,133,.72);
+  border-radius:6px;
+  background:rgba(22,19,16,.97);
+  color:#f0d8b2;
+  box-shadow:0 8px 28px #0009;
+  font:14px Arial,sans-serif;
+  pointer-events:auto;
+}
+.character-creator[hidden],#facial-hair-field[hidden],#beard-color-field[hidden] {display:none!important}
+.character-creator h2 {margin:0 0 6px;font-size:19px;text-align:center}
+.creator-subtitle {margin:0 0 14px;color:#bca98f;font-size:12px;text-align:center}
+.character-creator label {display:block;margin:12px 0 5px;color:#d9c29f;font-size:12px}
+.character-creator select {
+  box-sizing:border-box;width:100%;min-height:40px;padding:0 10px;
+  border:1px solid #80694d;border-radius:4px;background:#171412;
+  color:#f0d8b2;font:14px Arial,sans-serif
+}
+.creator-starting-clothes {margin:14px 0;color:#bca98f;font-size:11px;text-align:center}
+.character-creator .welcome-enter {width:100%;min-height:48px}
