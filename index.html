@@ -21,6 +21,45 @@
         <p class="nickname-hint">От 3 до 14 букв. Без цифр и символов.</p>
         <button id="nickname-submit" class="welcome-enter" type="button">Продолжить</button>
       </section>
+      <section id="character-creator" class="character-creator" hidden>
+        <h2>Создание персонажа</h2>
+        <p class="creator-subtitle">Выбери внешность. Её можно будет изменить позже.</p>
+        <label for="character-gender">Пол персонажа</label>
+        <select id="character-gender"><option value="male">Мужской</option><option value="female">Женский</option></select>
+        <label for="character-skin">Цвет кожи</label>
+        <select id="character-skin">
+          <option value="fair">Очень светлый</option><option value="light">Светлый</option>
+          <option value="olive" selected>Оливковый</option><option value="tan">Смуглый</option>
+          <option value="brown">Коричневый</option><option value="dark">Тёмный</option>
+        </select>
+        <label for="character-hair">Причёска</label>
+        <select id="character-hair">
+          <option value="short_01" selected>Короткая 1</option><option value="short_02">Короткая 2</option>
+          <option value="medium_01">Средняя</option><option value="long_01">Длинная</option><option value="shaved">Бритая</option>
+        </select>
+        <label for="character-hair-color">Цвет волос</label>
+        <select id="character-hair-color">
+          <option value="black">Чёрный</option><option value="dark_brown" selected>Тёмно-коричневый</option>
+          <option value="brown">Коричневый</option><option value="blond">Светлый</option>
+          <option value="ginger">Рыжий</option><option value="gray">Седой</option>
+        </select>
+        <div id="facial-hair-field">
+          <label for="character-facial-hair">Растительность на лице</label>
+          <select id="character-facial-hair">
+            <option value="none">Нет</option><option value="stubble">Щетина</option>
+            <option value="short_beard" selected>Короткая борода</option><option value="full_beard">Полная борода</option>
+          </select>
+        </div>
+        <div id="beard-color-field">
+          <label for="character-beard-color">Цвет бороды</label>
+          <select id="character-beard-color">
+            <option value="black">Чёрный</option><option value="dark_brown" selected>Тёмно-коричневый</option>
+            <option value="brown">Коричневый</option><option value="ginger">Рыжий</option><option value="gray">Седой</option>
+          </select>
+        </div>
+        <p class="creator-starting-clothes">Начальная одежда: мужские боксеры / простое женское нижнее бельё.</p>
+        <button id="character-create-submit" class="welcome-enter" type="button">Создать персонажа</button>
+      </section>
       <p id="welcome-error" class="welcome-error" role="alert" hidden>Не удалось загрузить игру. Попробуйте ещё раз.</p>
     </div>
   </main>

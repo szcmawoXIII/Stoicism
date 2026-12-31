@@ -171,8 +171,34 @@ Deno.serve(async (req) => {
       return json({ players: players ?? [] });
     }
 
+    if (body.action === "appearance_save") {
+      const a = body.appearance;
+      const allowed: Record<string, Set<string>> = {
+        gender: new Set(["male","female"]), race: new Set(["human"]),
+        skinTone: new Set(["fair","light","olive","tan","brown","dark"]),
+        hairStyle: new Set(["short_01","short_02","medium_01","long_01","shaved"]),
+        hairColor: new Set(["black","dark_brown","brown","blond","ginger","gray"]),
+        facialHair: new Set(["none","stubble","short_beard","full_beard"]),
+        facialHairColor: new Set(["black","dark_brown","brown","ginger","gray"])
+      };
+      if (!a || typeof a !== "object" || Array.isArray(a) ||
+          Object.keys(allowed).some(key => !allowed[key].has(a[key])) ||
+          (a.gender === "female" && a.facialHair !== "none")) {
+        return json({ error: "Некорректные настройки внешности." }, 400);
+      }
+      const appearance = {
+        gender:a.gender, race:a.race, skinTone:a.skinTone,
+        hairStyle:a.hairStyle, hairColor:a.hairColor,
+        facialHair:a.facialHair, facialHairColor:a.facialHairColor
+      };
+      const { error } = await db.from("character_states")
+        .upsert({ telegram_id:telegramId, appearance }, { onConflict:"telegram_id" });
+      if (error) throw error;
+      return json({ saved:true, appearance });
+    }
+
     if (body.action === "character_load") {
-      const { data, error } = await db.from("character_states").select("inventory,equipment,health,bandages,updated_at").eq("telegram_id", telegramId).maybeSingle();
+      const { data, error } = await db.from("character_states").select("inventory,equipment,health,bandages,appearance,updated_at").eq("telegram_id", telegramId).maybeSingle();
       if (error) throw error;
       return json({ character: data ?? null });
     }
