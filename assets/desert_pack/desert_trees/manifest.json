@@ -1,0 +1,58 @@
+[
+  {
+    "file": "tree_01.png",
+    "width": 153,
+    "height": 179,
+    "origin": "bottom-center",
+    "origin_x": 76,
+    "origin_y": 179
+  },
+  {
+    "file": "tree_02.png",
+    "width": 111,
+    "height": 171,
+    "origin": "bottom-center",
+    "origin_x": 55,
+    "origin_y": 171
+  },
+  {
+    "file": "tree_03.png",
+    "width": 175,
+    "height": 183,
+    "origin": "bottom-center",
+    "origin_x": 87,
+    "origin_y": 183
+  },
+  {
+    "file": "tree_04.png",
+    "width": 189,
+    "height": 286,
+    "origin": "bottom-center",
+    "origin_x": 94,
+    "origin_y": 286
+  },
+  {
+    "file": "tree_05.png",
+    "width": 152,
+    "height": 183,
+    "origin": "bottom-center",
+    "origin_x": 76,
+    "origin_y": 183
+  },
+  {
+    "file": "tree_06.png",
+    "width": 113,
+    "height": 127,
+    "origin": "bottom-center",
+    "origin_x": 56,
+    "origin_y": 127
+  },
+  {
+    "file": "tree_07.png",
+    "width": 193,
+    "height": 102,
+    "origin": "bottom-center",
+    "origin_x": 96,
+    "origin_y": 102
+  }
+]

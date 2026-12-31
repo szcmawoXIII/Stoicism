@@ -1,0 +1,90 @@
+[
+  {
+    "file": "bush_01.png",
+    "width": 95,
+    "height": 105,
+    "origin": "bottom-center",
+    "origin_x": 47,
+    "origin_y": 105
+  },
+  {
+    "file": "bush_02.png",
+    "width": 107,
+    "height": 114,
+    "origin": "bottom-center",
+    "origin_x": 53,
+    "origin_y": 114
+  },
+  {
+    "file": "bush_03.png",
+    "width": 121,
+    "height": 105,
+    "origin": "bottom-center",
+    "origin_x": 60,
+    "origin_y": 105
+  },
+  {
+    "file": "bush_04.png",
+    "width": 119,
+    "height": 105,
+    "origin": "bottom-center",
+    "origin_x": 59,
+    "origin_y": 105
+  },
+  {
+    "file": "bush_05.png",
+    "width": 111,
+    "height": 113,
+    "origin": "bottom-center",
+    "origin_x": 55,
+    "origin_y": 113
+  },
+  {
+    "file": "bush_06.png",
+    "width": 88,
+    "height": 74,
+    "origin": "bottom-center",
+    "origin_x": 44,
+    "origin_y": 74
+  },
+  {
+    "file": "bush_07.png",
+    "width": 119,
+    "height": 112,
+    "origin": "bottom-center",
+    "origin_x": 59,
+    "origin_y": 112
+  },
+  {
+    "file": "bush_08.png",
+    "width": 110,
+    "height": 94,
+    "origin": "bottom-center",
+    "origin_x": 55,
+    "origin_y": 94
+  },
+  {
+    "file": "bush_09.png",
+    "width": 154,
+    "height": 128,
+    "origin": "bottom-center",
+    "origin_x": 77,
+    "origin_y": 128
+  },
+  {
+    "file": "bush_10.png",
+    "width": 123,
+    "height": 126,
+    "origin": "bottom-center",
+    "origin_x": 61,
+    "origin_y": 126
+  },
+  {
+    "file": "bush_11.png",
+    "width": 130,
+    "height": 116,
+    "origin": "bottom-center",
+    "origin_x": 65,
+    "origin_y": 116
+  }
+]
