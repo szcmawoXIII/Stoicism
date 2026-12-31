@@ -41,7 +41,7 @@ class Desert extends Phaser.Scene{
   setHeroFrame(direction,frame=0){
    if(!this.hero?.active||!this.textures.exists('hero_walk_8dir'))return;
    const row=this.movementDirectionRow(direction);
-   const frameIndex=row*6+Math.max(0,Math.min(5,Math.floor(frame)));
+   const frameIndex=row*8+Math.max(0,Math.min(7,Math.floor(frame)));
    this.hero.setTexture('hero_walk_8dir',frameIndex).setScale(.48).setAngle(0);
   }
   actionDirectionRow(direction=this.heroDirection8){
@@ -122,7 +122,7 @@ class Desert extends Phaser.Scene{
   loadGroup('rock',15,'desert_rocks');
   loadGroup('cactus',11,'desert_cacti');
   loadGroup('bush',11,'desert_bushes');
-  this.load.spritesheet('hero_walk_8dir','assets/player/animated/hero_walk_8dir.png',{frameWidth:96,frameHeight:160});
+  this.load.spritesheet('hero_walk_8dir','assets/player/animated/hero_walk_8dir_v3.png',{frameWidth:160,frameHeight:160});
   this.load.spritesheet('hero_animations','assets/player/animated/hero_animations.png',{frameWidth:40,frameHeight:55});
   this.load.spritesheet('held_tools','assets/player/animated/held_tools.png',{frameWidth:32,frameHeight:48});
  }
@@ -1453,7 +1453,7 @@ class Desert extends Phaser.Scene{
     const frame = moving ? 1 + Math.floor(performance.now() / 115) % 4 : 0;
     const diagonal = moving ? remote.direction : cardinal;
     const remoteRow=this.movementDirectionRow(diagonal);
-    if(this.textures.exists('hero_walk_8dir')) remote.sprite.setTexture('hero_walk_8dir',remoteRow*6+Math.min(5,frame)).setScale(.48);
+    if(this.textures.exists('hero_walk_8dir')) remote.sprite.setTexture('hero_walk_8dir',remoteRow*8+Math.min(7,frame)).setScale(.48);
   }
 
   // Преследование выбранного игрока и серверная атака с кулдауном.
