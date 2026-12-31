@@ -173,7 +173,7 @@ Deno.serve(async (req) => {
 
     if (body.action === "appearance_save") {
       const a = body.appearance;
-      const allowed = {
+      const allowed: Record<string, Set<string>> = {
         gender: new Set(["male","female"]), race: new Set(["human"]),
         skinTone: new Set(["fair","light","olive","tan","brown","dark"]),
         hairStyle: new Set(["short_01","short_02","medium_01","long_01","shaved"]),
