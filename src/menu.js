@@ -433,12 +433,18 @@ function renderCraft() {
 }
 
 function renderSettings() {
-  const username = String(window.StoicismSession?.profile?.username || '');
-  if (username.toLowerCase() !== 'zloyminet') {
-    content.textContent = 'Настройки игры.';
-    return;
-  }
   content.innerHTML = `
+    <div class="appearance-settings-entry">
+      <strong>Персонаж</strong>
+      <p>Изменить внешность и посмотреть модель со всех сторон.</p>
+      <button id="open-appearance-editor" type="button">Открыть редактор персонажа</button>
+    </div>`;
+  document.getElementById('open-appearance-editor').addEventListener('click', () => openSection('appearance'));
+
+  const username = String(window.StoicismSession?.profile?.username || '');
+  if (username.toLowerCase() !== 'zloyminet') return;
+
+  content.insertAdjacentHTML('beforeend', `
     <div class="admin-tools">
       <strong>Администрирование</strong>
       <label>Игрок
@@ -457,7 +463,7 @@ function renderSettings() {
       <button id="admin-grant" type="button">Добавить предмет</button>
       <button id="admin-heal" type="button">Полностью вылечить игрока</button>
       <div id="admin-result" role="status"></div>
-    </div>`;
+    </div>`);
   const target = document.getElementById('admin-target');
   const result = document.getElementById('admin-result');
   const selectedUsername = () => target.value.trim();
@@ -496,6 +502,85 @@ function renderSettings() {
   });
   loadPlayers();
 }
+
+let appearancePreviewTimer = null;
+function renderAppearanceEditor() {
+  if (appearancePreviewTimer) clearInterval(appearancePreviewTimer);
+  appearancePreviewTimer = null;
+  const saved = window.StoicismSession?.character?.appearance || {};
+  content.innerHTML = `
+    <div class="appearance-editor">
+      <div class="appearance-preview-wrap">
+        <canvas id="appearance-preview" width="160" height="160" aria-label="Предпросмотр персонажа"></canvas>
+        <label>Направление
+          <select id="appearance-preview-direction">
+            <option value="down">Спереди</option><option value="down_right">Спереди-сбоку</option>
+            <option value="right">Сбоку</option><option value="up_right">Сзади-сбоку</option>
+            <option value="up">Сзади</option><option value="up_left">Сзади-сбоку</option>
+            <option value="left">Сбоку</option><option value="down_left">Спереди-сбоку</option>
+          </select>
+        </label>
+      </div>
+      <div class="appearance-fields">
+        <label>Пол персонажа<select data-appearance="gender"><option value="male">Мужской</option><option value="female">Женский</option></select></label>
+        <label>Цвет кожи<select data-appearance="skinTone"><option value="fair">Очень светлый</option><option value="light">Светлый</option><option value="olive">Оливковый</option><option value="tan">Смуглый</option><option value="brown">Коричневый</option><option value="dark">Тёмный</option></select></label>
+        <label>Причёска<select data-appearance="hairStyle"><option value="short_01">Короткая 1</option><option value="short_02">Короткая 2</option><option value="medium_01">Средняя</option><option value="long_01">Длинная</option><option value="shaved">Бритая</option></select></label>
+        <label>Цвет волос<select data-appearance="hairColor"><option value="black">Чёрный</option><option value="dark_brown">Тёмно-коричневый</option><option value="brown">Коричневый</option><option value="blond">Светлый</option><option value="ginger">Рыжий</option><option value="gray">Седой</option></select></label>
+        <label id="editor-facial-hair-field">Борода<select data-appearance="facialHair"><option value="none">Нет</option><option value="stubble">Щетина</option><option value="short_beard">Короткая</option><option value="full_beard">Полная</option></select></label>
+        <label id="editor-beard-color-field">Цвет бороды<select data-appearance="facialHairColor"><option value="black">Чёрный</option><option value="dark_brown">Тёмно-коричневый</option><option value="brown">Коричневый</option><option value="ginger">Рыжий</option><option value="gray">Седой</option></select></label>
+      </div>
+      <p class="appearance-preview-note">Предпросмотр показывает игровую модель и её анимацию. Слои причёски, бороды и одежды пока не отрисовываются отдельно.</p>
+      <button id="appearance-save" type="button">Сохранить внешность</button>
+      <div id="appearance-save-status" role="status"></div>
+    </div>`;
+  for (const field of content.querySelectorAll('[data-appearance]')) {
+    const key = field.dataset.appearance;
+    field.value = saved[key] || ({gender:'male',skinTone:'olive',hairStyle:'short_01',hairColor:'dark_brown',facialHair:'short_beard',facialHairColor:'dark_brown'}[key]);
+  }
+  const gender = content.querySelector('[data-appearance="gender"]');
+  const facialField = document.getElementById('editor-facial-hair-field');
+  const beardColorField = document.getElementById('editor-beard-color-field');
+  const updateFacialFields = () => {
+    const female = gender.value === 'female';
+    facialField.hidden = female;
+    beardColorField.hidden = female;
+    if (female) content.querySelector('[data-appearance="facialHair"]').value = 'none';
+  };
+  gender.addEventListener('change', updateFacialFields);
+  updateFacialFields();
+
+  const preview = document.getElementById('appearance-preview');
+  const direction = document.getElementById('appearance-preview-direction');
+  let frame = 0;
+  const drawPreview = () => {
+    if (typeof window.StoicismRenderHeroPreview === 'function') {
+      window.StoicismRenderHeroPreview(preview, direction.value, frame++ % 8);
+    }
+  };
+  drawPreview();
+  appearancePreviewTimer = setInterval(drawPreview, 135);
+  direction.addEventListener('change', drawPreview);
+
+  document.getElementById('appearance-save').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    const status = document.getElementById('appearance-save-status');
+    button.disabled = true;
+    status.textContent = 'Сохранение…';
+    const appearance = {};
+    for (const field of content.querySelectorAll('[data-appearance]')) appearance[field.dataset.appearance] = field.value;
+    appearance.race = 'human';
+    if (appearance.gender === 'female') appearance.facialHair = 'none';
+    try {
+      await window.StoicismSession.api('appearance_save', { appearance });
+      const updated = await window.StoicismSession.api('character_load');
+      window.StoicismSession.character = updated.character;
+      window.StoicismSession.characterUpdatedAt = updated.character?.updated_at || null;
+      status.textContent = 'Внешность сохранена.';
+    } catch (error) {
+      status.textContent = error.message || 'Не удалось сохранить внешность.';
+    } finally { button.disabled = false; }
+  });
+}
 const sections = {
   character: {
     title: 'ПЕРСОНАЖ',
@@ -512,6 +597,10 @@ const sections = {
   settings: {
     title: 'НАСТРОЙКИ',
     render: renderSettings
+  },
+  appearance: {
+    title: 'РЕДАКТОР ПЕРСОНАЖА',
+    render: renderAppearanceEditor
   }
 };
 
@@ -520,11 +609,15 @@ function closeEquipmentPopovers() {
 }
 
 function closeMenuPanel() {
+  if (appearancePreviewTimer) clearInterval(appearancePreviewTimer);
+  appearancePreviewTimer = null;
   panel.hidden = true;
   closeEquipmentPopovers();
 }
 
 function openSection(name) {
+  if (appearancePreviewTimer) clearInterval(appearancePreviewTimer);
+  appearancePreviewTimer = null;
   // All menu panels are mutually exclusive, and equipment popovers close with their parent.
   window.StoicismHealth?.closePanel();
   closeEquipmentPopovers();
