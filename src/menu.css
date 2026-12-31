@@ -1,36 +1,1461 @@
-[object Object]
+#game-menu {
+  position: fixed;
+  z-index: 10003;
+  left: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 9px;
+  font-family: Arial, sans-serif;
+  color: #ddd;
+  pointer-events: none;
+}
+
+#game-menu button {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-main {
+  width: 54px;
+  height: 54px;
+  border: 1px solid #777;
+  border-radius: 9px;
+  background: rgba(22, 20, 18, .95);
+  box-shadow: 0 3px 12px #0009;
+  font-size: 25px !important;
+  pointer-events: auto;
+}
+
+.menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  opacity: 0;
+  transform: translateY(10px);
+  visibility: hidden;
+  transition: .18s ease;
+  pointer-events: none;
+}
+
+#game-menu.open .menu-items {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.menu-item {
+  min-width: 158px;
+  height: 43px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid #68615a;
+  border-radius: 7px;
+  background: rgba(27, 24, 21, .96);
+  box-shadow: 0 3px 10px #0008;
+  text-align: left;
+  font-size: 13px !important;
+}
+
+.menu-item:active,
+.menu-main:active {
+  background: #514235;
+}
+
+.menu-symbol {
+  width: 20px;
+  text-align: center;
+  font-size: 18px;
+  color: #c4a77e;
+}
+
+.menu-panel {
+  position: fixed;
+  z-index: 10002;
+  left: 12px;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px);
+  width: min(280px, calc(100vw - 24px));
+  max-height: 65vh;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid #71675c;
+  border-radius: 9px;
+  background: rgba(25, 22, 19, .98);
+  box-shadow: 0 5px 22px #000c;
+  pointer-events: auto;
+}
+
+.menu-panel[hidden] {
+  display: none;
+}
+
+.menu-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #514940;
+  font-size: 13px;
+  letter-spacing: .5px;
+}
+
+.menu-panel-close {
+  border: 0;
+  background: none;
+  font-size: 24px !important;
+  line-height: 20px;
+}
+
+.menu-panel-content {
+  padding-top: 13px;
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.character-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 15px;
+}
+
+.character-tab {
+  flex: 1;
+  padding: 9px 4px;
+  border: 1px solid #62574b;
+  border-radius: 5px;
+  background: #211d19;
+  color: #aaa;
+  font-size: 11px;
+}
+
+.character-tab.active {
+  background: #514235;
+  border-color: #b1946d;
+  color: #eee;
+}
+
+.character-stat {
+  margin-bottom: 12px;
+}
+
+.character-stat-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  color: #ccc;
+  font-size: 11px;
+}
+
+.character-stat-head strong {
+  color: #c4a77e;
+}
+
+.character-stat-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #494139;
+}
+
+.character-stat-track > div {
+  height: 100%;
+  background: #398b50;
+}
+
+.equipment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.equipment-slot {
+  min-height: 82px;
+  padding: 7px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #62574b;
+  border-radius: 5px;
+  background: #211d19;
+  color: #ccc;
+  text-align: center;
+  font-size: 10px;
+}
+
+.equipment-icon {
+  color: #c4a77e;
+  font-size: 22px;
+}
+
+.equipment-slot small {
+  color: #777;
+  font-size: 9px;
+}
+
+.effects-empty {
+  padding: 24px 8px;
+  color: #888;
+  text-align: center;
+  font-size: 11px;
+}
+
+/* Фиксированный размер окна меню */
+.menu-panel {
+  box-sizing: border-box;
+  height: min(330px, 65vh);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.character-tabs {
+  flex-shrink: 0;
+}
+
+#character-body {
+  min-height: 220px;
+}
+
+/* Фиксированный размер окна меню */
+.menu-panel {
+  box-sizing: border-box;
+  height: min(330px, 65vh);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.character-tabs {
+  flex-shrink: 0;
+}
+
+#character-body {
+  min-height: 220px;
+}
+
+/* Фиксированный размер окна меню */
+.menu-panel {
+  box-sizing: border-box;
+  height: min(330px, 65vh);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.character-tabs {
+  flex-shrink: 0;
+}
+
+#character-body {
+  min-height: 220px;
+}
+
+/* Увеличенное окно персонажа */
+.menu-panel {
+  width: min(360px, calc(100vw - 24px));
+  height: min(400px, 78vh);
+  max-height: 78vh;
+}
+
+.menu-panel-content {
+  overflow-y: auto;
+}
+
+#character-body {
+  min-height: 0;
+}
+
+.equipment-slot {
+  min-height: 68px;
+  box-sizing: border-box;
+  padding: 5px 2px;
+}
+
+.equipment-icon {
+  font-size: 20px;
+}
+
+
+
+/* Инвентарь */
+.inventory-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 9px;
+  color: #bda17b;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.inventory-info span:last-child {
+  color: #777;
+  letter-spacing: 0;
+}
+
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.inventory-slot {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid #51483e;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #29231e, #1b1815);
+  box-sizing: border-box;
+}
+
+.inventory-slot-number {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  color: #62594f;
+  font-size: 8px;
+  line-height: 1;
+}
+
+
+/* Основной инвентарь: 2 ряда по 5 ячеек */
+.inventory-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.inventory-slot {
+  aspect-ratio: 1;
+}
+
+
+.menu-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#inventory-count {
+  color: #bda17b;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+#inventory-count[hidden] {
+  display: none;
+}
+
+/* Цвет заголовков вкладок */
+#menu-panel-title {
+  color: #e0c49b;
+  font-weight: bold;
+}
+
+.character-tab {
+  color: #c4a77e;
+}
+
+.character-tab.active {
+  color: #f0d5aa;
+}
+
+/* Кнопки справа в заголовке */
+.menu-panel-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+#inventory-view-toggle {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #62574b;
+  border-radius: 4px;
+  background: #211d19;
+  color: #e0c49b;
+  font-size: 19px;
+  line-height: 1;
+}
+
+#inventory-view-toggle[hidden] {
+  display: none;
+}
+
+/* Режим списка */
+.inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.inventory-list-item {
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 9px;
+  border: 1px solid #51483e;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #29231e, #1b1815);
+}
+
+.inventory-list-icon {
+  width: 28px;
+  font-size: 21px;
+  text-align: center;
+}
+
+.inventory-list-name {
+  flex: 1;
+  color: #e0c49b;
+  font-size: 11px;
+}
+
+.inventory-list-amount {
+  color: #fff;
+  font-size: 11px;
+}
+
+.inventory-list-number,
+.inventory-list-empty {
+  color: #777;
+  font-size: 10px;
+}
+
+.inventory-use-button {
+  flex-shrink: 0;
+  padding: 4px 7px;
+  border: 1px solid #8b7659;
+  border-radius: 3px;
+  background: #463a2d;
+  color: #f0d8b3;
+  font-size: 10px;
+}
+
+.inventory-use-button:active {
+  background: #66513a;
+}
+
+/* Рецепты */
+.craft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.craft-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 61px;
+  padding: 7px;
+  border: 1px solid #51483e;
+  border-radius: 5px;
+  background: #211d19;
+}
+
+.craft-icon {
+  width: 35px;
+  flex-shrink: 0;
+  color: #e0c49b;
+  font-size: 25px;
+  text-align: center;
+}
+
+.craft-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.craft-info strong {
+  color: #e0c49b;
+  font-size: 11px;
+}
+
+.craft-info small {
+  color: #aaa;
+  font-size: 9px;
+}
+
+.craft-button {
+  padding: 7px 8px;
+  border: 1px solid #88704f;
+  border-radius: 4px;
+  background: #443a2d;
+  color: #ead4ae;
+  font-size: 10px;
+}
+
+.craft-button:disabled {
+  border-color: #51483e;
+  background: #29231e;
+  color: #6d6257;
+}
+
+/* Контекст надетого снаряжения */
+.hand-slot {
+  position: relative;
+  cursor: pointer;
+}
+
+.equipment-popover {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 145px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #88704f;
+  border-radius: 5px;
+  background: #171412;
+  box-shadow: 0 3px 12px #000c;
+}
+
+.equipment-popover button {
+  padding: 7px;
+  border: 1px solid #62574b;
+  border-radius: 3px;
+  background: #443a2d;
+  color: #ead4ae;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.equipment-popover span {
+  padding: 5px;
+  color: #aaa;
+  font-size: 9px;
+}
+
+
+/* Компактный вертикальный инвентарь */
+.inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.inventory-list-item {
+  min-height: 27px;
+  height: 27px;
+  padding: 2px 7px;
+  gap: 7px;
+  border-radius: 3px;
+}
+
+.inventory-list-icon {
+  width: 19px;
+  font-size: 14px;
+}
+
+.inventory-list-name {
+  font-size: 10px;
+}
+
+.inventory-list-amount {
+  font-size: 10px;
+}
+
+.inventory-list-number {
+  font-size: 9px;
+  min-width: 12px;
+}
+
+.inventory-list-empty {
+  padding: 12px;
+  text-align: center;
+}
+
+/* Всплывающее меню экипировки поверх всех панелей */
+.equipment-popover {
+  position: fixed;
+  z-index: 11020;
+  transform: none;
+  bottom: auto;
+  max-width: min(160px, calc(100vw - 16px));
+}
+
+/* Состояние частей тела */
+.condition-list {
+  padding: 8px 2px;
+}
+
+
+/* Индикаторы состояния тела персонажа */
+.condition-list {
+  padding: 10px 4px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.condition-title {
+  font-size: 12px;
+  color: #d0c2a8;
+  margin-bottom: 2px;
+}
+
+.condition-row {
+  display: grid;
+  grid-template-columns: 42px 1fr 34px;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  color: #c8bdab;
+}
+
+.condition-track {
+  height: 6px;
+  background: #302b27;
+  border: 1px solid #51483e;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.condition-fill {
+  height: 100%;
+  background: #79a96b;
+  transition: width 0.2s ease;
+}
+
+.condition-row b {
+  text-align: right;
+  font-size: 10px;
+  font-weight: normal;
+  color: #e0d5c2;
+}
+
+.inventory-list-item{height:auto;min-height:30px;flex-wrap:wrap;align-items:center}
+.inventory-inspect-button{padding:4px 7px;border:1px solid #756247;border-radius:4px;background:#332b22;color:#e6d3b2;font-size:10px;white-space:nowrap}
+.inventory-item-description{flex:0 0 100%;padding:5px 4px 7px;color:#c8b99f;font-size:10px;line-height:1.4}
+.inventory-item-description[hidden]{display:none}
+.inventory-destroy-button{padding:4px 7px;min-width:28px;font-size:14px}
+.admin-tools{display:flex;flex-direction:column;gap:9px;padding:6px;color:#e4d2b3;font:12px Arial,sans-serif}
+.admin-tools label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.admin-tools input,.admin-tools select{min-width:0;width:58%;padding:8px;border:1px solid #756247;border-radius:4px;background:#211d19;color:#f0dfbd}
+.admin-tools button{padding:9px;border:1px solid #80694d;border-radius:5px;background:#443a2d;color:#f0d9b6}
+#admin-result{min-height:18px;color:#c8d5a8;font-size:11px}
+
+
+/* Нижняя панель действий вместо раскрывающегося меню */
+#game-menu{
+  position:fixed;
+  z-index:10070;
+  left:50%;
+  right:auto;
+  bottom:max(8px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:calc(100vw - 12px);
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:5px;
+  border:1px solid #75634e;
+  border-radius:10px;
+  background:rgba(20,18,16,.96);
+  box-shadow:0 4px 16px #000b;
+  pointer-events:auto;
+}
+#game-menu .hotbar-button{
+  flex:0 1 42px;
+  width:clamp(34px,10vw,42px);
+  height:42px;
+  min-width:0;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:1px solid #675744;
+  border-radius:7px;
+  background:linear-gradient(145deg,#352c22,#211c17);
+  color:#e3c89f;
+  font:20px/1 Arial,sans-serif;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+#game-menu .hotbar-button:active,
+#game-menu .hotbar-button.active{
+  border-color:#d5b17b;
+  background:#594632;
+  color:#ffe0ad;
+  box-shadow:0 0 8px #c69b6255;
+}
+#game-menu .hotbar-button:focus-visible{
+  outline:2px solid #d5b17b;
+  outline-offset:2px;
+}
+.menu-panel{
+  left:50%;
+  bottom:calc(max(8px,env(safe-area-inset-bottom)) + 58px);
+  transform:translateX(-50%);
+  z-index:10069;
+}
+@media(max-width:380px){
+  #game-menu{gap:3px;padding:4px}
+  #game-menu .hotbar-button{width:clamp(32px,9.4vw,38px);height:39px;font-size:18px}
+}
+
+
+/* Health indicator leads the hotbar; vital meters span its full width. */
+#game-menu .health-summary{position:static;flex:0 0 42px;width:42px;height:42px;padding:3px;display:flex;align-items:center;justify-content:center;border:1px solid #75634e;border-radius:7px;background:linear-gradient(145deg,#352c22,#211c17);box-shadow:none;pointer-events:auto}
+#game-menu .health-summary .human{width:22px;height:34px}
+#game-menu .health-summary:active,#game-menu .health-summary.active{border-color:#d5b17b;background:#594632}
+#health-hud .vitals{position:fixed;top:auto;left:50%;right:auto;transform:translateX(-50%);bottom:calc(max(8px,env(safe-area-inset-bottom)) + 64px);width:min(440px,calc(100vw - 12px));height:30px;box-sizing:border-box;padding:4px 9px;display:flex;flex-direction:row;align-items:center;gap:12px;border:1px solid #75634e;border-radius:7px;background:rgba(20,18,16,.96);pointer-events:none}
+#health-hud .vital{flex:1 1 0;min-width:0;width:auto;height:100%;display:flex;flex-direction:row;align-items:center;gap:6px}
+#health-hud .vital-icon{flex:0 0 15px;height:auto;font-size:13px;line-height:1;text-align:center}
+#health-hud .vital-track{flex:1;min-width:0;width:auto;height:8px;border-radius:4px}
+#health-hud .vital-fill{height:100%;width:100%;transition:width .2s ease}
+#health-hud .health-panel{left:auto;right:8px;top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 102px)}
+@media(max-width:380px){#game-menu{gap:2px;padding:3px}#game-menu .hotbar-button{width:clamp(30px,8.8vw,36px);height:39px;font-size:17px}#game-menu .health-summary{flex-basis:36px;width:36px;height:39px}#health-hud .vitals{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 62px);width:calc(100vw - 12px);gap:8px;padding:4px 7px}#health-hud .health-panel{right:5px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 94px)}}
+
+
+/* Compact vitals attached directly to the hotbar. */
+#game-menu #vitals {
+  position:absolute; left:0; right:0; top:auto;
+  bottom:calc(100% + 4px); transform:none; width:100%;
+  height:25px; box-sizing:border-box; padding:3px 6px;
+  display:flex; align-items:center; gap:7px;
+  border:1px solid #75634e; border-radius:6px;
+  background:rgba(20,18,16,.88); pointer-events:none;
+}
+#game-menu #vitals .vital { flex:1 1 0; min-width:0; width:auto; height:100%; gap:4px; }
+#game-menu #vitals .vital-icon { flex:0 0 12px; height:auto; font-size:11px; line-height:1; }
+#game-menu #vitals .vital-track { flex:1 1 0; min-width:0; width:auto; height:7px; display:block; }
+#game-menu #vitals .vital-fill { display:block; height:100%; width:100%; }
+.admin-tools select:disabled { opacity:.65; }
+
+
+/* Keep the two survival meters in one compact horizontal row. */
+#game-menu #vitals {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  gap:8px;
+}
+#game-menu #vitals .vital {
+  display:flex;
+  flex:1 1 0;
+  flex-direction:row;
+  align-items:center;
+  min-width:0;
+  width:auto;
+  height:100%;
+  gap:5px;
+}
+#game-menu #vitals .vital-icon {
+  display:block;
+  flex:0 0 13px;
+  width:13px;
+  height:auto;
+  line-height:1;
+  text-align:center;
+}
+#game-menu #vitals .vital-track {
+  display:block;
+  flex:1 1 0;
+  min-width:0;
+  width:auto;
+  height:7px;
+}
+#game-menu #vitals .vital-fill {
+  display:block;
+  height:100%;
+  transition:width .2s ease;
+}
+.menu-panel {
+  transform:translate(-50%,-20%);
+}
+
+
+/* Prevent the temporary pre-hotbar health layout from flashing during startup. */
+body.ui-booting #health-hud > #health-open,
+body.ui-booting #health-hud > #vitals,
+body.ui-booting #game-menu {
+  visibility:hidden !important;
+}
+
+
+/* Компактные эмодзи-кнопки действий в списке инвентаря */
+.inventory-inspect-button,
+.inventory-use-button {
+  width: 27px;
+  height: 24px;
+  min-width: 27px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #756247;
+  border-radius: 4px;
+  background: #332b22;
+  color: #f0d8b3;
+  font-size: 15px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.inventory-inspect-button:active,
+.inventory-use-button:active { background: #66513a; }
+
+
+/* Все действия в строке инвентаря имеют одинаковый размер и интервал. */
+.inventory-inspect-button,
+.inventory-use-button,
+.inventory-destroy-button {
+  box-sizing: border-box;
+  width: 27px;
+  min-width: 27px;
+  max-width: 27px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  margin: 0;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 27px;
+  border: 1px solid #756247;
+  border-radius: 4px;
+  background: #332b22;
+  color: #f0d8b3;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.inventory-inspect-button:active,
+.inventory-use-button:active,
+.inventory-destroy-button:active { background: #66513a; }
+.inventory-list-item { column-gap: 8px; }
+
+
+/* Item description context menu and aligned inventory action controls. */
+.inventory-list-item {
+  flex-wrap: nowrap;
+  column-gap: 8px;
+}
+.inventory-list-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inventory-inspect-button,
+.inventory-use-button,
+.inventory-destroy-button {
+  box-sizing: border-box;
+  width: 27px;
+  min-width: 27px;
+  max-width: 27px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 27px;
+  display: inline-grid;
+  place-items: center;
+  justify-content: center;
+  align-content: center;
+  text-align: center;
+  line-height: 24px;
+  font-family: Arial, "Noto Color Emoji", "Apple Color Emoji", sans-serif;
+  font-size: 14px;
+  vertical-align: middle;
+}
+.inventory-destroy-button {
+  font-size: 13px;
+  text-indent: 0;
+  transform: none;
+}
+.inventory-item-context-menu {
+  position: fixed;
+  z-index: 10100;
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  padding: 12px 34px 12px 12px;
+  border: 1px solid #88704f;
+  border-radius: 6px;
+  background: rgba(23, 20, 17, .98);
+  box-shadow: 0 5px 18px #000d;
+  color: #d8c8ad;
+}
+.inventory-item-context-title {
+  display: block;
+  margin-bottom: 6px;
+  color: #e0c49b;
+  font-size: 12px;
+}
+.inventory-item-context-description {
+  margin: 0;
+  color: #c8b99f;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.inventory-item-context-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d8c8ad;
+  font-size: 22px;
+  line-height: 22px;
+}
+
+
+/* Сблизить кнопки действий с удалением, не меняя расстояния между названием и количеством. */
+.inventory-list-item > .inventory-inspect-button,
+.inventory-list-item > .inventory-use-button,
+.inventory-list-item > .inventory-destroy-button {
+  margin-left: -5px;
+}
+
+
+/* Phone layout: compact typography and panels sized to the visible viewport. */
+@media (max-width: 600px) {
+  #game-menu {
+    bottom: max(6px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 8px);
+    gap: 3px;
+    padding: 4px;
+  }
+  #game-menu .hotbar-button {
+    width: clamp(31px, 9.2vw, 39px);
+    height: 39px;
+    font-size: 17px;
+  }
+  #game-menu .health-summary {
+    flex-basis: 36px;
+    width: 36px;
+    height: 39px;
+  }
+  #game-menu #vitals {
+    bottom: calc(100% + 4px);
+    height: 23px;
+    padding: 3px 6px;
+  }
+  #game-menu #vitals .vital-icon { font-size: 10px; }
+  .menu-panel {
+    left: 6px;
+    right: 6px;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px);
+    transform: none;
+    width: auto;
+    max-width: none;
+    height: min(66dvh, 520px);
+    max-height: calc(100dvh - env(safe-area-inset-top) - 92px);
+    padding: 10px;
+    border-radius: 7px;
+    overscroll-behavior: contain;
+  }
+  .menu-panel-head { padding-bottom: 7px; font-size: 11px; }
+  .menu-panel-content { padding-top: 9px; font-size: 10px; line-height: 1.4; }
+  .character-tabs { gap: 4px; margin-bottom: 9px; }
+  .character-tab { min-height: 34px; padding: 7px 3px; font-size: 10px; }
+  .character-stat { margin-bottom: 8px; }
+  .character-stat-head { margin-bottom: 4px; font-size: 10px; }
+  .equipment-grid { gap: 5px; }
+  .equipment-slot { min-height: 58px; padding: 4px 2px; font-size: 9px; }
+  .equipment-icon { font-size: 18px; }
+  .equipment-slot small { font-size: 8px; }
+  .inventory-info { margin-bottom: 6px; font-size: 8px; letter-spacing: .5px; }
+  .inventory-grid { gap: 4px; }
+  .inventory-list { gap: 3px; }
+  .inventory-list-item { min-height: 28px; padding: 2px 5px; column-gap: 6px; }
+  .inventory-list-name, .inventory-list-amount { font-size: 9px; }
+  .inventory-list-number, .inventory-list-empty { font-size: 8px; }
+  .inventory-item-description { font-size: 9px; line-height: 1.35; }
+  .inventory-item-context-menu { padding: 10px 30px 10px 10px; }
+  .inventory-item-context-title { font-size: 11px; }
+  .inventory-item-context-description { font-size: 10px; }
+  .craft-list { gap: 5px; }
+  .craft-row { min-height: 48px; gap: 6px; padding: 5px; }
+  .craft-icon { width: 27px; font-size: 20px; }
+  .craft-info strong { font-size: 10px; }
+  .craft-info small { font-size: 8px; }
+  .craft-button { padding: 6px 7px; font-size: 9px; }
+  .condition-list { padding: 6px 2px; gap: 6px; }
+  .condition-title { font-size: 10px; }
+  .condition-row { grid-template-columns: 38px minmax(0, 1fr) 30px; gap: 5px; font-size: 9px; }
+  .condition-row b { font-size: 9px; }
+  #object-context {
+    max-width: calc(100vw - 16px);
+    max-height: min(58dvh, 360px);
+    padding: 10px;
+    font-size: 11px;
+    transform: none;
+    transform-origin: top left;
+  }
+  .resource-action { padding: 8px; font-size: 11px; }
+  #trade-inbox { left: 6px; top: max(6px, env(safe-area-inset-top)); width: calc(100vw - 12px); font-size: 10px; }
+  .trade-offer { padding: 8px; }
+  .trade-offer button { min-height: 32px; padding: 6px 8px; font-size: 10px; }
+  .trade-item-row { gap: 6px; font-size: 10px; }
+  .trade-item-row input { width: 48px; min-width: 48px; padding: 5px; font-size: 12px; }
+  .player-action-controls { right: 8px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 54px); gap: 5px; }
+  .player-action-button { width: 38px; height: 38px; font-size: 19px; }
+  #resource-toast { max-width: calc(100vw - 24px); padding: 7px 10px; font-size: 12px; }
+}
+@media (max-width: 380px) {
+  #game-menu .hotbar-button { width: 31px; height: 37px; font-size: 16px; }
+  #game-menu .health-summary { flex-basis: 33px; width: 33px; height: 37px; }
+  .menu-panel { padding: 8px; }
+  .equipment-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+
+/* Equipment: framed loadout header and tactile gear slots. */
+.equipment-overview {
+  display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:10px 11px;
+  border:1px solid #66533d;border-radius:6px;
+  background:linear-gradient(115deg,rgba(66,52,36,.72),rgba(27,23,19,.96));
+  box-shadow:inset 0 1px rgba(232,204,161,.07),0 3px 10px #0005;
+}
+.equipment-overview-mark {
+  width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;
+  border:1px solid #806a4b;border-radius:5px;background:#1a1713;
+  color:#d4b17e;font-size:22px;
+}
+.equipment-overview-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.equipment-overview-copy strong{color:#e7cda5;font-size:10px;letter-spacing:.8px}
+.equipment-overview-copy span{color:#9d907e;font-size:9px}
+.equipment-overview-count{color:#f0d8b3;font-size:17px;font-weight:bold;font-variant-numeric:tabular-nums}
+.equipment-overview-count small{color:#857663;font-size:10px;font-weight:normal}
+.equipment-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.equipment-slot {
+  position:relative;min-width:0;min-height:94px;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:7px 5px;border:1px solid #514638;border-radius:6px;
+  background:linear-gradient(145deg,#29231d,#191613);
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 2px 5px #0004;
+  text-align:center;overflow:hidden;
+}
+.equipment-slot.is-interactive{border-color:#826b4c;background:linear-gradient(145deg,#33291f,#1d1915)}
+.equipment-slot.is-equipped{border-color:#a18459;background:linear-gradient(145deg,#443522,#211b15);box-shadow:inset 0 0 0 1px #b8945630,0 2px 7px #0006}
+.equipment-slot.is-locked{opacity:.72}
+.equipment-slot-type{position:absolute;top:5px;left:6px;color:#8c7b65;font-size:7px;letter-spacing:.7px}
+.equipment-slot.is-equipped .equipment-slot-type{color:#d1ad76}
+.equipment-icon{width:36px;height:34px;display:grid;place-items:center;margin-top:8px;color:#d6bd95;font-size:25px;line-height:1;text-shadow:0 2px 5px #000}
+.equipment-slot-name{color:#d9c7aa;font-size:10px;font-weight:bold}
+.equipment-slot small{max-width:100%;color:#918574;font-size:8px;line-height:1.2;overflow-wrap:anywhere}
+.equipment-slot.is-equipped small{color:#e0c49b}
+.equipment-footnote{margin-top:10px;padding:8px 9px;border-left:2px solid #806744;background:#211c17;color:#9e907d;font-size:9px;line-height:1.4}
+@media(max-width:600px){
+  .equipment-overview{gap:8px;margin-bottom:9px;padding:8px}
+  .equipment-overview-mark{width:30px;height:30px;flex-basis:30px;font-size:19px}
+  .equipment-overview-copy strong{font-size:9px;letter-spacing:.45px}
+  .equipment-grid{gap:6px}
+  .equipment-slot{min-height:83px;padding:6px 3px}
+  .equipment-icon{width:30px;height:29px;font-size:22px}
+  .equipment-slot-name{font-size:9px}
+  .equipment-slot small{font-size:7px}
+  .equipment-footnote{margin-top:8px;padding:7px;font-size:8px}
+}
+@media(max-width:380px){
+  .equipment-grid{gap:5px}
+  .equipment-slot{min-height:78px}
+  .equipment-slot-type{font-size:6px}
+  .equipment-slot-name{font-size:8px}
+}
+
+
+/* Equipment panel refresh: a clear active loadout and quieter reserved slots. */
+.loadout-banner {
+  display:flex;align-items:center;gap:11px;margin:2px 0 16px;padding:12px;
+  border:1px solid #766044;border-radius:7px;
+  background:linear-gradient(125deg,#3a2d20 0%,#262019 48%,#191613 100%);
+  box-shadow:inset 0 1px #d9bd8b18,0 5px 14px #0005;
+}
+.loadout-banner-emblem {
+  width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;
+  border:1px solid #92744d;border-radius:6px;background:#171512;
+  color:#d9b77f;font-size:25px;text-shadow:0 2px 6px #000;
+}
+.loadout-banner-text{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.loadout-banner-text span{color:#ead5b1;font-size:10px;font-weight:700;letter-spacing:1px}
+.loadout-banner-text small{color:#a99a83;font-size:9px}
+.loadout-counter{display:flex;align-items:baseline;gap:2px;color:#a99980}
+.loadout-counter strong{color:#f0d3a1;font-size:23px;font-variant-numeric:tabular-nums}
+.loadout-counter span{font-size:11px}
+.loadout-counter small{display:none}
+.loadout-section-heading{display:flex;align-items:center;gap:9px;margin:0 0 8px;color:#c8ad82;font-size:9px;font-weight:700;letter-spacing:1px}
+.loadout-section-heading i{height:1px;flex:1;background:linear-gradient(90deg,#66543d,transparent)}
+.loadout-active-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.loadout-slot {
+  position:relative;min-width:0;min-height:132px;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:10px 5px 9px;border:1px solid #66543d;border-radius:6px;
+  background:linear-gradient(150deg,#30271e,#1b1814 75%);
+  color:#d9c7aa;text-align:center;overflow:hidden;
+  box-shadow:inset 0 1px #fff1,0 3px 8px #0005;
+}
+.loadout-slot::before{content:"";position:absolute;inset:3px;border:1px solid #b3945b20;border-radius:4px;pointer-events:none}
+.loadout-slot.has-item{border-color:#b08c58;background:linear-gradient(150deg,#51402a,#211b15 78%)}
+.loadout-slot-state{position:absolute;top:8px;left:0;right:0;color:#94836b;font-size:7px;letter-spacing:.8px}
+.loadout-slot.has-item .loadout-slot-state{color:#e0bd82}
+.loadout-slot-art{width:48px;height:47px;display:grid;place-items:center;margin-top:10px;color:#c6ae89;font-size:34px;line-height:1;text-shadow:0 3px 7px #000}
+.loadout-slot.has-item .loadout-slot-art{color:#f0d6a9}
+.loadout-slot strong{max-width:100%;color:#e2d0b1;font-size:10px;line-height:1.2}
+.loadout-slot small{max-width:100%;color:#9c8d77;font-size:8px;line-height:1.2;overflow-wrap:anywhere}
+.loadout-slot.has-item small{color:#e0c18f}
+.loadout-slot-corner{position:absolute;right:7px;bottom:5px;color:#806a4a;font-size:9px;opacity:.65}
+.loadout-slot:active{transform:translateY(1px);filter:brightness(1.15)}
+.reserve-heading{margin-top:17px}
+.loadout-reserve-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.loadout-reserve-slot {
+  min-width:0;min-height:55px;box-sizing:border-box;display:grid;
+  grid-template-columns:25px minmax(0,1fr);grid-template-rows:auto auto;
+  align-content:center;align-items:center;column-gap:6px;padding:6px 7px;
+  border:1px solid #3e3932;border-radius:5px;background:linear-gradient(120deg,#25211c,#1a1815);
+  color:#b0a28d;opacity:.78;
+}
+.loadout-reserve-art{grid-row:1/3;display:grid;place-items:center;color:#8c7b63;font-size:19px}
+.loadout-reserve-slot span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
+.loadout-reserve-slot small{color:#6f665b;font-size:6px;letter-spacing:.55px}
+.loadout-hint{display:flex;align-items:center;gap:7px;margin-top:12px;padding:8px 9px;border-left:2px solid #8b7048;background:#211c17;color:#a99a84;font-size:9px;line-height:1.35}
+.loadout-hint span{color:#d0ad77;font-size:13px}
+@media(max-width:600px){
+  .loadout-banner{gap:8px;margin-bottom:12px;padding:9px}
+  .loadout-banner-emblem{width:34px;height:34px;flex-basis:34px;font-size:21px}
+  .loadout-banner-text span{font-size:9px;letter-spacing:.65px}
+  .loadout-banner-text small{font-size:8px}
+  .loadout-counter strong{font-size:20px}
+  .loadout-active-grid{gap:5px}
+  .loadout-slot{min-height:112px;padding:8px 3px}
+  .loadout-slot-art{width:38px;height:39px;font-size:28px}
+  .loadout-slot strong{font-size:9px}
+  .loadout-slot small{font-size:7px}
+  .loadout-reserve-grid{gap:5px}
+  .loadout-reserve-slot{min-height:48px;grid-template-columns:19px minmax(0,1fr);column-gap:4px;padding:5px}
+  .loadout-reserve-art{font-size:16px}
+  .loadout-reserve-slot span:nth-child(2){font-size:8px}
+  .loadout-reserve-slot small{font-size:5.5px}
+}
+@media(max-width:360px){
+  .loadout-slot{min-height:103px}
+  .loadout-slot-state{font-size:6px;letter-spacing:.45px}
+  .loadout-slot strong{font-size:8px}
+  .loadout-reserve-slot{grid-template-columns:16px minmax(0,1fr);padding:4px}
+}
+
+/* World-style paper-doll equipment layout. */
+.wow-loadout-head{display:flex;align-items:center;justify-content:space-between;margin:1px 0 12px;padding:10px 12px;border:1px solid #69563d;border-radius:6px;background:linear-gradient(110deg,#3b3024,#211c17 72%);box-shadow:inset 0 1px #e6cda51a,0 3px 9px #0006}
+.wow-loadout-head>div{display:flex;flex-direction:column;gap:3px}
+.wow-kicker{color:#a88b60;font-size:8px;letter-spacing:1.5px}
+.wow-loadout-head strong{color:#ead4ad;font-size:14px;letter-spacing:.3px}
+.wow-equipped-count{color:#f0d2a0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.wow-equipped-count small{color:#95836a;font-size:10px;font-weight:400}
+.wow-loadout-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(116px,1.05fr) minmax(0,1fr);gap:9px;align-items:center;padding:12px 8px;border:1px solid #514638;border-radius:7px;background:radial-gradient(ellipse at 50% 42%,#3b3024 0%,#211c17 48%,#171512 100%);box-shadow:inset 0 0 22px #0008}
+.wow-gear-column{display:flex;flex-direction:column;gap:8px;min-width:0}
+.wow-gear-slot{position:relative;box-sizing:border-box;width:100%;min-width:0;min-height:72px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #51483d;border-radius:5px;background:linear-gradient(145deg,#302a22,#171512);color:#c7b79e;text-align:center;box-shadow:inset 0 1px #ffffff0b,0 2px 5px #0008}
+.wow-gear-slot.wow-slot-active{border-color:#90734c;background:linear-gradient(145deg,#423421,#211a14)}
+.wow-gear-slot.has-item{border-color:#d0a866;background:linear-gradient(145deg,#5a4328,#292016);box-shadow:inset 0 0 0 1px #d6b57b30,0 0 10px #bd96522b}
+.wow-gear-slot:disabled{opacity:.72;cursor:default}
+.wow-gear-icon{width:34px;height:32px;display:grid;place-items:center;color:#c5ad88;font-size:25px;line-height:1;text-shadow:0 2px 5px #000}
+.wow-gear-slot.has-item .wow-gear-icon{color:#f1d8ac}
+.wow-gear-label{max-width:100%;color:#e0cfb2;font-size:9px;font-weight:700;line-height:1.15}
+.wow-gear-slot small{max-width:100%;overflow-wrap:anywhere;color:#8f816e;font-size:7px;line-height:1.15}
+.wow-gear-slot.has-item small{color:#e0c18f}
+.wow-paperdoll{position:relative;min-width:0;min-height:350px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.wow-paperdoll-glow{position:absolute;top:12%;bottom:12%;left:5%;right:5%;border-radius:50%;background:radial-gradient(ellipse,#b08a5130 0%,#8a69331a 45%,transparent 72%);filter:blur(8px)}
+.wow-paperdoll-figure{position:relative;z-index:1;width:100%;max-width:148px;height:300px;filter:drop-shadow(0 5px 5px #0009)}
+.wow-paperdoll-caption{position:relative;z-index:1;margin-top:4px;color:#907e64;font-size:7px;letter-spacing:1px;text-align:center}
+.wow-loadout-foot{margin-top:10px;padding:8px 10px;border-left:2px solid #9a794d;background:#211c17;color:#aa9a82;font-size:9px;line-height:1.4}
+.wow-loadout-foot span{color:#d6b77f}
+@media(max-width:600px){
+ .wow-loadout-head{margin-bottom:9px;padding:8px 10px}
+ .wow-loadout-stage{grid-template-columns:minmax(0,1fr) minmax(94px,.95fr) minmax(0,1fr);gap:5px;padding:8px 5px}
+ .wow-gear-column{gap:6px}
+ .wow-gear-slot{min-height:62px;padding:4px 2px}
+ .wow-gear-icon{width:28px;height:26px;font-size:21px}
+ .wow-gear-label{font-size:8px}
+ .wow-gear-slot small{font-size:6px}
+ .wow-paperdoll{min-height:305px}
+ .wow-paperdoll-figure{height:265px;max-width:122px}
+ .wow-loadout-foot{font-size:8px}
+}
+@media(max-width:360px){
+ .wow-loadout-stage{grid-template-columns:minmax(0,1fr) minmax(82px,.9fr) minmax(0,1fr);gap:4px;padding:6px 3px}
+ .wow-gear-slot{min-height:57px}
+ .wow-gear-label{font-size:7px}
+ .wow-paperdoll{min-height:280px}
+ .wow-paperdoll-figure{height:240px}
+}
+
+
+/* Compact equipment paper-doll: all slots visible without inner scrolling. */
+.menu-panel:has(.wow-loadout-stage) {
+  height: auto !important;
+  max-height: min(76dvh, 520px) !important;
+  overflow: hidden !important;
+  padding: 8px !important;
+  display: flex;
+  flex-direction: column;
+}
+.menu-panel:has(.wow-loadout-stage) .menu-panel-content {
+  min-height: 0;
+  overflow: hidden !important;
+  padding-top: 6px;
+  line-height: 1.2;
+}
+.menu-panel:has(.wow-loadout-stage) .character-tabs {
+  flex: 0 0 auto;
+  margin: 0 0 6px;
+  gap: 5px;
+}
+.menu-panel:has(.wow-loadout-stage) .character-tab {
+  min-height: 27px;
+  padding: 4px 5px;
+  font-size: 10px;
+}
+.wow-loadout-stage {
+  min-height: 0;
+  height: min(48dvh, 330px);
+  box-sizing: border-box;
+  padding: 5px 4px;
+  gap: 5px;
+  grid-template-columns: minmax(0,1fr) minmax(76px,.82fr) minmax(0,1fr);
+}
+.wow-gear-column { gap: 4px; justify-content: center; }
+.wow-gear-slot {
+  min-height: 0;
+  height: clamp(29px, 5.7dvh, 43px);
+  padding: 2px 1px;
+  gap: 1px;
+  border-radius: 4px;
+}
+.wow-gear-icon {
+  width: 18px;
+  height: 16px;
+  font-size: 14px;
+}
+.wow-gear-label { font-size: 7px; line-height: 1.05; }
+.wow-gear-slot small { font-size: 5.5px; line-height: 1; }
+.wow-paperdoll {
+  min-height: 0;
+  height: 100%;
+  justify-content: center;
+}
+.wow-paperdoll-figure {
+  width: 100%;
+  height: 88%;
+  max-width: 100px;
+  max-height: 245px;
+  object-fit: contain;
+}
+.wow-paperdoll-glow { top: 8%; bottom: 8%; }
+.wow-paperdoll-caption { display: none; }
+@media (max-width: 600px) {
+  .menu-panel:has(.wow-loadout-stage) {
+    left: 6px;
+    right: 6px;
+    width: auto;
+    max-width: none;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px);
+    transform: none;
+    max-height: min(76dvh, calc(100dvh - env(safe-area-inset-top) - 68px)) !important;
+  }
+  .wow-loadout-stage {
+    height: min(48dvh, 330px);
+    grid-template-columns: minmax(0,1fr) minmax(76px,.82fr) minmax(0,1fr);
+    gap: 4px;
+    padding: 4px 2px;
+  }
+  .wow-gear-column { gap: 3px; }
+  .wow-gear-slot { height: clamp(25px, 5.3dvh, 38px); }
+  .wow-gear-label { font-size: 6.5px; }
+  .wow-gear-slot small { font-size: 5px; }
+  .wow-paperdoll-figure { height: 86%; max-width: 88px; }
+}
+@media (max-height: 420px) {
+  .wow-loadout-stage { height: 43dvh; }
+  .wow-gear-slot { height: clamp(25px, 5dvh, 32px); }
+}
+
+
+/* Anatomical paper-doll placement: head above, matching hands beside the body. */
+.wow-loadout-stage {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(76px,.82fr) minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr);
+  grid-template-areas:
+    ". head ."
+    "left figure right";
+  align-items: stretch;
+  column-gap: 8px;
+  row-gap: 5px;
+}
+.wow-gear-head-position {
+  grid-area: head;
+  width: min(100%, 104px);
+  justify-self: center;
+}
+.wow-gear-left { grid-area: left; }
+.wow-gear-right { grid-area: right; }
+.wow-paperdoll { grid-area: figure; }
+.wow-gear-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+.wow-gear-head-position .wow-gear-slot {
+  height: clamp(27px, 5dvh, 36px);
+}
+.wow-gear-column .wow-gear-slot {
+  height: clamp(25px, 5dvh, 36px);
+}
+.wow-gear-left .wow-gear-slot[data-hand="leftHand"],
+.wow-gear-right .wow-gear-slot[data-hand="rightHand"] {
+  border-color: #b18b55;
+  background: linear-gradient(145deg,#493821,#211a14);
+}
+@media (max-width: 600px) {
+  .wow-loadout-stage {
+    grid-template-columns: minmax(0,1fr) minmax(76px,.82fr) minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr);
+    column-gap: 4px;
+    row-gap: 3px;
+  }
+  .wow-gear-head-position { width: min(100%, 88px); }
+  .wow-gear-head-position .wow-gear-slot {
+    height: clamp(24px, 4.6dvh, 32px);
+  }
+  .wow-gear-column { gap: 3px; }
+  .wow-gear-column .wow-gear-slot {
+    height: clamp(23px, 4.7dvh, 33px);
+  }
+}
+
+
+/* Shared panel geometry: every menu window matches the character status panel. */
+.menu-panel,
+.menu-panel:has(.wow-loadout-stage) {
+  left: 12px;
+  right: auto;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px);
+  width: min(560px, calc(100vw - 24px));
+  max-width: none;
+  height: auto;
+  max-height: min(470px, calc(100dvh - 110px));
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 8px;
+  overflow-y: auto;
+}
+.menu-panel:has(.wow-loadout-stage) {
+  height: auto !important;
+  max-height: min(470px, calc(100dvh - 110px)) !important;
+  overflow-y: auto !important;
+  padding: 12px !important;
+}
+@media (max-width: 600px) {
+  .menu-panel,
+  .menu-panel:has(.wow-loadout-stage) {
+    left: 12px;
+    right: auto;
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 54px);
+    width: min(360px, calc(100vw - 24px));
+    max-width: none;
+    height: min(66dvh, 520px);
+    max-height: calc(100dvh - env(safe-area-inset-top) - 92px);
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 7px;
+  }
+  .menu-panel:has(.wow-loadout-stage) {
+    height: min(66dvh, 520px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 92px) !important;
+    overflow-y: auto !important;
+    padding: 10px !important;
+  }
+}
+
+
+/* Panel visibility and scrolling only.
+   Position and outer size are copied from #health-panel in menu.js. */
+.menu-panel[hidden] {
+  display: none !important;
+}
+.menu-panel:not([hidden]) {
+  display: flex !important;
+  flex-direction: column;
+  overflow: hidden !important;
+}
+.menu-panel:not([hidden]) .menu-panel-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+
+/* Редактор внешности и живой предпросмотр игровой модели */
+.appearance-settings-entry,.appearance-editor{display:flex;flex-direction:column;gap:9px;color:#e3d2b5;font-size:11px}
+.appearance-settings-entry p{margin:0;color:#b8a88e}
+.appearance-settings-entry button,.appearance-editor>button{padding:10px;border:1px solid #8a704f;border-radius:5px;background:#493a2a;color:#f1d9b5;font-weight:700}
+.appearance-editor{gap:8px}
+.appearance-preview-wrap{display:flex;align-items:center;justify-content:space-around;gap:10px;padding:7px;border:1px solid #514537;border-radius:6px;background:radial-gradient(ellipse,#3a3025,#191613)}
+#appearance-preview{width:clamp(112px,36vw,160px);height:auto;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:transparent}
+.appearance-preview-wrap label{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;color:#d5c09d}
+.appearance-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.appearance-fields label{display:flex;flex-direction:column;gap:3px;min-width:0;color:#cbb898;font-size:10px}
+.appearance-fields select,.appearance-preview-wrap select{width:100%;min-width:0;padding:7px 5px;border:1px solid #66543f;border-radius:4px;background:#211d19;color:#eee0c7;font-size:10px}
+.appearance-preview-note{margin:0;color:#9c8e79;font-size:9px;line-height:1.35}
+#appearance-save-status{min-height:15px;color:#c8d5a8;font-size:10px}
+.appearance-editor [hidden]{display:none!important}
+@media(max-width:360px){.appearance-fields{gap:5px}.appearance-fields select{font-size:9px;padding:6px 3px}.appearance-preview-wrap{gap:6px}}
+
 
 /* Stable character-tab geometry and a non-scrolling appearance editor. */
 .menu-panel:not([hidden]) .character-tabs{
-  display:flex;
-  align-items:stretch;
-  flex:0 0 36px;
-  height:36px;
-  min-height:36px;
-  margin:0 0 10px;
-  gap:6px;
+  display:flex;align-items:stretch;flex:0 0 36px;height:36px;min-height:36px;margin:0 0 10px;gap:6px;
 }
 .menu-panel:not([hidden]) .character-tab{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex:1 1 0;
-  height:36px !important;
-  min-height:36px !important;
-  max-height:36px;
-  box-sizing:border-box;
-  padding:0 5px !important;
-  line-height:1;
+  display:flex;align-items:center;justify-content:center;flex:1 1 0;height:36px!important;min-height:36px!important;max-height:36px;box-sizing:border-box;padding:0 5px!important;line-height:1;
 }
 .menu-panel:has(.appearance-editor){
-  max-height:min(520px,calc(100dvh - env(safe-area-inset-top) - 110px)) !important;
-  overflow:hidden !important;
+  max-height:min(520px,calc(100dvh - env(safe-area-inset-top) - 110px))!important;overflow:hidden!important;
 }
-.menu-panel:has(.appearance-editor) .menu-panel-content{
-  overflow:hidden !important;
-  overscroll-behavior:none;
-  padding-top:6px;
-}
+.menu-panel:has(.appearance-editor) .menu-panel-content{overflow:hidden!important;overscroll-behavior:none;padding-top:6px}
 .appearance-editor{gap:6px}
 .appearance-preview-wrap{min-height:112px;max-height:120px;padding:4px 7px;gap:8px}
 #appearance-preview{width:clamp(92px,30vw,126px);max-height:112px}
