@@ -132,7 +132,12 @@ class Desert extends Phaser.Scene{
   const canvas=document.createElement('canvas');
   canvas.width=1280;canvas.height=1280;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  ctx.drawImage(source,0,0);
+  // Уменьшаем каждый кадр на несколько пикселей и добавляем прозрачный
+  // верхний запас: волосы больше не касаются края 160x160 ячейки.
+  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+   const x=col*160,y=row*160;
+   ctx.drawImage(source,x,y,160,160,x+3,y+7,154,146);
+  }
   const image=ctx.getImageData(0,0,1280,1280),pixels=image.data;
   this.heroFrameOrigins=[];
   const fw=160,fh=160,size=fw*fh;
@@ -185,6 +190,17 @@ class Desert extends Phaser.Scene{
   ctx.putImageData(image,0,0);
   if(this.textures.exists('hero_walk_8dir_clean'))this.textures.remove('hero_walk_8dir_clean');
   this.textures.addSpriteSheet('hero_walk_8dir_clean',canvas,{frameWidth:fw,frameHeight:fh});
+  this.heroPreviewAtlas=canvas;
+  window.StoicismRenderHeroPreview=(targetCanvas,direction='down',frame=0)=>{
+   if(!targetCanvas||!this.heroPreviewAtlas)return false;
+   const rows={down:0,down_right:1,right:2,up_right:3,up:4,up_left:5,left:6,down_left:7};
+   const row=rows[direction]??0,col=((Math.floor(frame)%8)+8)%8;
+   const previewContext=targetCanvas.getContext('2d');
+   previewContext.clearRect(0,0,targetCanvas.width,targetCanvas.height);
+   previewContext.imageSmoothingEnabled=false;
+   previewContext.drawImage(this.heroPreviewAtlas,col*fw,row*fh,fw,fh,0,0,targetCanvas.width,targetCanvas.height);
+   return true;
+  };
   return this.textures.exists('hero_walk_8dir_clean');
  }
  create(){
