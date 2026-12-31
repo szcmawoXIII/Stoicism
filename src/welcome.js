@@ -14,6 +14,18 @@ if (versionLabel && buildTime) {
 const nicknamePanel = document.getElementById('nickname-panel');
 const nicknameInput = document.getElementById('nickname-input');
 const nicknameSubmit = document.getElementById('nickname-submit');
+const characterCreator = document.getElementById('character-creator');
+const characterCreateSubmit = document.getElementById('character-create-submit');
+const characterFields = {
+  gender: document.getElementById('character-gender'),
+  skinTone: document.getElementById('character-skin'),
+  hairStyle: document.getElementById('character-hair'),
+  hairColor: document.getElementById('character-hair-color'),
+  facialHair: document.getElementById('character-facial-hair'),
+  facialHairColor: document.getElementById('character-beard-color')
+};
+const facialHairField = document.getElementById('facial-hair-field');
+const beardColorField = document.getElementById('beard-color-field');
 const API_URL = 'https://ynknghqlaiawksuekgtx.supabase.co/functions/v1/stoicism-api';
 
 screen.style.backgroundImage = `url("${import.meta.env.BASE_URL}assets/ui/welcome-background.jpg")`;
@@ -37,15 +49,42 @@ function showError(message) {
   errorMessage.hidden = false;
 }
 
-async function startGame(profile, save) {
-  let startupPhase = 'загрузка состояния персонажа с сервера';
+let pendingStart = null;
+
+function updateFacialHairVisibility() {
+  const female = characterFields.gender.value === 'female';
+  facialHairField.hidden = female;
+  beardColorField.hidden = female;
+  if (female) characterFields.facialHair.value = 'none';
+  else if (characterFields.facialHair.value === 'none') characterFields.facialHair.value = 'short_beard';
+}
+characterFields.gender.addEventListener('change', updateFacialHairVisibility);
+
+function showCharacterCreator(profile, save, characterResult) {
+  pendingStart = { profile, save };
+  enterButton.hidden = true;
+  nicknamePanel.hidden = true;
+  characterCreator.hidden = false;
+  characterCreateSubmit.disabled = false;
+  const saved = characterResult.character?.appearance || {};
+  characterFields.gender.value = saved.gender || 'male';
+  characterFields.skinTone.value = saved.skinTone || 'olive';
+  characterFields.hairStyle.value = saved.hairStyle || 'short_01';
+  characterFields.hairColor.value = saved.hairColor || 'dark_brown';
+  characterFields.facialHair.value = saved.facialHair || 'short_beard';
+  characterFields.facialHairColor.value = saved.facialHairColor || 'dark_brown';
+  updateFacialHairVisibility();
+}
+
+async function launchGame(profile, save, characterResult) {
+  let startupPhase = 'запуск игрового движка';
   enterButton.disabled = true;
   nicknameSubmit.disabled = true;
+  characterCreateSubmit.disabled = true;
   try {
     const telegram = window.Telegram?.WebApp;
     telegram?.ready();
     telegram?.expand();
-    const characterResult = await api('character_load');
     window.StoicismSession = { apiUrl: API_URL, session: authSession, profile, save, character: characterResult.character, characterUpdatedAt: characterResult.character?.updated_at || null, api };
     document.body.classList.add('ui-booting');
     screen.hidden = true;
@@ -54,7 +93,6 @@ async function startGame(profile, save) {
     await import('./main.js');
     startupPhase = 'загрузка интерфейса здоровья';
     await import('./health-hud.js');
-    startupPhase = 'восстановление состояния персонажа';
     window.StoicismHealth?.loadPersistedState(window.StoicismSession.character);
     window.StoicismCharacterSave?.();
     startupPhase = 'загрузка меню';
@@ -63,14 +101,68 @@ async function startGame(profile, save) {
     console.error('Не удалось запустить Stoicism:', error);
     document.body.classList.remove('game-active', 'ui-booting');
     screen.hidden = false;
+    characterCreator.hidden = false;
     const reason = String(error?.message || error || 'неизвестная ошибка').slice(0, 240);
     window.StoicismLastStartupError = { phase: startupPhase, message: reason, at: new Date().toISOString() };
     console.error('Этап запуска Stoicism:', window.StoicismLastStartupError);
     showError(`Сбой: ${startupPhase}. Причина: ${reason}`);
     enterButton.disabled = false;
     nicknameSubmit.disabled = false;
+    characterCreateSubmit.disabled = false;
   }
 }
+
+async function startGame(profile, save) {
+  const startupPhase = 'загрузка состояния персонажа с сервера';
+  enterButton.disabled = true;
+  nicknameSubmit.disabled = true;
+  try {
+    const telegram = window.Telegram?.WebApp;
+    telegram?.ready();
+    telegram?.expand();
+    const characterResult = await api('character_load');
+    if (!characterResult.character?.appearance) {
+      showCharacterCreator(profile, save, characterResult);
+      return;
+    }
+    await launchGame(profile, save, characterResult);
+  } catch (error) {
+    console.error('Не удалось подготовить персонажа:', error);
+    const reason = String(error?.message || error || 'неизвестная ошибка').slice(0, 240);
+    window.StoicismLastStartupError = { phase: startupPhase, message: reason, at: new Date().toISOString() };
+    showError(`Сбой: ${startupPhase}. Причина: ${reason}`);
+    enterButton.disabled = false;
+    nicknameSubmit.disabled = false;
+  }
+}
+
+characterCreateSubmit.addEventListener('click', async () => {
+  if (busy || !pendingStart) return;
+  busy = true;
+  characterCreateSubmit.disabled = true;
+  errorMessage.hidden = true;
+  try {
+    const gender = characterFields.gender.value;
+    const appearance = {
+      gender, race: 'human',
+      skinTone: characterFields.skinTone.value,
+      hairStyle: characterFields.hairStyle.value,
+      hairColor: characterFields.hairColor.value,
+      facialHair: gender === 'male' ? characterFields.facialHair.value : 'none',
+      facialHairColor: characterFields.facialHairColor.value
+    };
+    await api('appearance_save', { appearance });
+    const characterResult = await api('character_load');
+    const { profile, save } = pendingStart;
+    pendingStart = null;
+    busy = false;
+    await launchGame(profile, save, characterResult);
+  } catch (error) {
+    showError(error.message || 'Не удалось сохранить внешность.');
+    characterCreateSubmit.disabled = false;
+    busy = false;
+  }
+});
 
 enterButton.addEventListener('click', async () => {
   if (busy) return;
