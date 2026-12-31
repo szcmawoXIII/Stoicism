@@ -40,8 +40,9 @@ class Desert extends Phaser.Scene{
    return ({down:0,down_right:1,right:2,up_right:3,up:4,up_left:5,left:6,down_left:7})[direction]??0;
   }
   heroFrameOrigin(direction,frameIndex){
-   const base=this.heroFrameOrigins?.[frameIndex]??0.94;
-   // В направлении вправо-вниз силуэт визуально опущен на 3 экранных пикселя.
+   const row=Math.floor(frameIndex/8);
+   const base=this.heroFrameOrigins?.[row*8]??0.94;
+   // Сохраняем небольшую прежнюю поправку только для вправо-вниз.
    return direction==='down_right'?base-(3/(160*0.48)):base;
   }
   setHeroFrame(direction,frame=0){
@@ -127,33 +128,80 @@ class Desert extends Phaser.Scene{
    return false;
   }
 
-  // Очистка выполняется независимо для каждого кадра. Убираются
-  // отсоединённые артефакты, а точка опоры считается по нижнему пикселю.
+  // Готовим все кадры единым способом: ближайший сосед сохраняет пиксельные
+  // линии, а небольшой масштаб оставляет место для восстановления макушки.
   const canvas=document.createElement('canvas');
   canvas.width=1280;canvas.height=1280;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  // Уменьшаем каждый кадр на несколько пикселей и добавляем прозрачный
-  // верхний запас: волосы больше не касаются края 160x160 ячейки.
-  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
-   const x=col*160,y=row*160;
-   ctx.drawImage(source,x,y,160,160,x+3,y+7,154,146);
-  }
-  const image=ctx.getImageData(0,0,1280,1280),pixels=image.data;
-  this.heroFrameOrigins=[];
+  ctx.imageSmoothingEnabled=false;
   const fw=160,fh=160,size=fw*fh;
   for(let row=0;row<8;row++)for(let col=0;col<8;col++){
-   const mask=new Uint8Array(size),visited=new Uint8Array(size),components=[];
+   const x=col*fw,y=row*fh;
+   ctx.drawImage(source,x,y,fw,fh,x+3,y+7,154,146);
+  }
+
+  const image=ctx.getImageData(0,0,1280,1280),pixels=image.data;
+  const pixelIndex=(x,y)=>((y*1280+x)*4);
+  const rowFootBaselines=Array(8).fill(0);
+
+  // В исходных кадрах со второго направления волосы упираются в верхнюю
+  // границу ячейки. Достраиваем небольшой округлый верх из настоящей
+  // текстуры тех же волос, а не растягиваем весь спрайт по вертикали.
+  for(let row=2;row<8;row++)for(let col=0;col<8;col++){
    const x0=col*fw,y0=row*fh;
+   let minX=fw,maxX=-1,darkCount=0;
+   for(let y=7;y<=18;y++)for(let x=0;x<fw;x++){
+    const i=pixelIndex(x0+x,y0+y);
+    const r=pixels[i],g=pixels[i+1],b=pixels[i+2],a=pixels[i+3];
+    if(a>8&&r<125&&g<115&&b<105){
+     minX=Math.min(minX,x);maxX=Math.max(maxX,x);darkCount++;
+    }
+   }
+   if(darkCount<10||maxX<minX)continue;
+   const center=(minX+maxX)/2;
+   const halfWidth=(maxX-minX+1)/2;
+   for(let capY=0;capY<7;capY++){
+    const progress=(capY+1)/7;
+    const allowedHalf=Math.max(2,halfWidth*(0.54+0.46*progress));
+    const sourceY=14-capY;
+    const left=Math.max(0,Math.floor(center-allowedHalf));
+    const right=Math.min(fw-1,Math.ceil(center+allowedHalf));
+    for(let x=left;x<=right;x++){
+     if(Math.abs(x-center)>allowedHalf)continue;
+     const sourceIndex=pixelIndex(x0+x,y0+sourceY);
+     const alpha=pixels[sourceIndex+3];
+     if(alpha<=8)continue;
+     const r=pixels[sourceIndex],g=pixels[sourceIndex+1],b=pixels[sourceIndex+2];
+     // Копируем только волосы; кожа и фон не попадают в достроенную область.
+     if(r>145||g>135||b>125)continue;
+     const targetIndex=pixelIndex(x0+x,y0+capY);
+     pixels[targetIndex]=r;
+     pixels[targetIndex+1]=g;
+     pixels[targetIndex+2]=b;
+     pixels[targetIndex+3]=alpha;
+    }
+   }
+  }
+
+  // Удаляем все посторонние отдельные фрагменты внутри ячейки.
+  // В проблемных рядах это именно оторванные куски волос у нижней границы.
+  // Точку опоры берём по главному силуэту и одинаково для всех кадров ряда:
+  // шагающие ноги остаются на одной плоскости, не подпрыгивая над тенью.
+  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+   const x0=col*fw,y0=row*fh;
+   const mask=new Uint8Array(size),visited=new Uint8Array(size),components=[];
    for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){
-    if(pixels[((y0+y)*1280+x0+x)*4+3]>8)mask[y*fw+x]=1;
+    if(pixels[pixelIndex(x0+x,y0+y)+3]>8)mask[y*fw+x]=1;
    }
    for(let i=0;i<size;i++){
     if(!mask[i]||visited[i])continue;
-    const stack=[i],points=[];visited[i]=1;
+    const stack=[i],points=[];
+    visited[i]=1;
     let minX=fw,minY=fh,maxX=0,maxY=0;
     while(stack.length){
      const n=stack.pop(),x=n%fw,y=Math.floor(n/fw);
-     points.push(n);minX=Math.min(minX,x);minY=Math.min(minY,y);
+     points.push(n);
+     minX=Math.min(minX,x);minY=Math.min(minY,y);
      maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
      for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
       if(!ox&&!oy)continue;
@@ -163,31 +211,24 @@ class Desert extends Phaser.Scene{
       if(mask[ni]&&!visited[ni]){visited[ni]=1;stack.push(ni);}
      }
     }
-    components.push({points,minX,minY,maxX,maxY,area:points.length});
+    components.push({points,area:points.length,minX,minY,maxX,maxY});
    }
    components.sort((a,b)=>b.area-a.area);
    const main=components[0];
-   if(!main){this.heroFrameOrigins.push(0.94);continue;}
-   const minKeep=Math.max(4,Math.floor(main.area*0.002));
-   let baseline=main.maxY;
-   for(const part of components){
-    const overlapsSilhouette=part.maxX>=main.minX-10&&part.minX<=main.maxX+10;
-    const verticallyRelated=part.maxY>=main.minY-2&&part.minY<=main.maxY+18;
-    const detachedHairAbove=part.maxY<main.minY&&part.minX>=main.minX-14&&part.maxX<=main.maxX+14;
-    // Волосы могут быть отдельной альфа-компонентой из-за прозрачных
-    // промежутков между головой и шеей. Сохраняем такие верхние фрагменты,
-    // иначе очистка срезает макушку в предпросмотре и в самой игре.
-    const keepComponent=overlapsSilhouette&&(verticallyRelated||detachedHairAbove);
-    if(part===main||(keepComponent&&part.area>=minKeep)){
-     baseline=Math.max(baseline,part.maxY);
-     continue;
-    }
+   if(!main){rowFootBaselines[row]=Math.max(rowFootBaselines[row],145);continue;}
+   rowFootBaselines[row]=Math.max(rowFootBaselines[row],main.maxY);
+   for(const part of components.slice(1)){
     for(const n of part.points){
      const x=n%fw,y=Math.floor(n/fw);
-     pixels[((y0+y)*1280+x0+x)*4+3]=0;
+     pixels[pixelIndex(x0+x,y0+y)+3]=0;
     }
    }
-   this.heroFrameOrigins.push(Math.min(0.995,(baseline+1)/fh));
+  }
+
+  this.heroFrameOrigins=[];
+  for(let row=0;row<8;row++){
+   const origin=Math.min(0.995,(rowFootBaselines[row]+1)/fh);
+   for(let col=0;col<8;col++)this.heroFrameOrigins.push(origin);
   }
   ctx.putImageData(image,0,0);
   if(this.textures.exists('hero_walk_8dir_clean'))this.textures.remove('hero_walk_8dir_clean');
