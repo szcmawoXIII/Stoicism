@@ -141,8 +141,10 @@ export default class MovementController {
     this.revision++;
     this.route = Array.isArray(path) ? path.map(p => ({ x: p.x, y: p.y })) : [];
     this.destination = this.route.length ? this.route[this.route.length - 1] : null;
-    this.walkElapsed = 0;
-    this.frame = 0;
+    if (!this.isMoving) {
+      this.walkElapsed = 0;
+      this.frame = 0;
+    }
     this.state = this.route.length ? 'moving' : 'idle';
     if (!this.route.length) this.onFrame(this.direction, 0);
     return this.route;
@@ -198,10 +200,13 @@ export default class MovementController {
       moved = true;
       break;
     }
-    if (moved) {
+    if (this.route.length) {
       this.walkElapsed += Math.min(Math.max(delta || 0, 0), 50);
-      this.frame = Math.floor(this.walkElapsed / this.frameDuration) % 8;
-      this.onFrame(this.direction, this.frame);
+      const nextFrame = Math.floor(this.walkElapsed / this.frameDuration) % 8;
+      if (nextFrame !== this.frame || moved) {
+        this.frame = nextFrame;
+        this.onFrame(this.direction, this.frame);
+      }
     }
     if (!this.route.length) {
       // Не разворачиваем персонажа после прибытия: он сохраняет последнее
